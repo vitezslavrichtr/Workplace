@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Mixer Bridge settings</title>
+    <link rel="stylesheet" href="options.css" />
+</head>
+
+<body>
+    <h1>Mixer Bridge</h1>
+    <p class="hint">
+        This extension reports audible tabs to the Mixer Bridge app on this PC so the
+        App Volume Mixer widget on your XENEON EDGE can control each one separately.
+    </p>
+
+    <label class="field" for="port">Bridge port</label>
+    <input id="port" type="number" min="1" max="65535" step="1" />
+    <p class="hint">Must match the port in Mixer Bridge and in the widget's iCUE settings.</p>
+
+    <button id="save" type="button">Save</button>
+    <p id="status" class="status" role="status"></p>
+
+    <p class="state"><span id="dot" class="dot"></span><span id="conn">Checking connection…</span></p>
+
+    <script src="options.js"></script>
+</body>
+
+</html>

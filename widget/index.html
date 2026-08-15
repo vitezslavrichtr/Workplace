@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>tr('App Volume Mixer')</title>
+    <link rel="icon" type="image/svg+xml" href="resources/icon.svg" />
+    <meta name="x-icue-widget-preview" content="resources/preview.png" />
+
+    <!-- ── Feature properties ─────────────────────────────────────────── -->
+    <meta name="x-icue-property" content="bridgePort" data-label="tr('Bridge Port')" data-type="textfield"
+        data-default="'51234'" />
+    <meta name="x-icue-property" content="viewMode" data-label="tr('Show')" data-type="tab-buttons"
+        data-default="'all'"
+        data-values="[{'key':'all','value':tr('All')},{'key':'apps','value':tr('Apps')},{'key':'tabs','value':tr('Browser')}]" />
+    <meta name="x-icue-property" content="layoutMode" data-label="tr('Layout')" data-type="combobox"
+        data-default="'auto'"
+        data-values="[{'key':'auto','value':tr('Automatic')},{'key':'strips','value':tr('Vertical Faders')},{'key':'rows','value':tr('Horizontal Rows')}]" />
+    <meta name="x-icue-property" content="groupByApp" data-label="tr('Group Windows By App')" data-type="switch"
+        data-default="true" />
+    <meta name="x-icue-property" content="showDeviceVolume" data-label="tr('Show Output Device')" data-type="switch"
+        data-default="true" />
+    <meta name="x-icue-property" content="showSystemSounds" data-label="tr('Show System Sounds')" data-type="switch"
+        data-default="true" />
+    <meta name="x-icue-property" content="hideSilent" data-label="tr('Hide Silent Apps')" data-type="switch"
+        data-default="false" />
+    <meta name="x-icue-property" content="showMeters" data-label="tr('Show Level Meters')" data-type="switch"
+        data-default="true" />
+    <meta name="x-icue-property" content="maxBoost" data-label="tr('Browser Tab Boost')" data-type="slider"
+        data-default="100" data-min="100" data-max="300" data-step="10" data-unit-label="'%'" />
+
+    <!-- ── Widget personalization (must stay last) ────────────────────── -->
+    <meta name="x-icue-property" content="textColor" data-label="tr('Text Color')" data-type="color"
+        data-default="'#ffffff'" />
+    <meta name="x-icue-property" content="accentColor" data-label="tr('Accent Color')" data-type="color"
+        data-default="'#4cc2ff'" />
+    <meta name="x-icue-property" content="backgroundColor" data-label="tr('Background Color')" data-type="color"
+        data-default="'#000000'" />
+    <meta name="x-icue-property" content="transparency" data-label="tr('Background Transparency')" data-type="slider"
+        data-default="100" data-min="0" data-max="100" data-step="1" data-unit-label="'%'" />
+
+    <script type="application/json" id="x-icue-groups">
+    [
+      {
+        "title": "tr('App Volume Mixer')",
+        "properties": ["bridgePort", "viewMode", "layoutMode", "groupByApp", "showDeviceVolume", "showSystemSounds", "hideSilent", "showMeters", "maxBoost"],
+        "info": "tr('Needs the Mixer Bridge companion app running on this PC. Browser tab faders also need the Mixer Bridge browser extension.')"
+      },
+      {
+        "title": "tr('Widget Personalization')",
+        "properties": ["textColor", "accentColor", "backgroundColor", "transparency"]
+      }
+    ]
+    </script>
+
+    <link rel="stylesheet" type="text/css" href="styles/mixer.css" />
+</head>
+
+<body>
+    <div class="widget-root">
+        <div class="widget-background" aria-hidden="true"></div>
+
+        <div class="main-content">
+            <!-- Header: output device + master fader -->
+            <header class="masthead" id="masthead">
+                <div class="masthead-id">
+                    <span class="masthead-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+                            <path d="M4 14h3v6H5a1 1 0 0 1-1-1v-5z" />
+                            <path d="M20 14h-3v6h2a1 1 0 0 0 1-1v-5z" />
+                        </svg>
+                    </span>
+                    <div class="masthead-text">
+                        <p class="masthead-label" id="deviceLabel">Output</p>
+                        <p class="masthead-name" id="deviceName">--</p>
+                    </div>
+                </div>
+                <div class="masthead-fader" id="deviceFader" data-id="device:default">
+                    <div class="hbar">
+                        <div class="hbar-fill"></div>
+                        <div class="hbar-meter"></div>
+                    </div>
+                    <span class="masthead-value" id="deviceValue">--</span>
+                    <button class="icon-btn" type="button" data-act="mute" id="deviceMute" aria-label="Mute output">
+                        <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 5 6 9H3v6h3l5 4V5z" />
+                            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                        </svg>
+                        <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 5 6 9H3v6h3l5 4V5z" />
+                            <path d="m17 9 4 6M21 9l-4 6" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Channel list -->
+            <section class="channels" id="channels"></section>
+
+            <!-- Non-content states -->
+            <div class="state" id="stateLoading">
+                <div class="spinner" aria-hidden="true"></div>
+                <p class="state-title">Connecting to Mixer Bridge</p>
+                <p class="state-hint" id="loadingHint">127.0.0.1:51234</p>
+            </div>
+
+            <div class="state" id="stateError" hidden="hidden">
+                <p class="state-badge">Bridge offline</p>
+                <p class="state-title">Mixer Bridge is not running</p>
+                <p class="state-hint" id="errorHint">Start Mixer Bridge on this PC, then this widget reconnects
+                    automatically.</p>
+            </div>
+
+            <div class="state" id="stateEmpty" hidden="hidden">
+                <p class="state-title">Nothing is playing</p>
+                <p class="state-hint">Apps show up here as soon as they open an audio stream.</p>
+            </div>
+        </div>
+
+        <div class="offline-chip" id="offlineChip" hidden="hidden">Bridge offline</div>
+    </div>
+
+    <script src="scripts/app.js"></script>
+</body>
+
+</html>

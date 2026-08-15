@@ -1,0 +1,717 @@
+/* ==========================================================================
+   App Volume Mixer — XENEON EDGE
+   Sizing model: every dimension derives from a single baseline (--layout-unit).
+   Layout switching is done with CSS aspect-ratio media queries; JS only sets
+   the documented runtime variables and the explicit user layout override.
+   ========================================================================== */
+
+:root {
+    /* ── Baseline ──────────────────────────────────────────────────────── */
+    --layout-unit: 1vmin;
+
+    /* Named baselines: keep S-vertical the canonical vertical proportion and
+       stop small preview webviews from collapsing type. */
+    --device-vertical-s-unit: 4.16px;
+    /* 416 / 100 */
+    --preview-vertical-s-unit: calc(100vw * 416 / 69600);
+
+    /* ── Semantic tokens ───────────────────────────────────────────────── */
+    --space-pad: calc(var(--layout-unit) * 5);
+    --space-gap: calc(var(--layout-unit) * 2.6);
+    --space-tight: calc(var(--layout-unit) * 1.4);
+
+    --font-hero: calc(var(--layout-unit) * 7);
+    --font-title: calc(var(--layout-unit) * 4.2);
+    --font-value: calc(var(--layout-unit) * 3.6);
+    --font-name: calc(var(--layout-unit) * 3.4);
+    --font-label: calc(var(--layout-unit) * 2.7);
+
+    --radius-tile: calc(var(--layout-unit) * 2.6);
+    --radius-pill: calc(var(--layout-unit) * 10);
+
+    --icon-size: calc(var(--layout-unit) * 7.4);
+    --btn-size: calc(var(--layout-unit) * 6.4);
+    --track-th: calc(var(--layout-unit) * 5.2);
+    --strip-w: calc(var(--layout-unit) * 21);
+    --row-h: calc(var(--layout-unit) * 13);
+    --hairline: max(1px, calc(var(--layout-unit) * 0.16));
+
+    /* ── Runtime values written by JS ──────────────────────────────────── */
+    --text-color: #ffffff;
+    --accent-color: #4cc2ff;
+    --bg-color: #000000;
+    --bg-opacity: 1;
+
+    /* ── Layout switch (rows is the default / portrait composition) ────── */
+    --orient: h;
+    --ch-dir: column;
+    --ch-overflow-x: hidden;
+    --ch-overflow-y: auto;
+    --card-dir: row;
+    --card-w: 100%;
+    --card-h: var(--row-h);
+    --card-align: center;
+    --track-cross-w: 100%;
+    --track-cross-h: var(--track-th);
+    /* Row layout puts the icon beside the label and reserves a fixed identity
+       column so every fader starts at the same x. */
+    --meta-dir: row;
+    --meta-align: center;
+    --id-w: calc(var(--layout-unit) * 44);
+    --id-justify: flex-start;
+    --text-align: left;
+    --name-lines: 1;
+    --card-flex: 0 0 auto;
+    --card-max-w: 100%;
+    --ch-pan: pan-y;
+}
+
+/* Wide, short slots (Edge S-H / L-H / XL-H) get real mixer faders. */
+@media (min-aspect-ratio: 8/5) {
+    :root {
+        --orient: v;
+        --ch-dir: row;
+        --ch-overflow-x: auto;
+        --ch-overflow-y: hidden;
+        --card-dir: column;
+        --card-w: var(--strip-w);
+        --card-h: 100%;
+        --card-align: center;
+        --track-cross-w: var(--track-th);
+        --track-cross-h: 100%;
+        --meta-dir: column;
+        --meta-align: center;
+        --id-w: 100%;
+        --id-justify: center;
+        --text-align: center;
+        --name-lines: 2;
+        /* Grow to fill a wide slot instead of leaving a gutter, but never
+           shrink below the readable strip width. */
+        --card-flex: 1 0 var(--strip-w);
+        --card-max-w: calc(var(--strip-w) * 2.4);
+        --ch-pan: pan-x;
+    }
+}
+
+/* Explicit user override from the iCUE settings panel. */
+html.mode-rows {
+    --orient: h;
+    --ch-dir: column;
+    --ch-overflow-x: hidden;
+    --ch-overflow-y: auto;
+    --card-dir: row;
+    --card-w: 100%;
+    --card-h: var(--row-h);
+    --track-cross-w: 100%;
+    --track-cross-h: var(--track-th);
+    --meta-dir: row;
+    --meta-align: center;
+    --id-w: calc(var(--layout-unit) * 44);
+    --id-justify: flex-start;
+    --text-align: left;
+    --name-lines: 1;
+    --card-flex: 0 0 auto;
+    --card-max-w: 100%;
+    --ch-pan: pan-y;
+}
+
+html.mode-strips {
+    --orient: v;
+    --ch-dir: row;
+    --ch-overflow-x: auto;
+    --ch-overflow-y: hidden;
+    --card-dir: column;
+    --card-w: var(--strip-w);
+    --card-h: 100%;
+    --track-cross-w: var(--track-th);
+    --track-cross-h: 100%;
+    --meta-dir: column;
+    --meta-align: center;
+    --id-w: 100%;
+    --id-justify: center;
+    --text-align: center;
+    --name-lines: 2;
+    --card-flex: 1 0 var(--strip-w);
+    --card-max-w: calc(var(--strip-w) * 2.4);
+    --ch-pan: pan-x;
+}
+
+/* Real-device S-vertical: pin the canonical vertical baseline. */
+@media (min-width: 680px) and (max-width: 712px) and (min-height: 416px) {
+    :root {
+        --layout-unit: var(--device-vertical-s-unit);
+    }
+}
+
+/* Vertical preview card: calibrate against the same baseline so preview and
+   device stay compositionally consistent. */
+@media (min-width: 180px) and (max-width: 360px) and (max-aspect-ratio: 9/10) {
+    :root {
+        --layout-unit: var(--preview-vertical-s-unit);
+    }
+}
+
+/* ── Reset ─────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: transparent;
+}
+
+body {
+    font-family: "Segoe UI", Inter, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text-color);
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* ── Shell ─────────────────────────────────────────────────────────────── */
+.widget-root {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.widget-background {
+    position: absolute;
+    inset: 0;
+    background-color: var(--bg-color);
+    opacity: var(--bg-opacity);
+    z-index: 0;
+}
+
+.main-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding: var(--space-pad);
+    gap: var(--space-gap);
+}
+
+/* ── Masthead (output device) ──────────────────────────────────────────── */
+.masthead {
+    display: flex;
+    align-items: center;
+    gap: var(--space-gap);
+    flex: 0 0 auto;
+    padding-bottom: var(--space-tight);
+    border-bottom: var(--hairline) solid color-mix(in srgb, var(--text-color) 14%, transparent);
+}
+
+.masthead[hidden] {
+    display: none;
+}
+
+.masthead-id {
+    display: flex;
+    align-items: center;
+    gap: var(--space-tight);
+    min-width: 0;
+    flex: 0 1 auto;
+}
+
+.masthead-icon {
+    width: calc(var(--icon-size) * 0.72);
+    height: calc(var(--icon-size) * 0.72);
+    flex: 0 0 auto;
+    color: var(--accent-color);
+}
+
+.masthead-text {
+    min-width: 0;
+}
+
+.masthead-label {
+    margin: 0;
+    font-size: var(--font-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.55;
+    white-space: nowrap;
+}
+
+.masthead-name {
+    margin: 0;
+    font-size: var(--font-name);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.masthead-fader {
+    display: flex;
+    align-items: center;
+    gap: var(--space-tight);
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.masthead-value {
+    font-size: var(--font-value);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    min-width: calc(var(--layout-unit) * 9);
+    text-align: right;
+}
+
+/* Horizontal bar used by the masthead fader */
+.hbar {
+    position: relative;
+    flex: 1 1 0;
+    min-width: calc(var(--layout-unit) * 12);
+    height: calc(var(--track-th) * 0.62);
+    touch-action: none;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--text-color) 13%, transparent);
+    overflow: hidden;
+}
+
+.hbar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: calc(var(--v, 0) * 100%);
+    background: var(--accent-color);
+    border-radius: inherit;
+}
+
+.hbar-meter {
+    position: absolute;
+    left: 0;
+    top: 32%;
+    bottom: 32%;
+    width: calc(var(--m, 0) * 100%);
+    background: var(--text-color);
+    mix-blend-mode: screen;
+    opacity: 0.5;
+    border-radius: inherit;
+    transition: width 90ms linear;
+}
+
+/* ── Channel list ──────────────────────────────────────────────────────── */
+.channels {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: var(--ch-dir);
+    gap: var(--space-gap);
+    overflow-x: var(--ch-overflow-x);
+    overflow-y: var(--ch-overflow-y);
+    min-height: 0;
+    min-width: 0;
+    /* Scrolling the list must still work by touch; the faders below opt out. */
+    touch-action: var(--ch-pan);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.channels::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+.channels[hidden] {
+    display: none;
+}
+
+.channel {
+    position: relative;
+    display: flex;
+    flex-direction: var(--card-dir);
+    align-items: center;
+    gap: var(--space-tight);
+    flex: var(--card-flex);
+    width: var(--card-w);
+    max-width: var(--card-max-w);
+    height: var(--card-h);
+    padding: var(--space-tight);
+    border-radius: var(--radius-tile);
+    background: color-mix(in srgb, var(--text-color) 6%, transparent);
+    border: var(--hairline) solid color-mix(in srgb, var(--text-color) 10%, transparent);
+    transition: background 140ms ease, border-color 140ms ease;
+}
+
+.channel.is-muted {
+    opacity: 0.52;
+}
+
+.channel.is-dragging {
+    background: color-mix(in srgb, var(--text-color) 11%, transparent);
+    border-color: color-mix(in srgb, var(--accent-color) 55%, transparent);
+}
+
+/* Identity block: icon + name */
+.ch-id {
+    display: flex;
+    flex-direction: var(--meta-dir);
+    align-items: var(--meta-align);
+    justify-content: var(--id-justify);
+    gap: calc(var(--space-tight) * 0.7);
+    width: var(--id-w);
+    max-width: 100%;
+    min-width: 0;
+    flex: 0 0 auto;
+    overflow: hidden;
+}
+
+.ch-text {
+    min-width: 0;
+    max-width: 100%;
+    flex: 0 1 auto;
+    text-align: var(--text-align);
+}
+
+.ch-icon {
+    position: relative;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    flex: 0 0 auto;
+    border-radius: calc(var(--radius-tile) * 0.7);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--text-color) 12%, transparent);
+    font-size: calc(var(--icon-size) * 0.46);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text-color);
+}
+
+.ch-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.ch-name {
+    margin: 0;
+    font-size: var(--font-name);
+    font-weight: 600;
+    line-height: 1.15;
+    display: -webkit-box;
+    -webkit-line-clamp: var(--name-lines);
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.ch-sub {
+    margin: 0;
+    font-size: var(--font-label);
+    opacity: 0.55;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+/* Fader track — geometry flips with --orient via the fill vars. */
+.track {
+    position: relative;
+    flex: 1 1 0;
+    width: var(--track-cross-w);
+    height: var(--track-cross-h);
+    min-width: calc(var(--layout-unit) * 8);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--text-color) 12%, transparent);
+    overflow: hidden;
+    touch-action: none;
+    cursor: pointer;
+}
+
+/* Horizontal geometry is the base; `--v` / `--m` / `--limit` are read directly
+   in real properties here (they inherit from `.channel`). They must never be
+   wrapped in another custom property — a `var()` inside a custom property is
+   substituted at the element that *declares* it, so a `:root` indirection
+   would freeze them at their root value of 0. */
+.track-fill,
+.track-meter {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: inherit;
+}
+
+.track-fill {
+    width: calc(var(--v, 0) * 100%);
+    background: var(--accent-color);
+}
+
+/* The meter is an LED strip inset inside the fader, not a second full-width
+   bar — a full-height overlay reads as two competing values. */
+.track-meter {
+    top: 34%;
+    bottom: 34%;
+    width: calc(var(--m, 0) * 100%);
+    background: var(--text-color);
+    opacity: 0.5;
+    mix-blend-mode: screen;
+    transition: width 90ms linear, height 90ms linear;
+}
+
+.track-limit {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--limit, 1) * 100%);
+    width: var(--hairline);
+    background: color-mix(in srgb, var(--text-color) 45%, transparent);
+}
+
+/* Vertical faders: same elements, flipped axis. `html:not(.mode-rows)` keeps
+   the explicit "Horizontal Rows" override winning inside the media query. */
+@media (min-aspect-ratio: 8/5) {
+
+    html:not(.mode-rows) .track-fill {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        height: calc(var(--v, 0) * 100%);
+    }
+
+    html:not(.mode-rows) .track-meter {
+        top: auto;
+        bottom: 0;
+        left: 34%;
+        right: 34%;
+        width: auto;
+        height: calc(var(--m, 0) * 100%);
+    }
+
+    html:not(.mode-rows) .track-limit {
+        left: 0;
+        right: 0;
+        top: auto;
+        bottom: calc(var(--limit, 1) * 100%);
+        width: auto;
+        height: var(--hairline);
+    }
+}
+
+html.mode-strips .track-fill {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: calc(var(--v, 0) * 100%);
+}
+
+html.mode-strips .track-meter {
+    top: auto;
+    bottom: 0;
+    left: 34%;
+    right: 34%;
+    width: auto;
+    height: calc(var(--m, 0) * 100%);
+}
+
+html.mode-strips .track-limit {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: calc(var(--limit, 1) * 100%);
+    width: auto;
+    height: var(--hairline);
+}
+
+.channel.no-meter .track-meter {
+    display: none;
+}
+
+/* The 100% marker only means something once boost headroom is enabled. */
+.channel:not(.can-boost) .track-limit {
+    display: none;
+}
+
+/* Value + mute */
+.ch-value {
+    font-size: var(--font-value);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    min-width: calc(var(--layout-unit) * 9);
+    text-align: center;
+}
+
+.icon-btn {
+    width: var(--btn-size);
+    height: var(--btn-size);
+    flex: 0 0 auto;
+    padding: calc(var(--btn-size) * 0.18);
+    border-radius: 50%;
+    color: var(--text-color);
+    opacity: 0.75;
+    transition: opacity 120ms ease, background 120ms ease;
+}
+
+.icon-btn:active {
+    background: color-mix(in srgb, var(--text-color) 16%, transparent);
+}
+
+.icon-btn .ico-off {
+    display: none;
+}
+
+.is-muted .icon-btn .ico-on,
+.icon-btn.is-off .ico-on {
+    display: none;
+}
+
+.is-muted .icon-btn .ico-off,
+.icon-btn.is-off .ico-off {
+    display: block;
+    color: var(--text-color);
+}
+
+/* Small-slot triage: on the shortest wide slot, drop the per-channel subtitle
+   and shrink the identity block rather than squeezing everything in. */
+@media (max-height: 360px) {
+    :root {
+        --icon-size: calc(var(--layout-unit) * 5.6);
+        --space-pad: calc(var(--layout-unit) * 3.6);
+    }
+
+    /* Drop the secondary line rather than shrinking the name — the app label is
+       what makes a fader identifiable at a glance. */
+    .ch-sub {
+        display: none;
+    }
+}
+
+/* Readability floors — never let secondary type fall below the documented
+   minimum on the Small horizontal slot. */
+@media (max-height: 420px) {
+    :root {
+        --font-label: max(11px, calc(var(--layout-unit) * 2.7));
+        --font-name: max(12px, calc(var(--layout-unit) * 3.4));
+        --font-value: max(12px, calc(var(--layout-unit) * 3.6));
+    }
+}
+
+/* ── States ────────────────────────────────────────────────────────────── */
+.state {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-tight);
+    text-align: center;
+    padding: var(--space-pad);
+    min-height: 0;
+}
+
+.state[hidden] {
+    display: none;
+}
+
+.state-title {
+    margin: 0;
+    font-size: var(--font-title);
+    font-weight: 600;
+}
+
+.state-hint {
+    margin: 0;
+    font-size: var(--font-label);
+    opacity: 0.6;
+    max-width: 80%;
+    line-height: 1.35;
+}
+
+.state-badge {
+    margin: 0;
+    font-size: var(--font-label);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: calc(var(--layout-unit) * 0.9) calc(var(--layout-unit) * 2.4);
+    border-radius: var(--radius-pill);
+    border: var(--hairline) solid color-mix(in srgb, var(--text-color) 30%, transparent);
+    opacity: 0.8;
+}
+
+.spinner {
+    width: calc(var(--layout-unit) * 6);
+    height: calc(var(--layout-unit) * 6);
+    border-radius: 50%;
+    border: calc(var(--layout-unit) * 0.7) solid color-mix(in srgb, var(--text-color) 18%, transparent);
+    border-top-color: var(--accent-color);
+    animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Reconnecting chip shown while content is still on screen */
+.offline-chip {
+    position: absolute;
+    z-index: 2;
+    right: var(--space-pad);
+    bottom: var(--space-pad);
+    font-size: var(--font-label);
+    padding: calc(var(--layout-unit) * 0.8) calc(var(--layout-unit) * 2.2);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--bg-color) 70%, transparent);
+    border: var(--hairline) solid color-mix(in srgb, var(--text-color) 25%, transparent);
+    opacity: 0.85;
+}
+
+.offline-chip[hidden] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .spinner {
+        animation-duration: 2400ms;
+    }
+
+    .track-meter,
+    .hbar-meter,
+    .channel {
+        transition: none;
+    }
+}

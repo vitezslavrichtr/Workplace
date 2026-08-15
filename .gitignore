@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+.icuewidget-build/
+node_modules/

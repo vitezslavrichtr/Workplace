@@ -1,0 +1,48 @@
+{
+    "manifest_version": 3,
+    "name": "Mixer Bridge — per-tab volume",
+    "version": "1.0.0",
+    "description": "Gives the App Volume Mixer iCUE widget a fader for every audible browser tab, so each tab or window can be set to its own level.",
+    "permissions": [
+        "tabs",
+        "storage",
+        "alarms"
+    ],
+    "host_permissions": [
+        "<all_urls>"
+    ],
+    "background": {
+        "service_worker": "background.js",
+        "scripts": [
+            "background.js"
+        ]
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "<all_urls>"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "all_frames": true,
+            "match_about_blank": false,
+            "run_at": "document_start"
+        }
+    ],
+    "options_ui": {
+        "page": "options.html",
+        "open_in_tab": false
+    },
+    "icons": {
+        "16": "icons/icon16.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+    },
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "mixer-bridge@chilldesign.net",
+            "strict_min_version": "121.0"
+        }
+    }
+}

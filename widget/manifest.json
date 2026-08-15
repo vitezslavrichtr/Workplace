@@ -1,0 +1,24 @@
+{
+    "author": "chilldesign",
+    "id": "net.chilldesign.appvolumemixer",
+    "name": "App Volume Mixer",
+    "description": "Per-application volume mixer for XENEON EDGE, with optional per-browser-tab faders. Requires the free Mixer Bridge companion app running on the same PC.",
+    "version": "1.0.0",
+    "preview_icon": "resources/icon.svg",
+    "min_framework_version": "1.0.0",
+    "min_app_version": "5.47",
+    "os": [
+        {
+            "platform": "windows"
+        }
+    ],
+    "supported_devices": [
+        {
+            "type": "dashboard_lcd",
+            "features": [
+                "sensor-screen"
+            ]
+        }
+    ],
+    "interactive": true
+}

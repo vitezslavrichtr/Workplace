@@ -1,0 +1,4 @@
+# Optional: show real application icons in the widget instead of generated
+# initials. Everything works without these.
+pywin32>=306
+Pillow>=10.0.0
