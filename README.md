@@ -15,7 +15,9 @@ jinak nahlas.
 | Složka | Co to je |
 |--------|----------|
 | `widget/` | Zdroj iCUE widgetu (HTML/CSS/JS) |
-| `dist/app-volume-mixer.icuewidget` | **Hotový balíček k instalaci do iCUE** |
+| `dist/AppVolumeMixer-Windows.zip` | **Vše v jednom — tohle si stáhni** |
+| `dist/app-volume-mixer.icuewidget` | Samotný widget do iCUE |
+| `installer/` | `START-HERE.bat` a spol. |
 | `bridge/` | Mixer Bridge — doprovodná aplikace pro Windows |
 | `extension/` | Rozšíření prohlížeče pro hlasitost jednotlivých tabů |
 | `tools/` | Validátor widgetu a balicí skripty |
@@ -51,58 +53,51 @@ takže náhodná stránka na internetu ti mixér neovládne.
 
 ---
 
-## Instalace
+## Instalace — nejjednodušší cesta
 
-### 1) Widget do iCUE
+Stáhni **`dist/AppVolumeMixer-Windows.zip`**, rozbal ho někam k sobě
+(třeba na plochu) a otevři složku `AppVolumeMixer`.
 
-1. Potřebuješ **iCUE 5.47** nebo novější.
-2. Poklepej na `dist/app-volume-mixer.icuewidget`, nebo v iCUE otevři sekci
-   widgetů, klikni na **+** nad seznamem a soubor vyber.
-3. Přetáhni widget na XENEON EDGE.
+1. Poklepej na **`app-volume-mixer.icuewidget`** → potvrď v iCUE, pak widget
+   přetáhni na XENEON EDGE. Bude psát „Connecting“ — to je zatím správně.
+2. Poklepej na **`START-HERE.bat`**. Udělá zbytek sám: najde nebo doinstaluje
+   Python, doplní potřebné knihovny a spustí most.
+3. Až v černém okně uvidíš `Mixer Bridge is running.`, přepni se do iCUE.
+   Widget se během pár sekund připojí sám.
 
-### 2) Mixer Bridge (nutné — bez něj widget jen bliká „Connecting“)
+**To černé okno nech otevřené.** Když ho zavřeš, widget přestane fungovat.
+Chceš, aby se spouštělo samo po startu Windows? Pusť
+`SPOUSTET-PO-STARTU-WINDOWS.bat` a zvol 1.
+
+Podrobný návod krok za krokem je ve složce v souboru `NAVOD.txt`.
+
+### Hlasitost jednotlivých panelů prohlížeče (nepovinné)
+
+Bez tohohle kroku mixér normálně funguje, jen máš jeden posuvník pro celý
+prohlížeč místo posuvníku pro každý panel.
+
+**Chrome / Edge:** `chrome://extensions` → zapni *Režim pro vývojáře* →
+*Načíst rozbalené* → vyber složku `extension`.
+
+**Firefox:** `about:debugging` → *Tento Firefox* → *Načíst dočasný doplněk* →
+vyber `extension/manifest.json`. (Po restartu Firefoxu to musíš zopakovat.)
+
+---
+
+## Instalace ručně (pro ty, kdo chtějí vědět co se děje)
 
 Potřebuje **Python 3.9+** ([python.org](https://www.python.org/downloads/),
 zaškrtni *Add python.exe to PATH*).
-
-**Nejrychleji — jeden soubor:** stáhni `dist/mixer-bridge.pyz`, pak:
 
 ```bat
 py -3 -m pip install pycaw comtypes psutil
 py -3 mixer-bridge.pyz
 ```
 
-**Z repozitáře:**
-
-```bat
-cd bridge
-install.bat      :: nainstaluje pycaw + comtypes + psutil
-run.bat          :: spustí bridge, okno nech otevřené
-```
+Nebo z repozitáře: `cd bridge`, `install.bat`, `run.bat`.
 
 Volitelné balíčky (`pywin32`, `Pillow`) přidají do widgetu **skutečné ikony
-aplikací** místo generovaných iniciál — `install.bat` se na ně zeptá.
-
-Chceš to spouštět automaticky se systémem? Dej zástupce na `bridge/run-silent.vbs`
-do složky `shell:startup` (Win+R → `shell:startup`). Spustí se bez okna konzole.
-
-### 3) Rozšíření prohlížeče (volitelné — jen pro hlasitost tabů)
-
-Bez rozšíření funguje mixér aplikací normálně; jen nebudeš mít fadery pro
-jednotlivé taby.
-
-**Chrome / Edge**
-1. `chrome://extensions` → zapni **Režim pro vývojáře**
-2. **Načíst rozbalené** → vyber složku `extension/`
-
-**Firefox**
-1. `about:debugging#/runtime/this-firefox`
-2. **Načíst dočasný doplněk** → vyber `extension/manifest.json`
-   *(dočasné doplňky se při restartu Firefoxu odeberou; pro trvalou instalaci je
-   potřeba doplněk podepsat přes [addons.mozilla.org](https://addons.mozilla.org))*
-
-Pokud změníš port, nastav ho i v možnostech rozšíření — ukazuje tam rovnou, jestli
-se na bridge připojilo.
+aplikací** místo generovaných iniciál.
 
 ---
 
@@ -153,12 +148,10 @@ Když bridge spadne, poslední známý mix zůstane na obrazovce se štítkem
 ### Widget píše „Connecting to Mixer Bridge“ a nic se neděje
 
 V drtivé většině případů **neběží bridge**. Widget je jen zobrazovadlo — sám se
-k Windows audiu nedostane. Ověř to jedním příkazem:
+k Windows audiu nedostane. Ověř to:
 
-```bat
-py -3 mixer-bridge.pyz --selftest
-:: nebo z repozitáře:  cd bridge && selftest.bat
-```
+Poklepej na **`ZKONTROLUJ-CO-je-spatne.bat`** ve stejné složce.
+(Z příkazové řádky: `py -3 mixer-bridge.pyz --selftest`.)
 
 Self-test odpoví přesně, kde to vázne:
 
@@ -173,8 +166,8 @@ Nejčastější nálezy:
 
 | Co self-test napíše | Co s tím |
 |---------------------|----------|
-| `nothing is listening` | Bridge neběží — spusť `run.bat` a nech okno otevřené |
-| `pycaw is NOT installed` | Spusť `install.bat`, nebo `py -3 -m pip install pycaw comtypes psutil` |
+| `nothing is listening` | Most neběží — spusť `START-HERE.bat` a nech okno otevřené |
+| `pycaw is NOT installed` | Spusť `START-HERE.bat` ještě jednou — doinstaluje to sám |
 | `Core Audio call failed` | Spusť bridge znovu; pokud to trvá, pošli výpis |
 | Vše OK, ale widget pořád nejede | Zkontroluj, že **Bridge Port** ve widgetu sedí s portem bridge |
 

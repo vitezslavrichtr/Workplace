@@ -1,0 +1,178 @@
+﻿===========================================================
+ APP VOLUME MIXER pro XENEON EDGE
+ Návod krok za krokem
+===========================================================
+
+Co to umí:
+  Na displeji XENEON EDGE budeš mít posuvníky hlasitosti pro
+  každou aplikaci zvlášť — a když nainstaluješ i doplněk do
+  prohlížeče, tak i pro každý panel (tab) zvlášť.
+
+
+-----------------------------------------------------------
+ CO JE V TÉHLE SLOŽCE
+-----------------------------------------------------------
+
+  START-HERE.bat
+      Tohle spustíš. Udělá všechno samo.
+
+  app-volume-mixer.icuewidget
+      Widget do iCUE. Nainstaluješ ho jednou.
+
+  ZKONTROLUJ-CO-je-spatne.bat
+      Spustíš jen když něco nefunguje.
+
+  SPOUSTET-PO-STARTU-WINDOWS.bat
+      Nepovinné. Aby se to zapínalo samo.
+
+  extension\
+      Nepovinné. Doplněk do prohlížeče pro hlasitost tabů.
+
+  mixer-bridge.pyz
+      Vnitřek programu. Tohohle si nevšímej.
+
+
+-----------------------------------------------------------
+ KROK 1 — WIDGET DO iCUE
+-----------------------------------------------------------
+
+  1. Poklepej na soubor:   app-volume-mixer.icuewidget
+  2. Otevře se iCUE a zeptá se, jestli widget přidat. Potvrď.
+  3. V iCUE klikni vlevo na XENEON EDGE -> Widgets.
+  4. Ze seznamu dole přetáhni "App Volume Mixer" na displej.
+
+  Widget teď bude psát "Connecting to Mixer Bridge".
+  To je správně — ještě mu chybí krok 2.
+
+
+-----------------------------------------------------------
+ KROK 2 — SPUSTIT MOST (Mixer Bridge)
+-----------------------------------------------------------
+
+  Widget je jenom obrazovka. Sám se k hlasitosti Windows
+  nedostane — potřebuje k tomu malý program, který běží
+  na pozadí. Tomu říkáme "most".
+
+  1. Poklepej na:   START-HERE.bat
+
+  2. Otevře se černé okno. Nech ho být, dělá tohle:
+       - najde nebo nainstaluje Python
+       - doinstaluje si co potřebuje
+       - spustí most
+
+     Poprvé to může trvat i pár minut. Je to jednorázové.
+
+  3. Až se v okně objeví:
+
+         Mixer Bridge is running.
+
+     ...je hotovo. Přepni se do iCUE — widget se do pár
+     sekund sám připojí a objeví se posuvníky.
+
+  DŮLEŽITÉ:
+     To černé okno nech otevřené. Můžeš ho minimalizovat,
+     ale když ho zavřeš, widget přestane fungovat.
+
+  Kdyby se během instalace Pythonu okno zavřelo nebo tě
+  vyzvalo k restartu — prostě spusť START-HERE.bat znovu.
+
+
+-----------------------------------------------------------
+ KROK 3 — HLASITOST JEDNOTLIVÝCH PANELŮ V PROHLÍŽEČI
+-----------------------------------------------------------
+
+  Tohle je nepovinné. Bez toho ti mixér funguje normálně,
+  jen budeš mít jeden posuvník pro celý prohlížeč místo
+  posuvníku pro každý panel.
+
+  Proč je na to potřeba doplněk:
+     Windows vidí celý prohlížeč jako jeden zvuk. Že máš
+     puštěné YouTube ve třech panelech, o tom systém neví.
+     Ví to jenom prohlížeč — proto to musí řešit doplněk.
+
+  CHROME nebo EDGE:
+     1. Do adresního řádku napiš:   chrome://extensions
+     2. Vpravo nahoře zapni "Režim pro vývojáře"
+     3. Klikni "Načíst rozbalené"
+     4. Vyber složku "extension" z téhle složky
+     5. Hotovo
+
+  FIREFOX:
+     1. Do adresního řádku napiš:   about:debugging
+     2. Vlevo klikni "Tento Firefox"
+     3. Klikni "Načíst dočasný doplněk"
+     4. Ve složce "extension" vyber soubor manifest.json
+     5. Hotovo
+        (Pozor: ve Firefoxu tohle po restartu zmizí a musíš
+         to udělat znovu.)
+
+
+-----------------------------------------------------------
+ JAK SE TO OVLÁDÁ
+-----------------------------------------------------------
+
+  - Táhni prstem po posuvníku = měníš hlasitost
+  - Ťukni na ikonku reproduktoru = ztlumíš / zase pustíš
+  - Když se aplikace nevejdou, seznam se dá rolovat prstem
+
+
+-----------------------------------------------------------
+ NASTAVENÍ (v iCUE vpravo, když klikneš na widget)
+-----------------------------------------------------------
+
+  Show
+      Co zobrazit: všechno / jen aplikace / jen prohlížeč
+
+  Layout
+      Automaticky / svislé posuvníky / vodorovné řádky
+
+  Group Windows By App
+      Zapnuto  = jeden posuvník na aplikaci
+      Vypnuto  = každý zvukový proud zvlášť, takže aplikace,
+                 která hraje z víc oken, dostane víc posuvníků
+
+  Hide Silent Apps
+      Schová aplikace, které zrovna nehrají
+
+  Browser Tab Boost
+      Dovolí u panelů prohlížeče jít nad 100 % hlasitosti
+
+  Bridge Port
+      Tohohle se nedotýkej, pokud nevíš proč. Musí být
+      stejné číslo jako v mostu (výchozí 51234).
+
+
+-----------------------------------------------------------
+ KDYŽ TO NEFUNGUJE
+-----------------------------------------------------------
+
+  Widget pořád píše "Connecting to Mixer Bridge"
+  nebo "Mixer Bridge is not running":
+
+      1. Zkontroluj, jestli běží černé okno se START-HERE.bat.
+         Pokud ne, spusť ho.
+
+      2. Pokud běží a widget se stejně nepřipojí:
+         poklepej na ZKONTROLUJ-CO-je-spatne.bat,
+         nech to doběhnout, zkopíruj celý výpis a pošli ho.
+
+  Widget vidí aplikace, ale ne panely prohlížeče:
+      Neinstaloval jsi doplněk do prohlížeče — viz KROK 3.
+
+  Po restartu počítače to nejede:
+      Musíš znovu spustit START-HERE.bat. Nebo si to nech
+      zapínat samo: SPOUSTET-PO-STARTU-WINDOWS.bat
+
+
+-----------------------------------------------------------
+ CO TO POSÍLÁ NA INTERNET
+-----------------------------------------------------------
+
+  Nic. Most poslouchá jenom sám na sobě (127.0.0.1) a
+  odmítá spojení z webových stránek, takže ti hlasitost
+  nemůže přenastavit náhodná stránka v prohlížeči.
+
+  Jediné, co se stahuje z internetu, je jednorázová
+  instalace Pythonu při prvním spuštění.
+
+===========================================================

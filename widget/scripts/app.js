@@ -168,9 +168,9 @@ icueEvents = {
 
         if (elLoadingHint) elLoadingHint.textContent = '127.0.0.1:' + activePort;
         if (elErrorHint) {
-            elErrorHint.textContent = 'Nothing is answering on 127.0.0.1:' + activePort
-                + ' (attempt ' + connectAttempts + '). Start Mixer Bridge with run.bat and '
-                + 'leave its window open — this widget reconnects on its own.';
+            elErrorHint.textContent = 'On your PC, double-click START-HERE.bat and leave its '
+                + 'window open. This widget then connects on its own. '
+                + '(127.0.0.1:' + activePort + ', attempt ' + connectAttempts + ')';
         }
 
         closeSocket();

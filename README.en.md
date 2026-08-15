@@ -14,7 +14,9 @@ audible browser tab, so every window can be set to its own level.
 | Folder | Contents |
 |--------|----------|
 | `widget/` | iCUE widget source (HTML/CSS/JS) |
-| `dist/app-volume-mixer.icuewidget` | **Ready-to-install package for iCUE** |
+| `dist/AppVolumeMixer-Windows.zip` | **Everything in one download** |
+| `dist/app-volume-mixer.icuewidget` | The widget package alone |
+| `installer/` | `START-HERE.bat` and friends |
 | `bridge/` | Mixer Bridge — the Windows companion app |
 | `extension/` | Browser extension for per-tab volume |
 | `tools/` | Widget validator and packaging scripts |
@@ -61,6 +63,13 @@ origins, so a random page on the internet cannot drive your mixer.
 3. Drag the widget onto your XENEON EDGE.
 
 ### 2) Mixer Bridge (required — without it the widget just says "Connecting")
+
+**Easiest:** download `dist/AppVolumeMixer-Windows.zip`, extract it, and
+double-click `START-HERE.bat`. It finds or installs Python, pulls the packages
+and starts the bridge. Leave its window open. A step-by-step guide (in Czech)
+ships in the folder as `NAVOD.txt`.
+
+**Manually:**
 
 Needs **Python 3.9+** ([python.org](https://www.python.org/downloads/); tick
 *Add python.exe to PATH*).
@@ -155,10 +164,8 @@ Almost always this means **the bridge is not running**. The widget is only a
 display surface; it cannot reach Windows audio by itself. Confirm with one
 command:
 
-```bat
-py -3 mixer-bridge.pyz --selftest
-:: or from the repository:  cd bridge && selftest.bat
-```
+Double-click `ZKONTROLUJ-CO-je-spatne.bat` in the same folder, or run
+`py -3 mixer-bridge.pyz --selftest`.
 
 The self-test reports exactly where the chain breaks:
 
@@ -173,7 +180,7 @@ Common outcomes:
 
 | Self-test says | Fix |
 |----------------|-----|
-| `nothing is listening` | The bridge is not running — start `run.bat` and leave the window open |
+| `nothing is listening` | The bridge is not running — run `START-HERE.bat` and leave the window open |
 | `pycaw is NOT installed` | Run `install.bat`, or `py -3 -m pip install pycaw comtypes psutil` |
 | `Core Audio call failed` | Restart the bridge; if it persists, send the output |
 | Everything OK but the widget still fails | Check that **Bridge Port** in the widget matches the bridge's port |
