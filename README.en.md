@@ -60,10 +60,19 @@ origins, so a random page on the internet cannot drive your mixer.
    in iCUE, click **+** above the list and pick the file.
 3. Drag the widget onto your XENEON EDGE.
 
-### 2) Mixer Bridge (required)
+### 2) Mixer Bridge (required — without it the widget just says "Connecting")
 
 Needs **Python 3.9+** ([python.org](https://www.python.org/downloads/); tick
 *Add python.exe to PATH*).
+
+**Fastest — a single file:** grab `dist/mixer-bridge.pyz`, then:
+
+```bat
+py -3 -m pip install pycaw comtypes psutil
+py -3 mixer-bridge.pyz
+```
+
+**From the repository:**
 
 ```bat
 cd bridge
@@ -135,6 +144,49 @@ Two routes, and they combine:
 The widget handles connecting, bridge-offline, nothing-playing and normal states.
 If the bridge goes away, the last known mix stays on screen with a *Bridge
 offline* chip and the widget reconnects on its own.
+
+---
+
+## Troubleshooting
+
+### The widget is stuck on "Connecting to Mixer Bridge"
+
+Almost always this means **the bridge is not running**. The widget is only a
+display surface; it cannot reach Windows audio by itself. Confirm with one
+command:
+
+```bat
+py -3 mixer-bridge.pyz --selftest
+:: or from the repository:  cd bridge && selftest.bat
+```
+
+The self-test reports exactly where the chain breaks:
+
+```
+1. Python              -> is pycaw installed? can it see Core Audio?
+2. Bridge port         -> is anything listening on 127.0.0.1:51234?
+3. WebSocket handshake -> is the origin policy blocking the connection?
+4. Live data           -> what device and channels the bridge actually reports
+```
+
+Common outcomes:
+
+| Self-test says | Fix |
+|----------------|-----|
+| `nothing is listening` | The bridge is not running — start `run.bat` and leave the window open |
+| `pycaw is NOT installed` | Run `install.bat`, or `py -3 -m pip install pycaw comtypes psutil` |
+| `Core Audio call failed` | Restart the bridge; if it persists, send the output |
+| Everything OK but the widget still fails | Check that **Bridge Port** in the widget matches the bridge's port |
+
+After a few failed attempts the widget switches from "Connecting" to **Bridge
+offline**, showing the attempt count and the port it is trying.
+
+### The bridge runs but the widget will not connect
+
+Start it with `--verbose`; it prints the Origin of every incoming connection. If
+you see `refused a connection from remote web origin`, run it temporarily with
+`--allow-web-origins` and report which origin appeared so it can be allowed
+properly.
 
 ---
 

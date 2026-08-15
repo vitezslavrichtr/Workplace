@@ -50,6 +50,7 @@ icueEvents = {
     var socket = null;
     var connected = false;
     var everConnected = false;
+    var connectAttempts = 0;
     var reconnectDelay = RECONNECT_MIN_MS;
     var reconnectTimer = null;
     var activePort = DEFAULT_PORT;
@@ -163,11 +164,13 @@ icueEvents = {
     function connect() {
         var cfg = settings();
         activePort = cfg.port;
+        connectAttempts++;
 
         if (elLoadingHint) elLoadingHint.textContent = '127.0.0.1:' + activePort;
         if (elErrorHint) {
-            elErrorHint.textContent = 'Start Mixer Bridge on this PC (listening on port '
-                + activePort + '), then this widget reconnects automatically.';
+            elErrorHint.textContent = 'Nothing is answering on 127.0.0.1:' + activePort
+                + ' (attempt ' + connectAttempts + '). Start Mixer Bridge with run.bat and '
+                + 'leave its window open — this widget reconnects on its own.';
         }
 
         closeSocket();
@@ -395,15 +398,11 @@ icueEvents = {
         elMasthead.hidden = !showDevice;
         if (showDevice) renderDevice(device);
 
-        // Non-content states
-        if (!connected && !previewMode && !everConnected) {
-            showState('loading');
-            elOfflineChip.hidden = true;
-            clearCards();
-            return;
-        }
+        // Non-content states. "Connecting" is only honest for the first couple
+        // of attempts — after that the bridge is not there and the widget has to
+        // say so instead of spinning forever.
         if (!connected && !previewMode && channels.length === 0) {
-            showState('error');
+            showState((!everConnected && connectAttempts <= 2) ? 'loading' : 'error');
             elOfflineChip.hidden = true;
             clearCards();
             return;

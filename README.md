@@ -60,10 +60,19 @@ takže náhodná stránka na internetu ti mixér neovládne.
    widgetů, klikni na **+** nad seznamem a soubor vyber.
 3. Přetáhni widget na XENEON EDGE.
 
-### 2) Mixer Bridge (nutné)
+### 2) Mixer Bridge (nutné — bez něj widget jen bliká „Connecting“)
 
 Potřebuje **Python 3.9+** ([python.org](https://www.python.org/downloads/),
 zaškrtni *Add python.exe to PATH*).
+
+**Nejrychleji — jeden soubor:** stáhni `dist/mixer-bridge.pyz`, pak:
+
+```bat
+py -3 -m pip install pycaw comtypes psutil
+py -3 mixer-bridge.pyz
+```
+
+**Z repozitáře:**
 
 ```bat
 cd bridge
@@ -136,6 +145,48 @@ Máš na to dvě cesty a dají se kombinovat:
 Widget zvládá stavy: připojování, bridge neběží, nic nehraje, běžný provoz.
 Když bridge spadne, poslední známý mix zůstane na obrazovce se štítkem
 *Bridge offline* a widget se sám znovu připojí.
+
+---
+
+## Řešení problémů
+
+### Widget píše „Connecting to Mixer Bridge“ a nic se neděje
+
+V drtivé většině případů **neběží bridge**. Widget je jen zobrazovadlo — sám se
+k Windows audiu nedostane. Ověř to jedním příkazem:
+
+```bat
+py -3 mixer-bridge.pyz --selftest
+:: nebo z repozitáře:  cd bridge && selftest.bat
+```
+
+Self-test odpoví přesně, kde to vázne:
+
+```
+1. Python              → je nainstalovaný pycaw? vidí Core Audio?
+2. Bridge port         → poslouchá vůbec něco na 127.0.0.1:51234?
+3. WebSocket handshake → nebrání spojení kontrola originu?
+4. Živá data           → co bridge reálně hlásí za zařízení a kanály
+```
+
+Nejčastější nálezy:
+
+| Co self-test napíše | Co s tím |
+|---------------------|----------|
+| `nothing is listening` | Bridge neběží — spusť `run.bat` a nech okno otevřené |
+| `pycaw is NOT installed` | Spusť `install.bat`, nebo `py -3 -m pip install pycaw comtypes psutil` |
+| `Core Audio call failed` | Spusť bridge znovu; pokud to trvá, pošli výpis |
+| Vše OK, ale widget pořád nejede | Zkontroluj, že **Bridge Port** ve widgetu sedí s portem bridge |
+
+Widget po pár neúspěšných pokusech sám přepne z „Connecting“ na **Bridge
+offline** s číslem pokusu a portem, takže je hned vidět, na co se dívá.
+
+### Bridge běží, ale widget se nepřipojí
+
+Pusť bridge s `--verbose` — u každého spojení vypíše origin, který přišel.
+Pokud uvidíš řádek `refused a connection from remote web origin`, spusť ho
+dočasně s `--allow-web-origins` a napiš mi, jaký origin tam byl; doplním ho do
+seznamu povolených.
 
 ---
 

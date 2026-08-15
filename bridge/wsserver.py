@@ -15,6 +15,7 @@ import hashlib
 import json
 import socket
 import struct
+import sys
 import threading
 import traceback
 
@@ -30,15 +31,15 @@ OP_PONG = 0xA
 MAX_MESSAGE_BYTES = 4 * 1024 * 1024
 
 # A page on the open web must not be able to drive the local mixer just because
-# the port is reachable from the loopback interface. Browser extensions and
-# local-file/embedded webviews are allowed; http(s) origins are not.
-ALLOWED_ORIGIN_PREFIXES = (
-    "chrome-extension://",
-    "moz-extension://",
-    "safari-web-extension://",
-    "file://",
-)
-ALLOWED_ORIGIN_EXACT = ("", "null", "file://")
+# the port is reachable from the loopback interface.
+#
+# The rule is deliberately "block remote web pages" rather than "allow a fixed
+# list of schemes": embedded webviews are unpredictable about what they send in
+# Origin (file://, null, a custom scheme, or an internal http://localhost server),
+# and an allowlist that guesses wrong silently bricks the widget. So anything
+# that is not a remote http(s) origin is accepted.
+WEB_SCHEMES = ("http://", "https://")
+LOOPBACK_HOSTS = ("localhost", "127.0.0.1", "[::1]", "::1")
 
 
 class Connection(object):
@@ -200,9 +201,16 @@ class WebSocketServer(object):
 
             origin = headers.get("origin", "")
             if not self._origin_allowed(origin):
-                self.log("refused connection from origin %r" % origin)
+                # Always visible: a silently refused handshake is otherwise
+                # indistinguishable from "the bridge is not running".
+                sys.stderr.write(
+                    "[bridge] refused a connection from remote web origin %r.\n"
+                    "         If this is your widget, rerun with --allow-web-origins.\n"
+                    % origin)
+                sys.stderr.flush()
                 self._refuse(sock, "403 Forbidden", "Origin not allowed")
                 return
+            self.log("accepted handshake from %s (origin %r)" % (addr[0], origin))
 
             accept = base64.b64encode(
                 hashlib.sha1((key + GUID).encode("ascii")).digest()).decode("ascii")
@@ -244,10 +252,22 @@ class WebSocketServer(object):
     def _origin_allowed(self, origin):
         if self.allow_web_origins:
             return True
-        value = (origin or "").strip()
-        if value.lower() in ALLOWED_ORIGIN_EXACT:
+        value = (origin or "").strip().lower()
+
+        # Not a web page: file://, null, chrome-extension://, a webview's own
+        # custom scheme, or no Origin header at all.
+        if not value.startswith(WEB_SCHEMES):
             return True
-        return value.startswith(ALLOWED_ORIGIN_PREFIXES)
+
+        # A web origin, but served from this machine — that is software the user
+        # already runs locally (including webviews backed by an internal HTTP
+        # server), not an arbitrary site on the internet.
+        authority = value.split("://", 1)[1].split("/", 1)[0]
+        if authority.startswith("["):                 # IPv6 literal
+            hostname = authority.split("]", 1)[0] + "]"
+        else:
+            hostname = authority.split(":", 1)[0]
+        return hostname in LOOPBACK_HOSTS
 
     @staticmethod
     def _refuse(sock, status, message):

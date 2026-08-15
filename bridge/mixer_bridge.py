@@ -403,11 +403,18 @@ def parse_args(argv=None):
                         help="also accept http(s) origins (debugging only — lets any "
                              "open web page drive your mixer)")
     parser.add_argument("--verbose", action="store_true", help="verbose logging")
+    parser.add_argument("--selftest", action="store_true",
+                        help="diagnose why a widget cannot connect, then exit "
+                             "(run this in a second window while the bridge is up)")
     return parser.parse_args(argv)
 
 
 def main(argv=None):
     args = parse_args(argv)
+
+    if args.selftest:
+        import selftest
+        return selftest.main(["--port", str(args.port), "--host", args.host])
     bridge = Bridge(args)
 
     def handle_signal(_signum, _frame):
