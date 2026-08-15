@@ -6,9 +6,10 @@ Answers, in order, the questions that matter when the widget sits on
 "Connecting to Mixer Bridge" forever:
 
   1. Is Python able to see the Core Audio libraries at all?
-  2. Is anything listening on the bridge port?
-  3. Does a WebSocket handshake succeed (i.e. is the origin policy in the way)?
-  4. What does the bridge actually report — device and channels?
+  2. Is the background task installed and running?
+  3. Is anything listening on the bridge port?
+  4. Does a WebSocket handshake succeed (i.e. is the origin policy in the way)?
+  5. What does the bridge actually report — device and channels?
 
 Run it in a second window while `run.bat` is running:
 
@@ -90,8 +91,19 @@ def check_python():
         print(FAIL + "Core Audio call failed: %s" % exc)
 
 
+def check_autostart(port):
+    print("\n2. Automatic startup")
+    try:
+        import autostart
+        for line in autostart.status(port):
+            marker = FAIL if ("NOT" in line or "NO" in line.split(":")[-1]) else PASS
+            print(marker + line)
+    except Exception as exc:
+        print(WARN + "could not read the background task state: %s" % exc)
+
+
 def check_port(host, port):
-    print("\n2. Bridge port %s:%d" % (host, port))
+    print("\n3. Bridge port %s:%d" % (host, port))
     sock = socket.socket()
     sock.settimeout(3)
     try:
@@ -100,7 +112,7 @@ def check_port(host, port):
         return True
     except Exception as exc:
         print(FAIL + "nothing is listening (%s)" % exc)
-        print(INFO + "Fix: start the bridge first — run.bat — and leave the window open.")
+        print(INFO + "Fix: run START-HERE.bat once — it installs the background task.")
         return False
     finally:
         sock.close()
@@ -136,7 +148,7 @@ def handshake(host, port, origin):
 
 
 def check_origins(host, port):
-    print("\n3. WebSocket handshake")
+    print("\n4. WebSocket handshake")
     # The widget's real Origin depends on how iCUE hosts the page, so try the
     # plausible shapes and report which ones the bridge accepts.
     candidates = [
@@ -189,7 +201,7 @@ def read_frame(sock):
 
 
 def check_state(host, port):
-    print("\n4. Live data from the bridge")
+    print("\n5. Live data from the bridge")
     try:
         sock, status = handshake(host, port, "file://")
     except Exception as exc:
@@ -264,6 +276,7 @@ def main(argv=None):
 
     print("Mixer Bridge self-test\n" + "=" * 60)
     check_python()
+    check_autostart(args.port)
     if check_port(args.host, args.port):
         if check_origins(args.host, args.port):
             check_state(args.host, args.port)

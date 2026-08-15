@@ -1,6 +1,6 @@
 ﻿===========================================================
  APP VOLUME MIXER pro XENEON EDGE
- Návod krok za krokem
+ Návod
 ===========================================================
 
 Co to umí:
@@ -8,103 +8,88 @@ Co to umí:
   každou aplikaci zvlášť — a když nainstaluješ i doplněk do
   prohlížeče, tak i pro každý panel (tab) zvlášť.
 
-
------------------------------------------------------------
- CO JE V TÉHLE SLOŽCE
------------------------------------------------------------
-
-  START-HERE.bat
-      Tohle spustíš. Udělá všechno samo.
-
-  app-volume-mixer.icuewidget
-      Widget do iCUE. Nainstaluješ ho jednou.
-
-  ZKONTROLUJ-CO-je-spatne.bat
-      Spustíš jen když něco nefunguje.
-
-  SPOUSTET-PO-STARTU-WINDOWS.bat
-      Nepovinné. Aby se to zapínalo samo.
-
-  extension\
-      Nepovinné. Doplněk do prohlížeče pro hlasitost tabů.
-
-  mixer-bridge.pyz
-      Vnitřek programu. Tohohle si nevšímej.
+Kolik práce to dá:
+  Jednou spustíš START-HERE.bat. To je všechno.
+  Pak už to jede samo napořád, i po restartu počítače.
 
 
 -----------------------------------------------------------
- KROK 1 — WIDGET DO iCUE
+ INSTALACE — JEDNOU A HOTOVO
 -----------------------------------------------------------
-
-  1. Poklepej na soubor:   app-volume-mixer.icuewidget
-  2. Otevře se iCUE a zeptá se, jestli widget přidat. Potvrď.
-  3. V iCUE klikni vlevo na XENEON EDGE -> Widgets.
-  4. Ze seznamu dole přetáhni "App Volume Mixer" na displej.
-
-  Widget teď bude psát "Connecting to Mixer Bridge".
-  To je správně — ještě mu chybí krok 2.
-
-
------------------------------------------------------------
- KROK 2 — SPUSTIT MOST (Mixer Bridge)
------------------------------------------------------------
-
-  Widget je jenom obrazovka. Sám se k hlasitosti Windows
-  nedostane — potřebuje k tomu malý program, který běží
-  na pozadí. Tomu říkáme "most".
 
   1. Poklepej na:   START-HERE.bat
 
-  2. Otevře se černé okno. Nech ho být, dělá tohle:
+  2. Nech ho doběhnout. Sám:
        - najde nebo nainstaluje Python
        - doinstaluje si co potřebuje
-       - spustí most
+       - nainstaluje most na pozadí
+       - zeptá se, jestli přidat widget do iCUE (dej A)
 
-     Poprvé to může trvat i pár minut. Je to jednorázové.
+     Poprvé to může trvat i pár minut.
 
-  3. Až se v okně objeví:
+  3. Až napíše HOTOVO, okno klidně zavři.
 
-         Mixer Bridge is running.
+  4. V iCUE přetáhni widget "App Volume Mixer" na XENEON EDGE.
+     Během pár sekund se sám připojí a objeví se posuvníky.
 
-     ...je hotovo. Přepni se do iCUE — widget se do pár
-     sekund sám připojí a objeví se posuvníky.
-
-  DŮLEŽITÉ:
-     To černé okno nech otevřené. Můžeš ho minimalizovat,
-     ale když ho zavřeš, widget přestane fungovat.
-
-  Kdyby se během instalace Pythonu okno zavřelo nebo tě
-  vyzvalo k restartu — prostě spusť START-HERE.bat znovu.
+  A to je konec. Žádné okno nemusíš nechávat otevřené,
+  nic nemusíš pouštět po restartu. Most běží na pozadí
+  a startuje sám při každém přihlášení do Windows.
 
 
 -----------------------------------------------------------
- KROK 3 — HLASITOST JEDNOTLIVÝCH PANELŮ V PROHLÍŽEČI
+ CO SE VLASTNĚ NAINSTALOVALO
 -----------------------------------------------------------
 
-  Tohle je nepovinné. Bez toho ti mixér funguje normálně,
-  jen budeš mít jeden posuvník pro celý prohlížeč místo
-  posuvníku pro každý panel.
+  Do složky:
+      C:\Users\<ty>\AppData\Local\AppVolumeMixer
+
+  A do Plánovače úloh Windows se přidala úloha
+  "AppVolumeMixer", která most spouští:
+      - při každém přihlášení do Windows
+      - znovu, kdyby náhodou spadl
+      - bez jakéhokoliv okna na obrazovce
+
+  Proto můžeš tuhle staženou složku klidně smazat.
+  (Kromě složky "extension", pokud ji používáš — viz níže.)
+
+
+-----------------------------------------------------------
+ HLASITOST JEDNOTLIVÝCH PANELŮ PROHLÍŽEČE (nepovinné)
+-----------------------------------------------------------
+
+  Bez tohohle kroku ti mixér funguje normálně, jen budeš mít
+  jeden posuvník pro celý prohlížeč místo posuvníku pro
+  každý panel.
 
   Proč je na to potřeba doplněk:
      Windows vidí celý prohlížeč jako jeden zvuk. Že máš
      puštěné YouTube ve třech panelech, o tom systém neví.
      Ví to jenom prohlížeč — proto to musí řešit doplněk.
 
-  CHROME nebo EDGE:
+  DŮLEŽITÉ: instalátor zkopíroval doplněk sem:
+      C:\Users\<ty>\AppData\Local\AppVolumeMixer\extension
+
+     Načti ho z TÉHLE složky, ne ze stažené. Prohlížeč si
+     totiž pamatuje, odkud ho vzal — a kdyby staženou složku
+     někdy smazal, doplněk by přestal fungovat.
+
+  CHROME nebo EDGE:  (nainstaluje se natrvalo)
      1. Do adresního řádku napiš:   chrome://extensions
      2. Vpravo nahoře zapni "Režim pro vývojáře"
      3. Klikni "Načíst rozbalené"
-     4. Vyber složku "extension" z téhle složky
-     5. Hotovo
+     4. Vyber složku extension z AppData cesty výše
+     5. Hotovo — přežije to i restart
 
-  FIREFOX:
+  FIREFOX:  (bohužel jen dočasně)
      1. Do adresního řádku napiš:   about:debugging
      2. Vlevo klikni "Tento Firefox"
      3. Klikni "Načíst dočasný doplněk"
-     4. Ve složce "extension" vyber soubor manifest.json
-     5. Hotovo
-        (Pozor: ve Firefoxu tohle po restartu zmizí a musíš
-         to udělat znovu.)
+     4. Vyber soubor manifest.json ve složce extension
+     5. Po restartu Firefoxu tohle musíš zopakovat.
+
+     Firefox odmítá trvale nainstalovat nepodepsaný doplněk.
+     Když ti to vadí, použij pro tohle Chrome nebo Edge.
 
 
 -----------------------------------------------------------
@@ -138,30 +123,37 @@ Co to umí:
       Dovolí u panelů prohlížeče jít nad 100 % hlasitosti
 
   Bridge Port
-      Tohohle se nedotýkej, pokud nevíš proč. Musí být
-      stejné číslo jako v mostu (výchozí 51234).
+      Tohohle se nedotýkej, pokud nevíš proč.
 
 
 -----------------------------------------------------------
  KDYŽ TO NEFUNGUJE
 -----------------------------------------------------------
 
-  Widget pořád píše "Connecting to Mixer Bridge"
-  nebo "Mixer Bridge is not running":
+  Poklepej na ZKONTROLUJ-CO-je-spatne.bat, nech to doběhnout,
+  zkopíruj celý výpis a pošli ho. Řekne přesně, co chybí.
 
-      1. Zkontroluj, jestli běží černé okno se START-HERE.bat.
-         Pokud ne, spusť ho.
+  Widget píše "Mixer Bridge is not running":
+      Most z nějakého důvodu neběží. Spusť ještě jednou
+      START-HERE.bat — instalaci klidně zopakuje.
 
-      2. Pokud běží a widget se stejně nepřipojí:
-         poklepej na ZKONTROLUJ-CO-je-spatne.bat,
-         nech to doběhnout, zkopíruj celý výpis a pošli ho.
+  Widget ukazuje aplikace, které vůbec nemáš, a nahoře je
+  oranžový pruh "Demo data":
+      Nepovedlo se nastartovat čtení zvuku Windows.
+      Spusť ZKONTROLUJ-CO-je-spatne.bat a pošli výpis.
 
   Widget vidí aplikace, ale ne panely prohlížeče:
-      Neinstaloval jsi doplněk do prohlížeče — viz KROK 3.
+      Neinstaloval jsi doplněk do prohlížeče — viz výše.
 
-  Po restartu počítače to nejede:
-      Musíš znovu spustit START-HERE.bat. Nebo si to nech
-      zapínat samo: SPOUSTET-PO-STARTU-WINDOWS.bat
+
+-----------------------------------------------------------
+ ODINSTALACE
+-----------------------------------------------------------
+
+  Poklepej na ODINSTALOVAT.bat. Zastaví most, zruší jeho
+  spouštění po přihlášení a smaže nainstalované soubory.
+
+  Widget se odebírá zvlášť, přímo v iCUE.
 
 
 -----------------------------------------------------------

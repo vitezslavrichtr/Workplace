@@ -434,11 +434,24 @@ def parse_args(argv=None):
     parser.add_argument("--selftest", action="store_true",
                         help="diagnose why a widget cannot connect, then exit "
                              "(run this in a second window while the bridge is up)")
+    parser.add_argument("--install", action="store_true",
+                        help="install as a hidden background task that starts at "
+                             "logon and restarts itself, then exit")
+    parser.add_argument("--uninstall", action="store_true",
+                        help="remove the background task and installed files")
     return parser.parse_args(argv)
 
 
 def main(argv=None):
     args = parse_args(argv)
+
+    if args.install:
+        import autostart
+        return autostart.install(port=args.port)
+
+    if args.uninstall:
+        import autostart
+        return autostart.uninstall()
 
     if args.selftest:
         import selftest
@@ -458,5 +471,17 @@ def main(argv=None):
     return bridge.run()
 
 
+def cli(argv=None):
+    """
+    Entry point for the packaged .pyz.
+
+    zipapp generates a `__main__.py` that calls the target and throws the return
+    value away, so a plain `main` would always exit 0 and every installer check
+    of `errorlevel` would read a failure as success. Exiting here keeps the real
+    status code.
+    """
+    sys.exit(main(argv))
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    cli()

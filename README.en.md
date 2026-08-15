@@ -64,10 +64,23 @@ origins, so a random page on the internet cannot drive your mixer.
 
 ### 2) Mixer Bridge (required — without it the widget just says "Connecting")
 
-**Easiest:** download `dist/AppVolumeMixer-Windows.zip`, extract it, and
-double-click `START-HERE.bat`. It finds or installs Python, pulls the packages
-and starts the bridge. Leave its window open. A step-by-step guide (in Czech)
-ships in the folder as `NAVOD.txt`.
+**Easiest — install once, never touch it again:** download
+`dist/AppVolumeMixer-Windows.zip`, extract it and double-click
+`START-HERE.bat`. It finds or installs Python, pulls the packages, installs the
+bridge as a background task and offers to add the widget to iCUE.
+
+After that it runs with no window, starts at every logon, restarts itself if it
+ever dies, and is re-checked every 10 minutes. Files are copied to
+`%LOCALAPPDATA%\AppVolumeMixer`, so the download folder can be deleted.
+`ODINSTALOVAT.bat` removes everything.
+
+*Why a scheduled task and not a Windows service:* a service runs in Session 0,
+which has its own audio endpoint and cannot see the logged-in user's audio
+sessions at all — it would start happily and report an empty mixer. A task with
+`LogonType=InteractiveToken` runs inside the user's session and needs no admin
+rights.
+
+**Manually, in the foreground:**
 
 **Manually:**
 
@@ -171,16 +184,18 @@ The self-test reports exactly where the chain breaks:
 
 ```
 1. Python              -> is pycaw installed? can it see Core Audio?
-2. Bridge port         -> is anything listening on 127.0.0.1:51234?
-3. WebSocket handshake -> is the origin policy blocking the connection?
-4. Live data           -> what device and channels the bridge actually reports
+2. Automatic startup   -> is the background task installed and running?
+3. Bridge port         -> is anything listening on 127.0.0.1:51234?
+4. WebSocket handshake -> is the origin policy blocking the connection?
+5. Live data           -> what device and channels the bridge actually reports
 ```
 
 Common outcomes:
 
 | Self-test says | Fix |
 |----------------|-----|
-| `nothing is listening` | The bridge is not running — run `START-HERE.bat` and leave the window open |
+| `background task: NOT installed` | Run `START-HERE.bat`; re-running it is safe |
+| `nothing is listening` | The bridge is not running — run `START-HERE.bat` again |
 | `pycaw is NOT installed` | Run `install.bat`, or `py -3 -m pip install pycaw comtypes psutil` |
 | `Core Audio call failed` | Restart the bridge; if it persists, send the output |
 | Everything OK but the widget still fails | Check that **Bridge Port** in the widget matches the bridge's port |

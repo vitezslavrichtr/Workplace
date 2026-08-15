@@ -53,34 +53,47 @@ takže náhodná stránka na internetu ti mixér neovládne.
 
 ---
 
-## Instalace — nejjednodušší cesta
+## Instalace — jednou a hotovo
 
-Stáhni **`dist/AppVolumeMixer-Windows.zip`**, rozbal ho někam k sobě
-(třeba na plochu) a otevři složku `AppVolumeMixer`.
+Stáhni **`dist/AppVolumeMixer-Windows.zip`**, rozbal a poklepej na
+**`START-HERE.bat`**. Sám najde nebo doinstaluje Python, doplní knihovny,
+**nainstaluje most na pozadí** a nabídne přidání widgetu do iCUE.
 
-1. Poklepej na **`app-volume-mixer.icuewidget`** → potvrď v iCUE, pak widget
-   přetáhni na XENEON EDGE. Bude psát „Connecting“ — to je zatím správně.
-2. Poklepej na **`START-HERE.bat`**. Udělá zbytek sám: najde nebo doinstaluje
-   Python, doplní potřebné knihovny a spustí most.
-3. Až v černém okně uvidíš `Mixer Bridge is running.`, přepni se do iCUE.
-   Widget se během pár sekund připojí sám.
+Pak už na to nesáhneš:
 
-**To černé okno nech otevřené.** Když ho zavřeš, widget přestane fungovat.
-Chceš, aby se spouštělo samo po startu Windows? Pusť
-`SPOUSTET-PO-STARTU-WINDOWS.bat` a zvol 1.
+* most běží na pozadí **bez okna**
+* startuje sám **při každém přihlášení** do Windows
+* kdyby spadl, **sám se nahodí** (a navíc se každých 10 minut kontroluje,
+  jestli běží)
+* staženou složku můžeš smazat — soubory se zkopírují do
+  `%LOCALAPPDATA%\AppVolumeMixer`
 
-Podrobný návod krok za krokem je ve složce v souboru `NAVOD.txt`.
+Zbývá jen v iCUE přetáhnout widget **App Volume Mixer** na XENEON EDGE.
+
+Odinstalace: **`ODINSTALOVAT.bat`**.
+
+### Proč naplánovaná úloha a ne služba Windows
+
+Služba běží v Session 0, která má vlastní zvukový endpoint a **na zvukové
+relace přihlášeného uživatele vůbec nevidí** — nastartovala by a hlásila
+prázdný mixér. Naplánovaná úloha s `LogonType=InteractiveToken` běží uvnitř
+tvojí relace, kde ty relace opravdu jsou, a nepotřebuje práva správce.
 
 ### Hlasitost jednotlivých panelů prohlížeče (nepovinné)
 
 Bez tohohle kroku mixér normálně funguje, jen máš jeden posuvník pro celý
 prohlížeč místo posuvníku pro každý panel.
 
+Doplněk načti ze složky **`%LOCALAPPDATA%\AppVolumeMixer\extension`**, kam ho
+instalátor zkopíroval — ne ze stažené složky. Prohlížeč si pamatuje, odkud ho
+vzal, a smazáním stažené složky by přestal fungovat.
+
 **Chrome / Edge:** `chrome://extensions` → zapni *Režim pro vývojáře* →
-*Načíst rozbalené* → vyber složku `extension`.
+*Načíst rozbalené* → vyber tu složku. Přežije restart.
 
 **Firefox:** `about:debugging` → *Tento Firefox* → *Načíst dočasný doplněk* →
-vyber `extension/manifest.json`. (Po restartu Firefoxu to musíš zopakovat.)
+vyber `manifest.json`. Firefox nepodepsaný doplněk natrvalo nenainstaluje, takže
+tohle musíš po každém restartu zopakovat.
 
 ---
 
@@ -157,19 +170,24 @@ Self-test odpoví přesně, kde to vázne:
 
 ```
 1. Python              → je nainstalovaný pycaw? vidí Core Audio?
-2. Bridge port         → poslouchá vůbec něco na 127.0.0.1:51234?
-3. WebSocket handshake → nebrání spojení kontrola originu?
-4. Živá data           → co bridge reálně hlásí za zařízení a kanály
+2. Automatic startup   → je úloha na pozadí nainstalovaná a běží?
+3. Bridge port         → poslouchá vůbec něco na 127.0.0.1:51234?
+4. WebSocket handshake → nebrání spojení kontrola originu?
+5. Živá data           → co bridge reálně hlásí za zařízení a kanály
 ```
 
 Nejčastější nálezy:
 
 | Co self-test napíše | Co s tím |
 |---------------------|----------|
-| `nothing is listening` | Most neběží — spusť `START-HERE.bat` a nech okno otevřené |
+| `background task: NOT installed` | Spusť `START-HERE.bat` — instalaci klidně zopakuje |
+| `nothing is listening` | Most neběží — spusť `START-HERE.bat` znovu |
 | `pycaw is NOT installed` | Spusť `START-HERE.bat` ještě jednou — doinstaluje to sám |
 | `Core Audio call failed` | Spusť bridge znovu; pokud to trvá, pošli výpis |
 | Vše OK, ale widget pořád nejede | Zkontroluj, že **Bridge Port** ve widgetu sedí s portem bridge |
+
+Self-test hlásí i stav úlohy na pozadí, takže je vidět, jestli je vůbec
+nainstalovaná a běží.
 
 Widget po pár neúspěšných pokusech sám přepne z „Connecting“ na **Bridge
 offline** s číslem pokusu a portem, takže je hned vidět, na co se dívá.

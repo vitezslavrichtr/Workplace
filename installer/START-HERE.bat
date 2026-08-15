@@ -1,22 +1,24 @@
 @echo off
 setlocal EnableExtensions
 chcp 65001 >nul 2>nul
-title Mixer Bridge - App Volume Mixer
+title App Volume Mixer - instalace
 cd /d "%~dp0"
 
 echo.
 echo  ============================================================
-echo    MIXER BRIDGE
-echo    Hlasitost aplikaci na displeji XENEON EDGE
+echo    APP VOLUME MIXER
+echo    Jednorazova instalace
 echo  ============================================================
 echo.
-echo  Tenhle soubor udela vsechno sam. Nech okno otevrene.
+echo  Tohle spustis JEDNOU. Pak uz se o nic starat nemusis -
+echo  most se bude spoustet sam pri kazdem prihlaseni do Windows,
+echo  na pozadi a bez okna.
 echo.
 
 REM ---------------------------------------------------------------
 REM  Krok 1 - najit Python
 REM ---------------------------------------------------------------
-echo  [1/3] Hledam Python...
+echo  [1/4] Hledam Python...
 
 set "PYCMD="
 py -3 -c "import sys" >nul 2>nul && set "PYCMD=py -3"
@@ -36,7 +38,6 @@ echo        Instaluji Python pres winget, chvili to potrva...
 winget install -e --id Python.Python.3.12 --silent --accept-package-agreements --accept-source-agreements
 echo.
 
-REM winget upravi PATH az pro nove okno, takze zkusime i obvykla mista
 py -3 -c "import sys" >nul 2>nul && set "PYCMD=py -3"
 if not defined PYCMD (
     python -c "import sys" >nul 2>nul && set "PYCMD=python"
@@ -87,7 +88,7 @@ echo.
 REM ---------------------------------------------------------------
 REM  Krok 2 - doinstalovat co je potreba
 REM ---------------------------------------------------------------
-echo  [2/3] Kontroluji potrebne soucastky...
+echo  [2/4] Kontroluji potrebne soucastky...
 
 %PYCMD% -c "import pycaw, comtypes, psutil" >nul 2>nul
 if not errorlevel 1 goto :deps_ok
@@ -108,32 +109,48 @@ echo        Vsechno je pripravene. OK
 echo.
 
 REM ---------------------------------------------------------------
-REM  Krok 3 - spustit most
+REM  Krok 3 - nainstalovat na pozadi natrvalo
 REM ---------------------------------------------------------------
-echo  [3/3] Spoustim Mixer Bridge...
-echo.
-echo  ------------------------------------------------------------
-echo   Az uvidis "Mixer Bridge is running", prepni se do iCUE.
-echo   Widget se pripoji sam behem par sekund.
-echo.
-echo   NECH TOHLE OKNO OTEVRENE. Kdyz ho zavres, widget prestane
-echo   fungovat. Muzes ho minimalizovat.
-echo  ------------------------------------------------------------
+echo  [3/4] Instaluji most na pozadi...
 echo.
 
-%PYCMD% mixer-bridge.pyz
-set "EXITCODE=%ERRORLEVEL%"
+%PYCMD% mixer-bridge.pyz --install
+if errorlevel 1 goto :install_failed
 
 echo.
-if "%EXITCODE%"=="0" (
-    echo  Mixer Bridge byl ukoncen.
-) else (
-    echo  Mixer Bridge skoncil s chybou ^(kod %EXITCODE%^).
-    echo  Zkus spustit ZKONTROLUJ-CO-je-spatne.bat a posli vypis.
-)
+
+REM ---------------------------------------------------------------
+REM  Krok 4 - widget do iCUE
+REM ---------------------------------------------------------------
+echo  [4/4] Widget do iCUE
+echo.
+
+if not exist "app-volume-mixer.icuewidget" goto :done
+
+choice /c AN /n /m "  Pridat widget do iCUE hned ted? [A/N] "
+echo.
+if errorlevel 2 goto :done
+start "" "app-volume-mixer.icuewidget"
+echo        iCUE by se melo ozvat a nabidnout pridani widgetu.
+echo.
+
+:done
+echo  ============================================================
+echo   HOTOVO.
+echo.
+echo   Most bezi na pozadi a nastartuje sam pri kazdem prihlaseni.
+echo   Tenhle soubor uz spoustet nemusis. Zadne okno nechavej
+echo   otevrene - muzes tohle zavrit.
+echo.
+echo   V iCUE pretahni widget "App Volume Mixer" na XENEON EDGE.
+echo   Behem par sekund se pripoji sam.
+echo.
+echo   Chces hlasitost jednotlivych panelu prohlizece?
+echo   Podivej se do NAVOD.txt na KROK 3 ^(nepovinne^).
+echo  ============================================================
 echo.
 pause
-exit /b %EXITCODE%
+exit /b 0
 
 :deps_failed
 echo.
@@ -143,6 +160,17 @@ echo   Nejcasteji pomuze pripojeni k internetu a spusteni znovu.
 echo.
 echo   Kdyz to nepujde, spust ZKONTROLUJ-CO-je-spatne.bat
 echo   a posli mi cely vypis.
+echo  ------------------------------------------------------------
+echo.
+pause
+exit /b 1
+
+:install_failed
+echo.
+echo  ------------------------------------------------------------
+echo   Instalace na pozadi se nepodarila. Duvod je vypsany vyse.
+echo.
+echo   Spust ZKONTROLUJ-CO-je-spatne.bat a posli mi cely vypis.
 echo  ------------------------------------------------------------
 echo.
 pause
