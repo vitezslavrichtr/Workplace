@@ -174,6 +174,19 @@ Nejčastější nálezy:
 Widget po pár neúspěšných pokusech sám přepne z „Connecting“ na **Bridge
 offline** s číslem pokusu a portem, takže je hned vidět, na co se dívá.
 
+### Widget ukazuje aplikace, které vůbec nemám (Spotify, Discord…)
+
+Když se nahoře objeví oranžový pruh **„Demo data — these are not your real
+apps“**, běží most v ukázkovém režimu — čte simulovaná data, ne tvoje skutečné
+audio. Znamená to, že se nepodařilo nastartovat Core Audio.
+
+Zavři okno mostu a spusť **`START-HERE.bat`** znovu. Nově ti rovnou napíše
+velkým písmem, co chybí, a v takovém případě se **vůbec nespustí** — dřív místo
+toho potichu naskočila simulace, což vypadalo, že všechno funguje.
+
+Přesnou příčinu ukáže `ZKONTROLUJ-CO-je-spatne.bat`: vypíše každou potřebnou
+knihovnu zvlášť, takže je vidět, která přesně chybí.
+
 ### Bridge běží, ale widget se nepřipojí
 
 Pusť bridge s `--verbose` — u každého spojení vypíše origin, který přišel.

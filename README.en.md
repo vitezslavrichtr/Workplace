@@ -188,6 +188,19 @@ Common outcomes:
 After a few failed attempts the widget switches from "Connecting" to **Bridge
 offline**, showing the attempt count and the port it is trying.
 
+### The widget lists apps I do not even have (Spotify, Discord…)
+
+If an amber banner reads **"Demo data — these are not your real apps"**, the
+bridge is running its simulated backend rather than reading your audio. That
+means Core Audio failed to start.
+
+Close the bridge window and run **`START-HERE.bat`** again — it now prints in
+large type what is missing and **refuses to start** in that situation, rather
+than quietly substituting fake data that looks like it works.
+
+`ZKONTROLUJ-CO-je-spatne.bat` names the exact cause: it checks each required
+library separately instead of reporting one blanket failure.
+
 ### The bridge runs but the widget will not connect
 
 Start it with `--verbose`; it prints the Origin of every incoming connection. If

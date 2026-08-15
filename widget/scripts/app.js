@@ -44,6 +44,7 @@ icueEvents = {
     var elLoadingHint = document.getElementById('loadingHint');
     var elErrorHint = document.getElementById('errorHint');
     var elOfflineChip = document.getElementById('offlineChip');
+    var elDemoChip = document.getElementById('demoChip');
 
     /* ── State ───────────────────────────────────────────────────────────── */
 
@@ -56,6 +57,7 @@ icueEvents = {
     var activePort = DEFAULT_PORT;
 
     var device = null;          // { name, volume, muted, peak }
+    var backend = null;         // 'windows' | 'mock' — reported by the bridge
     var channels = [];          // normalised channel records from the bridge
     var previewMode = false;    // rendering mock data outside iCUE / without a bridge
 
@@ -283,6 +285,7 @@ icueEvents = {
         if (!msg || typeof msg !== 'object') return;
 
         if (msg.type === 'state') {
+            if (typeof msg.backend === 'string') backend = msg.backend;
             device = msg.device || null;
             channels = Array.isArray(msg.channels) ? msg.channels : [];
             applyLocalHolds();
@@ -347,6 +350,7 @@ icueEvents = {
 
     function loadMockData() {
         previewMode = true;
+        backend = 'mock';
         device = { name: 'Headphones (Arctis Nova 7)', volume: 0.62, muted: false, peak: 0.3 };
         channels = [
             { id: 'mock:1', kind: 'app', name: 'System Sounds', sub: 'Windows', volume: 0.8, muted: false, active: false, peak: 0, isSystem: true },
@@ -384,6 +388,10 @@ icueEvents = {
 
     function render() {
         var cfg = settings();
+
+        // Simulated data comes either from the bridge's mock backend or from
+        // this widget's own browser-preview fallback. Say so, loudly.
+        elDemoChip.hidden = !(previewMode || backend === 'mock');
 
         // Layout override from the settings panel; 'auto' leaves it to the
         // aspect-ratio media queries in CSS.

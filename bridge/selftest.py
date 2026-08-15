@@ -44,18 +44,48 @@ def check_python():
         print(WARN + "Not Windows — the bridge can only run the simulated mixer here.")
         return
 
+    # Check each import the backend needs separately, so a single missing piece
+    # is named instead of being reported as "Core Audio unavailable".
+    essential = [
+        ("comtypes", "import comtypes"),
+        ("psutil", "import psutil"),
+        ("pycaw", "import pycaw"),
+        ("pycaw AudioUtilities", "from pycaw.pycaw import AudioUtilities"),
+        ("pycaw IAudioEndpointVolume", "from pycaw.pycaw import IAudioEndpointVolume"),
+    ]
+    broken = False
+    for label, statement in essential:
+        try:
+            exec(statement, {})
+            print(PASS + label)
+        except Exception as exc:
+            broken = True
+            print(FAIL + "%s -- %s" % (label, exc))
+
     try:
-        import pycaw  # noqa: F401
-        print(PASS + "pycaw is installed")
-    except Exception as exc:
-        print(FAIL + "pycaw is NOT installed (%s)" % exc)
-        print(INFO + "Fix: py -3 -m pip install -r requirements.txt")
+        exec("from pycaw.api.audiometerinformation import IAudioMeterInformation", {})
+        print(PASS + "level meters")
+    except Exception:
+        print(WARN + "level meters unavailable - faders still work, just no level bar")
+
+    if broken:
+        print(INFO + "Fix: run START-HERE.bat again, or:")
+        print(INFO + "     py -3 -m pip install pycaw comtypes psutil")
         return
 
     try:
         from pycaw.pycaw import AudioUtilities
         sessions = AudioUtilities.GetAllSessions()
         print(PASS + "Core Audio reachable — %d audio session(s) visible" % len(sessions))
+        named = []
+        for session in sessions:
+            try:
+                process = session.Process
+                named.append(process.name() if process else "System Sounds")
+            except Exception:
+                continue
+        if named:
+            print(INFO + "apps making sound right now: %s" % ", ".join(sorted(set(named))))
     except Exception as exc:
         print(FAIL + "Core Audio call failed: %s" % exc)
 
@@ -201,7 +231,16 @@ def check_state(host, port):
 
             device = msg.get("device")
             channels = msg.get("channels", [])
+            backend = msg.get("backend", "unknown")
             print(PASS + "bridge answered")
+
+            if backend == "mock":
+                print(FAIL + "the bridge is running the SIMULATED mixer, not your real audio")
+                print(INFO + "Everything below is fake. Close the bridge window, run")
+                print(INFO + "START-HERE.bat again and read what it prints at startup.")
+            else:
+                print(PASS + "backend: %s (real Windows audio)" % backend)
+
             print(INFO + "output device: %s" % (device.get("name") if device else "(none)"))
             print(INFO + "channels: %d" % len(channels))
             for channel in channels:

@@ -10,16 +10,30 @@ import os
 
 AVAILABLE = True
 IMPORT_ERROR = None
+METERS_AVAILABLE = True
 
+# Essential imports only. Anything optional goes in its own try block below --
+# a cosmetic feature must never be able to disable the whole backend and drop
+# the user into simulated data without noticing.
 try:
     from ctypes import POINTER, cast
     import comtypes
     from comtypes import CLSCTX_ALL
     from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
-    from pycaw.api.audiometerinformation import IAudioMeterInformation
 except Exception as exc:  # pragma: no cover - exercised only off-Windows
     AVAILABLE = False
     IMPORT_ERROR = exc
+
+# Level meters are decoration. Older/newer pycaw layouts move this interface
+# around, so losing it just means the faders render without a level indicator.
+IAudioMeterInformation = None
+try:
+    from pycaw.api.audiometerinformation import IAudioMeterInformation
+except Exception:
+    try:
+        from pycaw.pycaw import IAudioMeterInformation
+    except Exception:
+        METERS_AVAILABLE = False
 
 try:
     from icons import icon_data_uri
@@ -93,11 +107,13 @@ class WindowsAudioBackend(object):
             speakers = AudioUtilities.GetSpeakers()
             interface = speakers.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
             self._endpoint = cast(interface, POINTER(IAudioEndpointVolume))
-            try:
-                meter = speakers.Activate(IAudioMeterInformation._iid_, CLSCTX_ALL, None)
-                self._endpoint_meter = cast(meter, POINTER(IAudioMeterInformation))
-            except Exception:
-                self._endpoint_meter = None
+            self._endpoint_meter = None
+            if IAudioMeterInformation is not None:
+                try:
+                    meter = speakers.Activate(IAudioMeterInformation._iid_, CLSCTX_ALL, None)
+                    self._endpoint_meter = cast(meter, POINTER(IAudioMeterInformation))
+                except Exception:
+                    self._endpoint_meter = None
             try:
                 self._device_name = AudioUtilities.CreateDevice(speakers).FriendlyName
             except Exception:
@@ -228,7 +244,7 @@ class WindowsAudioBackend(object):
                 continue
 
             peak = 0.0
-            if want_meters:
+            if want_meters and IAudioMeterInformation is not None:
                 try:
                     meter = session._ctl.QueryInterface(IAudioMeterInformation)
                     peak = float(meter.GetPeakValue())

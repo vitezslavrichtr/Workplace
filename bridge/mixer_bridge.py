@@ -139,17 +139,42 @@ class Bridge(object):
         if self.args.mock:
             from audio_mock import MockAudioBackend
             return MockAudioBackend(self.log)
+
         try:
-            from audio_windows import WindowsAudioBackend, AVAILABLE, IMPORT_ERROR
+            from audio_windows import (WindowsAudioBackend, AVAILABLE,
+                                       IMPORT_ERROR, METERS_AVAILABLE)
             if not AVAILABLE:
                 raise RuntimeError(IMPORT_ERROR)
+            if not METERS_AVAILABLE:
+                sys.stderr.write(
+                    "   Note: level meters are unavailable in this pycaw build; "
+                    "faders work, they just have no level indicator.\n")
             return WindowsAudioBackend(self.log)
         except Exception as exc:
+            # Falling back to fake data on Windows is worse than failing: the
+            # widget looks like it works and quietly shows apps you do not have.
+            if sys.platform == "win32":
+                sys.stderr.write(
+                    "\n"
+                    "  ############################################################\n"
+                    "  #  CORE AUDIO IS NOT AVAILABLE - CANNOT READ REAL VOLUMES  #\n"
+                    "  ############################################################\n"
+                    "\n"
+                    "  Reason: %s\n"
+                    "\n"
+                    "  Fix it with one of these, then start this again:\n"
+                    "    1. Run START-HERE.bat once more (it installs what is missing)\n"
+                    "    2. Or manually:  py -3 -m pip install pycaw comtypes psutil\n"
+                    "\n"
+                    "  Not starting with simulated data - that would look like it\n"
+                    "  works while showing applications you are not running.\n"
+                    "  (If you really want the demo mixer, add --mock.)\n"
+                    "\n" % exc)
+                raise SystemExit(2)
+
             sys.stderr.write(
-                "\n!! Core Audio is unavailable, falling back to the simulated mixer.\n"
-                "   Reason: %s\n"
-                "   On Windows, install the dependencies with:  pip install -r requirements.txt\n\n"
-                % exc)
+                "\n!! Core Audio is only available on Windows; using the simulated mixer.\n"
+                "   Reason: %s\n\n" % exc)
             from audio_mock import MockAudioBackend
             return MockAudioBackend(self.log)
 
@@ -312,6 +337,9 @@ class Bridge(object):
         if full:
             payload = {
                 "type": "state",
+                # The widget labels simulated data loudly so it can never be
+                # mistaken for the real mixer.
+                "backend": self.backend.name,
                 "device": self._device_payload(device),
                 "channels": [{
                     "id": c["id"],

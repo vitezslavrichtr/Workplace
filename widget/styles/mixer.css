@@ -703,6 +703,25 @@ html.mode-strips .track-limit {
     display: none;
 }
 
+/* Simulated data must be unmistakable — an amber banner, in the flow so it can
+   never sit on top of a control. */
+.demo-chip {
+    flex: 0 0 auto;
+    align-self: stretch;
+    text-align: center;
+    font-size: var(--font-label);
+    font-weight: 600;
+    padding: calc(var(--layout-unit) * 0.8) calc(var(--layout-unit) * 2.2);
+    border-radius: var(--radius-pill);
+    color: #ffb020;
+    background: color-mix(in srgb, #ffb020 12%, transparent);
+    border: var(--hairline) solid color-mix(in srgb, #ffb020 45%, transparent);
+}
+
+.demo-chip[hidden] {
+    display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
     .spinner {
