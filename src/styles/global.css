@@ -1,0 +1,491 @@
+@import './tokens.css';
+
+/* ============================================================== 1. RESET */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* `clip`, not `hidden`: full-bleed blocks can never cause horizontal
+     scroll, and position: sticky still works inside. */
+  overflow-x: clip;
+  scrollbar-gutter: stable;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-padding-block-start: var(--s-4);
+}
+
+body {
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--t-body);
+  font-weight: 400;
+  font-stretch: var(--wd-text);
+  line-height: calc(var(--baseline) * 3);
+  font-synthesis: none;
+}
+
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+/* Nothing on this site is rounded. */
+img,
+button,
+input,
+textarea,
+select {
+  border-radius: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+::selection {
+  background: var(--spot);
+  color: var(--paper);
+}
+
+/* ======================================================= 2. TYPOGRAPHY */
+
+/**
+ * WEIGHT IS FROZEN: 400 and 500 only, on both families, everywhere.
+ * WIDTH CARRIES HIERARCHY: four stops, never below 100%.
+ *
+ * `font-stretch` and `font-weight` are used — never `font-variation-settings`,
+ * which does not inherit or cascade and cannot be mixed with the high-level
+ * properties without producing the classic variable-font bug.
+ *
+ * THE CASE LAW: the grotesk is never set in uppercase, at any size, anywhere.
+ * Uppercase exists only in IBM Plex Mono metadata.
+ */
+
+:where(p, li, dd) {
+  hanging-punctuation: first last;
+  text-wrap: pretty;
+  hyphens: auto;
+}
+
+:where(h1, h2, h3) {
+  text-wrap: balance;
+  font-weight: 500;
+}
+
+.d-display {
+  font-size: var(--t-display);
+  font-weight: 500;
+  font-stretch: var(--wd-1);
+  line-height: 0.92;
+  letter-spacing: -0.032em;
+  /* Headroom so a caron or a ring is never clipped. Display elements must
+     never sit inside an overflow: hidden ancestor. */
+  padding-block-start: 0.08em;
+}
+
+.d-1 {
+  font-size: var(--t-1);
+  font-weight: 500;
+  font-stretch: var(--wd-3);
+  line-height: 0.94;
+  letter-spacing: -0.024em;
+  padding-block-start: 0.06em;
+}
+
+/* Title width is declared data, read from the project's `scale`. Never eased,
+   never hovered, never animated. */
+.d-1[data-scale='2'] {
+  font-stretch: var(--wd-2);
+}
+
+.d-1[data-scale='3'] {
+  font-stretch: var(--wd-1);
+}
+
+.d-2 {
+  font-size: var(--t-2);
+  font-weight: 500;
+  font-stretch: var(--wd-3);
+  line-height: 1.1;
+  letter-spacing: -0.016em;
+}
+
+.d-3 {
+  font-size: var(--t-3);
+  font-weight: 500;
+  font-stretch: var(--wd-text);
+  line-height: calc(var(--baseline) * 3);
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 75rem) {
+  .d-3 {
+    line-height: calc(var(--baseline) * 4);
+  }
+}
+
+.lede {
+  font-size: var(--t-3);
+  font-weight: 400;
+  font-stretch: var(--wd-text);
+  line-height: calc(var(--baseline) * 4);
+  letter-spacing: -0.01em;
+}
+
+.body {
+  font-size: var(--t-body);
+  font-weight: 400;
+  line-height: calc(var(--baseline) * 3);
+}
+
+.caption {
+  font-size: var(--t-small);
+  font-weight: 400;
+  line-height: calc(var(--baseline) * 2);
+  color: var(--ink-70);
+}
+
+/** Metadata. Mono, uppercase, tracked out, tabular, and never fluid. */
+.mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--t-meta);
+  font-weight: 400;
+  line-height: calc(var(--baseline) * 2);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'zero' 0;
+  color: var(--ink-50);
+}
+
+.mono--ink {
+  color: var(--ink);
+}
+
+.mono--active {
+  font-weight: 500;
+  color: var(--spot);
+}
+
+/** Folio numerals and the colophon tail. 10px is only ever full ink. */
+.micro {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--t-micro);
+  font-weight: 500;
+  line-height: calc(var(--baseline) * 2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* ============================================================ 3. LAYOUT */
+
+/**
+ * The sheet. A fixed folio rail followed by the editorial columns.
+ *
+ * Grid line 1 is the rail, so EDITORIAL COLUMN N STARTS AT GRID LINE N + 1.
+ * Every module states its spans explicitly with that offset applied.
+ */
+.sheet {
+  display: grid;
+  grid-template-columns: var(--folio) repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  width: min(100%, var(--maxw));
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+
+/** Every editorial column. */
+.col-all {
+  grid-column: 2 / -1;
+}
+
+/** The rail itself. Never removed, never collapsed, never zero-width. */
+.col-rail {
+  grid-column: 1 / 2;
+}
+
+.measure {
+  max-inline-size: var(--measure);
+}
+
+/** Edge to edge, killing the page margin. */
+.bleed-full {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+/* ------------------------------------------------------------- ground */
+
+.ground-alt {
+  background: var(--paper-alt);
+}
+
+.ground-white {
+  background: var(--paper-white);
+}
+
+/* ============================================================= 4. RULES */
+
+/**
+ * A rule is a 1px block element, never a border, so it can be drawn with
+ * scaleX. `border-*` is reserved for static table rules.
+ */
+.rule {
+  display: block;
+  block-size: 1px;
+  background: var(--rule);
+  border: 0;
+}
+
+.rule--strong {
+  background: var(--rule-strong);
+}
+
+.rule--spot {
+  background: var(--spot);
+}
+
+@media (forced-colors: active) {
+  .rule {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+/* ======================================================== 5. THE BREAK */
+
+/**
+ * Exactly one element per route violates the grid by exactly one gutter, and
+ * the hairline directly beneath it is that route's only spot rule. <Break>
+ * throws in development if a route renders a second one.
+ */
+.break--left {
+  margin-inline-start: calc(var(--gutter) * -1);
+}
+
+.break--right {
+  margin-inline-end: calc(var(--gutter) * -1);
+}
+
+/* ==================================================== 6. LINKS & FOCUS */
+
+/**
+ * The underline wipes in from the left. Geometry eases; the colour of the
+ * text itself does not change, so nothing cuts.
+ */
+.link {
+  position: relative;
+  display: inline;
+  background-image: linear-gradient(var(--spot), var(--spot));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 1px;
+  padding-block-end: 0.08em;
+  box-shadow: inset 0 -1px 0 var(--rule);
+  transition: background-size var(--dur-underline) var(--ease-out);
+}
+
+.link:hover,
+.link:focus-visible {
+  background-size: 100% 1px;
+}
+
+/**
+ * The focus ring appears instantly and never animates. The paper halo keeps
+ * it readable when it lands on top of a plate.
+ */
+:focus-visible {
+  outline: 2px solid var(--spot);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px var(--paper);
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    box-shadow: none;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 100;
+  transform: translateY(-110%);
+  background: var(--ink);
+  color: var(--paper);
+  padding: var(--s-2) var(--s-3);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================ 7. MOTION */
+
+/**
+ * GEOMETRY EASES, COLOUR CUTS.
+ *
+ * There is no transition on colour, background-color, border-color or fill
+ * anywhere in this codebase. State changes resolve on the next frame.
+ *
+ * Type never animates. Images never animate — no fade, no zoom, no parallax,
+ * no blur-up. Only the press marks arrive: rules draw, and named elements
+ * travel between pages.
+ *
+ * The hidden starting state is gated on `.js`, which an inline script in the
+ * document head adds before first paint. With JavaScript disabled — or under
+ * reduced motion — every rule is simply already drawn.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-draw] {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--dur-draw) var(--ease-out);
+    transition-delay: var(--draw-delay, 0ms);
+  }
+
+  .js [data-draw='drawn'] {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------- page transitions */
+
+/**
+ * The page cut. The ground swaps on one frame — no cross-fade, because a
+ * printed page does not dissolve into the next one. Named elements (plate
+ * number, title, image) travel.
+ */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--dur-travel);
+  animation-timing-function: var(--ease-cut);
+}
+
+/* ========================================================== 8. CURSOR */
+
+/**
+ * Native cursors only. No custom cursor, no follower, no magnetic anything.
+ * A crosshair over a plate reads as a loupe on a proof sheet.
+ */
+.plate-link img {
+  cursor: crosshair;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .plate-link img {
+    cursor: auto;
+  }
+}
+
+/* =========================================================== 9. PRINT */
+
+@media print {
+  :root {
+    --paper: #fff;
+    --paper-alt: #fff;
+    --paper-white: #fff;
+    --ink: #000;
+    --ink-50: #333;
+    --ink-70: #222;
+  }
+
+  .masthead,
+  .grid-overlay,
+  .skip-link,
+  .return-to-top {
+    display: none !important;
+  }
+
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.8em;
+  }
+}

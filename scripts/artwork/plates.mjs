@@ -580,7 +580,7 @@ const FIT_SCRIPT = `
 })();`
 
 const FONT_SANS = 'file://' + process.cwd() + '/src/fonts/Archivo-subset.woff2'
-const FONT_MONO = 'file://' + process.cwd() + '/src/fonts/JetBrainsMono-subset.woff2'
+const FONT_MONO = 'file://' + process.cwd() + '/src/fonts/IBMPlexMono-Regular-subset.woff2'
 
 export function document_({ plate, p, r, t, width, height }) {
   const fn = PLATES[plate]
@@ -592,13 +592,13 @@ export function document_({ plate, p, r, t, width, height }) {
   @font-face{font-family:'AR';src:url('${FONT_SANS}') format('woff2');
     font-weight:100 900;font-stretch:62% 125%;font-display:block;}
   @font-face{font-family:'MO';src:url('${FONT_MONO}') format('woff2');
-    font-weight:100 800;font-display:block;}
+    font-weight:400;font-display:block;}
   *{margin:0;padding:0;box-sizing:border-box;}
   html{font-size:1vw;}
   body{width:${width}px;height:${height}px;overflow:hidden;font-family:'AR',sans-serif;
     background:${p.bg};color:${p.ink};-webkit-font-smoothing:antialiased;}
   .plate{position:relative;width:100%;height:100%;overflow:hidden;}
-  .meta{font-family:'MO',monospace;font-size:1.3rem;font-weight:500;letter-spacing:.14em;
+  .meta{font-family:'MO',monospace;font-size:1.3rem;font-weight:400;letter-spacing:.14em;
     text-transform:uppercase;color:${p.ink};opacity:.72;}
   .grain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     mix-blend-mode:overlay;z-index:9;}

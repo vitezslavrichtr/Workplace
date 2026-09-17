@@ -1,0 +1,123 @@
+/**
+ * One row at every width. The masthead never hides, never shrinks, never
+ * gains a shadow and never reappears on scroll-up — it simply scrolls away.
+ */
+
+.masthead {
+  position: relative;
+}
+
+.inner {
+  align-items: center;
+  min-block-size: var(--masthead-h);
+}
+
+/* Placed on the sheet's own columns — never by re-declaring its template. */
+.name {
+  grid-column: 1 / 3;
+}
+
+.navZone {
+  grid-column: 3 / -1;
+}
+
+.name {
+  font-size: var(--t-micro);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Identity, not navigation — it appears once there is room for it. */
+.discipline {
+  display: none;
+}
+
+.navZone {
+  justify-self: end;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.link {
+  display: inline-block;
+  font-size: var(--t-micro);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  /* A 44px touch target inside a 44px bar: pad out, pull back. */
+  padding-block: 16px;
+  margin-block: -16px;
+}
+
+.link:hover {
+  color: var(--ink);
+}
+
+/* The current route carries a filled spot square. Colour cuts — no transition. */
+.mark {
+  display: block;
+  inline-size: 6px;
+  block-size: 6px;
+  background: var(--spot);
+  flex: none;
+}
+
+.underline {
+  width: 100%;
+}
+
+@media (min-width: 30rem) {
+  .nav {
+    gap: var(--s-3);
+  }
+}
+
+@media (min-width: 48rem) {
+  .name {
+    grid-column: 1 / 5;
+  }
+
+  .navZone {
+    grid-column: 6 / -1;
+  }
+
+  .name,
+  .link {
+    font-size: var(--t-meta);
+    letter-spacing: 0.09em;
+  }
+
+  .nav {
+    gap: var(--s-4);
+  }
+
+  .link {
+    padding-block: 14px;
+    margin-block: -14px;
+  }
+}
+
+@media (min-width: 64rem) {
+  .discipline {
+    display: block;
+    grid-column: 5 / 9;
+    white-space: nowrap;
+  }
+
+  .navZone {
+    grid-column: 9 / -1;
+  }
+}

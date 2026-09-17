@@ -82,6 +82,15 @@ export type Block =
 
 export type LayoutVariant = 'standard' | 'wide' | 'sequence' | 'document'
 
+/**
+ * Editorial weight. Because type weight is frozen at 400/500, the width axis
+ * carries hierarchy instead — and a project's width stop is declared data,
+ * never chosen ad hoc. It also sets the index row height.
+ *
+ *   3 → widest title (125%), tallest row   2 → 114%   1 → 105%
+ */
+export type Scale = 1 | 2 | 3
+
 export interface Project {
   slug: string
   title: string
@@ -101,6 +110,8 @@ export interface Project {
   links?: { label: string; href: string }[]
   featured: boolean
   layout: LayoutVariant
+  /** Declared width stop for the title, and the index row height. */
+  scale: Scale
   /** Authored index order. Lower comes first. */
   order: number
   /**

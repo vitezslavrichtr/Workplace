@@ -1,0 +1,80 @@
+.rail {
+  /* A track, not a fraction. It survives every breakpoint. */
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding-block-start: var(--s-1);
+}
+
+.num {
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+}
+
+/* Below 768px the rail is 44–56px wide, so "TAB." and the numeral stack. */
+.tab {
+  color: var(--ink-50);
+}
+
+.figure {
+  font-size: var(--t-meta);
+}
+
+.mark {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: var(--spot);
+}
+
+.label {
+  display: none;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.gloss {
+  color: var(--ink-50);
+  font-weight: 400;
+}
+
+.note {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .num {
+    flex-direction: row;
+    gap: 0.4em;
+  }
+
+  .label {
+    display: flex;
+  }
+
+  .note {
+    display: block;
+    padding-block-start: var(--s-3);
+    border-block-start: 1px solid var(--rule);
+  }
+}
+
+@media (min-width: 75rem) {
+  .figure {
+    font-size: var(--t-3);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .num {
+    flex-direction: column;
+    gap: var(--s-1);
+  }
+}
+
+/* A section number is set apart from a plate number: no TAB., spot colour. */
+.num[data-kind='section'] .figure {
+  color: var(--spot);
+}

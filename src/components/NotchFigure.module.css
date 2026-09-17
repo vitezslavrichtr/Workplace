@@ -1,0 +1,23 @@
+.notch {
+  inline-size: 100%;
+  overflow: hidden;
+  background: var(--paper-alt);
+  /* Mobile: a seated plate under the name, at the source ratio. */
+  aspect-ratio: 16 / 9;
+}
+
+.image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  /* Images never animate. */
+}
+
+@media (min-width: 48rem) {
+  .notch {
+    /* Seated cap-of-line-1 to baseline-of-line-2. Two lines of display type at
+       line-height --asc, less the slack above the cap and below the baseline. */
+    aspect-ratio: auto;
+    block-size: calc((var(--asc) + var(--cap)) * var(--t-display));
+  }
+}

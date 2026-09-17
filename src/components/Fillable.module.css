@@ -1,0 +1,11 @@
+.fillable {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+}
+
+.blank {
+  display: inline-block;
+  border-block-end: 1px solid var(--rule-strong);
+  block-size: 0.9em;
+}

@@ -24,10 +24,14 @@ export const site = {
     'Vítězslav Richtr is a graphic designer from the Czech Republic working in esports and sports — brand systems, tournament graphics, apparel and thumbnails. Senior Graphic Designer at SINNERS Esports.',
 } as const
 
+/**
+ * Three items. A fourth does not fit a 44px bar at 320px without a hamburger,
+ * and a menu that has to be opened is worse than a menu that is already there.
+ * Experience is a labelled section on the homepage and on /about.
+ */
 export const nav = [
   { label: 'Work', href: '/work' },
   { label: 'About', href: '/about' },
-  { label: 'Experience', href: '/about#experience' },
   { label: 'Contact', href: '/contact' },
 ] as const
 

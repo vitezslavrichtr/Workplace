@@ -1,0 +1,50 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  pointer-events: none;
+}
+
+.columns {
+  block-size: 100%;
+}
+
+.column {
+  display: block;
+  block-size: 100%;
+  background: var(--spot-12);
+}
+
+/* The rail is part of the grid and is drawn as such. */
+.rail {
+  display: block;
+  block-size: 100%;
+  background: var(--spot-06);
+  border-inline-end: 1px solid var(--spot-12);
+}
+
+.baselines {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--spot-06) 0 1px,
+    transparent 1px var(--baseline)
+  );
+}
+
+.legend {
+  position: absolute;
+  inset-block-end: var(--s-2);
+  inset-inline-start: var(--margin);
+  color: var(--spot);
+  background: var(--paper);
+  padding: 2px var(--s-1);
+}
+
+/* Withdrawn entirely in high contrast — it would only add noise. */
+@media (forced-colors: active) {
+  .overlay {
+    display: none;
+  }
+}

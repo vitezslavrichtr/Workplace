@@ -1,0 +1,102 @@
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+/* Phone: each row is two lines. It is still a table. */
+.head {
+  display: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--s-2);
+  align-items: baseline;
+  padding-block: var(--s-3);
+  border-block-start: 1px solid var(--rule);
+}
+
+.row:last-child {
+  border-block-end: 1px solid var(--rule-strong);
+}
+
+.row > * {
+  text-align: start;
+  font-weight: inherit;
+}
+
+.years {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* The current post. Colour cuts. */
+.mark {
+  display: block;
+  inline-size: 6px;
+  block-size: 6px;
+  background: var(--spot);
+  flex: none;
+}
+
+.org {
+  min-width: 0;
+}
+
+.role {
+  grid-column: 1 / -1;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  color: var(--ink-70);
+  padding-block-start: var(--s-1);
+}
+
+@media (min-width: 48rem) {
+  .head {
+    display: table-row;
+  }
+
+  .head th {
+    text-align: start;
+    font-weight: 400;
+    padding-block: var(--s-2);
+    border-block-end: 1px solid var(--rule-strong);
+  }
+
+  .head th:nth-child(1) {
+    inline-size: 22%;
+  }
+
+  .head th:nth-child(2) {
+    inline-size: 34%;
+  }
+
+  .row {
+    display: table-row;
+    border: 0;
+  }
+
+  .row > * {
+    vertical-align: baseline;
+    /* Row height is six modules. */
+    padding-block: var(--s-3);
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .row:last-child > * {
+    border-block-end: 1px solid var(--rule-strong);
+  }
+
+  .role {
+    padding-block-start: var(--s-3);
+  }
+
+  .org {
+    padding-inline-end: var(--gutter);
+  }
+}

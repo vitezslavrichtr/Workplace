@@ -1,0 +1,325 @@
+/**
+ * Homepage.
+ *
+ * Grid line 1 is the folio rail, so editorial column N is grid line N + 1.
+ *
+ * The gap sequence between blocks is authored per slot and no two consecutive
+ * gaps use the same step — the rhythm changes as you scroll, and that is the
+ * content. Irregular is authored; arbitrary is a bug.
+ */
+
+/* ========================================= 00 — TITULNÍ STRANA */
+
+.title {
+  padding-block-start: var(--s-12);
+}
+
+@media (min-width: 75rem) {
+  .title {
+    padding-block-start: var(--s-20);
+  }
+}
+
+.titleBody {
+  grid-column: 2 / -1;
+}
+
+.edition {
+  text-align: end;
+  padding-block-end: var(--s-3);
+}
+
+.nameRow {
+  display: grid;
+  gap: var(--s-4);
+  align-items: start;
+}
+
+.nameBreak {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.name {
+  /*
+    Hard-broken in the markup: the browser never chooses where a Czech name
+    wraps. Never place this inside an overflow: hidden ancestor — the caron on
+    the ě needs its headroom.
+
+    "Vítězslav" measures 4.86em in Archivo at wght 500 / wdth 125% with the
+    display tracking applied (measured against the real file, not estimated),
+    so 20cqi fills its container with a little slack at every width. The clamp
+    still caps it; this only ever makes the name smaller, never larger.
+  */
+  font-size: min(var(--t-display), 20cqi);
+  padding-block-end: var(--s-2);
+}
+
+@media (min-width: 48rem) {
+  .nameRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr);
+    gap: var(--gutter);
+    align-items: center;
+  }
+}
+
+@media (min-width: 75rem) {
+  .nameRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr);
+  }
+}
+
+/* -------------------------------------------------- caption band */
+
+.bandSheet {
+  padding-block: var(--s-3) var(--s-6);
+}
+
+.band {
+  grid-column: 2 / -1;
+  display: grid;
+  gap: var(--s-2) var(--gutter);
+}
+
+.bandLink {
+  text-transform: none;
+  letter-spacing: 0.06em;
+}
+
+@media (min-width: 48rem) {
+  .band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 75rem) {
+  .bandSheet {
+    padding-block: var(--s-4) var(--s-10);
+  }
+
+  .band {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ============================================== 01 — FIRST PLATE */
+
+.firstPlate {
+  padding-block-start: var(--s-8);
+}
+
+@media (min-width: 75rem) {
+  .firstPlate {
+    padding-block-start: var(--s-12);
+  }
+}
+
+.firstLink {
+  grid-column: 2 / -1;
+  display: block;
+  min-width: 0;
+}
+
+/* The work-first crop: the plate runs off the right edge of the viewport. */
+.firstMedia {
+  margin-inline-end: calc((100vw - 100%) / -2 - var(--margin));
+  overflow: hidden;
+}
+
+.firstCaption {
+  padding-block-start: var(--s-2);
+  border-block-start: 1px solid var(--rule);
+  margin-block-start: var(--s-2);
+}
+
+.firstLink:hover .firstCaption {
+  color: var(--ink);
+}
+
+@media (min-width: 75rem) {
+  .firstCaption {
+    max-inline-size: 60ch;
+    margin-inline-start: 58%;
+  }
+}
+
+/* ================================================= 02 — VÝBĚR */
+
+.selected {
+  padding-block-start: var(--s-6);
+}
+
+.selectedHead {
+  padding-block-end: var(--s-4);
+}
+
+.plateSlot {
+  padding-block-start: var(--s-6);
+}
+
+/* No two consecutive gaps take the same step. */
+.plateSlot[data-slot='1'] {
+  padding-block-start: var(--s-16);
+}
+
+.plateSlot[data-slot='2'] {
+  padding-block-start: var(--s-8);
+}
+
+.plateSlot > .rule {
+  margin-block-end: var(--s-6);
+}
+
+@media (min-width: 75rem) {
+  .selected {
+    padding-block-start: var(--s-8);
+  }
+
+  .plateSlot {
+    padding-block-start: var(--s-12);
+  }
+
+  .plateSlot[data-slot='1'] {
+    padding-block-start: var(--s-20);
+  }
+
+  .plateSlot[data-slot='2'] {
+    padding-block-start: var(--s-12);
+  }
+}
+
+/* ============================================== 03 — O PRÁCI */
+
+.statement {
+  padding-block-start: var(--s-16);
+  row-gap: var(--s-6);
+}
+
+@media (min-width: 75rem) {
+  .statement {
+    padding-block-start: var(--s-24);
+  }
+}
+
+.statementBody {
+  grid-column: 2 / -1;
+}
+
+.statementText {
+  padding-block-start: var(--s-3);
+  max-inline-size: var(--measure);
+  color: var(--ink-70);
+}
+
+.more {
+  display: inline-block;
+  margin-block-start: var(--s-4);
+  text-transform: none;
+  letter-spacing: 0.06em;
+}
+
+.disciplines {
+  grid-column: 2 / -1;
+  columns: 2;
+  column-gap: var(--gutter);
+}
+
+.discipline {
+  border-block-end: 1px solid var(--rule);
+  padding-block: var(--s-2);
+  break-inside: avoid;
+}
+
+.closing {
+  grid-column: 2 / -1;
+  margin-block-start: var(--s-8);
+}
+
+@media (min-width: 48rem) {
+  .statementBody {
+    grid-column: 2 / 8;
+  }
+
+  .disciplines {
+    grid-column: 2 / 6;
+  }
+}
+
+@media (min-width: 75rem) {
+  /* Starts at editorial column 4, not 1 — the void on the left is designed,
+     and the rail label anchors it. */
+  .statementBody {
+    grid-column: 5 / 11;
+  }
+
+  .disciplines {
+    grid-column: 11 / 14;
+    columns: 1;
+  }
+}
+
+/* =============================================== 04 — PRAXE */
+
+.experience {
+  margin-block-start: var(--s-10);
+  background: var(--paper-alt);
+  border-block: 1px solid var(--rule-strong);
+}
+
+.experienceSheet {
+  padding-block: var(--s-12);
+}
+
+@media (min-width: 75rem) {
+  .experienceSheet {
+    padding-block: var(--s-16);
+  }
+}
+
+.experienceBody {
+  grid-column: 2 / -1;
+}
+
+.heading {
+  padding-block-end: var(--s-4);
+}
+
+/* ============================================ 05 — REJSTŘÍK */
+
+.tail {
+  padding-block: var(--s-10) var(--s-14);
+}
+
+@media (min-width: 75rem) {
+  .tail {
+    padding-block: var(--s-14) var(--s-20);
+  }
+}
+
+.tailBody {
+  grid-column: 2 / -1;
+}
+
+.tailLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  border-block-end: 1px solid var(--rule);
+  padding-block-end: var(--s-1);
+}
+
+.tailLink:hover {
+  color: var(--spot);
+  border-block-end-color: var(--spot);
+}
+
+.tailArrow {
+  flex: none;
+  transition: transform var(--dur-cut) var(--ease-cut);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tailLink:hover .tailArrow {
+    transform: translate(3px, -3px);
+  }
+}

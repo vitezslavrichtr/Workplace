@@ -28,6 +28,7 @@ const projects: Project[] = [
       'Two and a half years inside one org, building the thing that has to hold every night there is a match. Roster reveals, matchday, results, send-offs, merch — same grammar, different result.',
     featured: true,
     layout: 'document',
+    scale: 3,
     order: 1,
     cover: {
       src: '/images/work/sinners-esports-system/01-cover.webp',
@@ -137,6 +138,7 @@ const projects: Project[] = [
       'Graphics for the road to the Shanghai Major. A qualification run is a bad brief on purpose — you build the whole set before you know who is still in it.',
     featured: true,
     layout: 'wide',
+    scale: 3,
     order: 2,
     cover: {
       src: '/images/work/rmr-2024-shanghai-major/01-cover.webp',
@@ -235,6 +237,7 @@ const projects: Project[] = [
       'Assisted on graphics for a Riot Games League of Legends tournament in Italy and consulted on the 3D. Working inside somebody else’s IP bible is its own skill — the lane is narrow and you learn to move in it.',
     featured: true,
     layout: 'standard',
+    scale: 3,
     order: 3,
     cover: {
       src: '/images/work/riot-games-lol-italy/01-cover.webp',
@@ -308,6 +311,7 @@ const projects: Project[] = [
       'Tournament and partner graphics for CCT and Winline. Two logos in the same lockup, both convinced they are the primary one — most of the job is hierarchy.',
     featured: false,
     layout: 'standard',
+    scale: 2,
     order: 4,
     cover: {
       src: '/images/work/cct-winline/01-cover.webp',
@@ -370,6 +374,7 @@ const projects: Project[] = [
       'Ongoing thumbnails for Matěj Cihlář’s StratyCS. A thumbnail is read in under a second, at the size of a stamp, against a feed of other people’s thumbnails. Everything else is secondary to that.',
     featured: true,
     layout: 'sequence',
+    scale: 2,
     order: 5,
     cover: {
       src: '/images/work/stratycs-thumbnails/01-cover.webp',
@@ -464,6 +469,7 @@ const projects: Project[] = [
       'Jersey and apparel design for SINNERS. Screen work forgives a lot; fabric does not. Sponsor placement, seams and print limits decide the layout before you do.',
     featured: false,
     layout: 'standard',
+    scale: 2,
     order: 6,
     cover: {
       src: '/images/work/sinners-apparel/01-cover.webp',
@@ -526,6 +532,7 @@ const projects: Project[] = [
       'Work for GMG Hockey — the same problems as esports with a different sport underneath. Hockey has a longer visual memory than CS2, so the type sits a bit heavier.',
     featured: false,
     layout: 'standard',
+    scale: 1,
     order: 7,
     cover: {
       src: '/images/work/gmg-hockey/01-cover.webp',

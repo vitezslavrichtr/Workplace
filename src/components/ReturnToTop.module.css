@@ -1,0 +1,34 @@
+/* Two viewports down. Nothing observes anything after this fires once. */
+.sentinel {
+  position: absolute;
+  inset-block-start: 200vh;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  pointer-events: none;
+}
+
+.link {
+  position: fixed;
+  inset-block-end: var(--s-3);
+  inset-inline-end: var(--s-3);
+  z-index: var(--z-raised);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  background: var(--paper);
+  padding: var(--s-1) var(--s-2);
+  border: 1px solid var(--rule-strong);
+}
+
+.link:hover {
+  color: var(--spot);
+  border-color: var(--spot);
+}
+
+@media (min-width: 48rem) {
+  .link {
+    inset-block-end: var(--s-4);
+    inset-inline-end: var(--s-4);
+  }
+}

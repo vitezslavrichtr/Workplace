@@ -34,6 +34,7 @@ const CONCURRENCY = Number(process.env.ASSET_CONCURRENCY ?? 3)
 
 /** Render width by role. Bleeds and covers carry the page, so they get more. */
 function widthFor(image, context) {
+  if (context === 'notch') return 2560
   if (image.fullBleed) return 2200
   if (image.role === 'cover') return 1800
   if (context === 'grid') return 1000
@@ -71,6 +72,26 @@ function collectJobs() {
       placeholder: { plate: 'portrait', palette: 'steel', title: site.name, tag: 'VR', kicker: 'PORTRAIT' },
     },
     context: 'single',
+    project: null,
+  })
+
+  // The title-page notch: displayed under a centre crop from 16:9 to 4:1, so
+  // the composition has to survive it. Eager and preloaded.
+  jobs.push({
+    image: {
+      src: '/images/notch/title.webp',
+      alt: '',
+      ratio: '16:9',
+      role: 'keyart',
+      placeholder: {
+        plate: 'dimensional',
+        palette: 'acid',
+        title: 'Vítězslav Richtr',
+        tag: 'VR',
+        kicker: 'ROČENKA',
+      },
+    },
+    context: 'notch',
     project: null,
   })
 

@@ -1,0 +1,179 @@
+/**
+ * Design tokens — the binding values. See docs/DESIGN-SYSTEM.md.
+ *
+ * The site is set like a printed annual: two paper stocks, one ink, one spot
+ * colour, a fixed folio rail, a visible column system and a real baseline
+ * module. No component may invent a colour, a size, an easing or a duration.
+ *
+ * Laws that hold everywhere:
+ *   · WEIGHT IS FROZEN — only 400 and 500 exist, on both families, forever.
+ *   · WIDTH CARRIES HIERARCHY — four stops, never below 100%.
+ *   · GEOMETRY EASES, COLOUR CUTS — no transition on colour, ever.
+ *   · Editorial type is fluid; metadata type is fixed.
+ *   · Every vertical value is calc(var(--baseline) * N).
+ *   · No border-radius. No box-shadow but the focus halo. No gradients.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ------------------------------------------------ 1. FIRST PRINTING */
+  --paper: #efece3; /* primary uncoated stock — all default ground */
+  --paper-alt: #e4e0d4; /* second stock — tables, imprint, image wells */
+  --paper-white: #faf9f5; /* coated insert — case-study running text only */
+
+  --ink: #111110; /* all primary type — 15.9:1 */
+  --ink-70: #45443f; /* captions, secondary prose — 8.2:1 */
+  --ink-50: #62605a; /* mono metadata, column heads, rail — 5.4:1 */
+
+  --rule: #b3afa1; /* decorative hairline — never load-bearing */
+  --rule-strong: #7c7869; /* structural hairline — 3.8:1 */
+
+  --spot: #b82613; /* text-safe spot red — 5.3:1 */
+  --spot-bright: #e0331a; /* graphic marks only, never text */
+  --spot-12: color-mix(in srgb, var(--spot-bright) 12%, transparent);
+  --spot-06: color-mix(in srgb, var(--spot-bright) 6%, transparent);
+
+  /* ------------------------------------------------------ 2. TYPE SCALE */
+  --t-display: clamp(3.5rem, 0.6rem + 11.9vw, 12.5rem); /*  56 → 200px */
+  --t-1: clamp(2rem, 1.19rem + 3.31vw, 4.5rem); /*  32 →  72px */
+  --t-2: clamp(1.5rem, 1.18rem + 1.32vw, 2.5rem); /*  24 →  40px */
+  --t-3: clamp(1.125rem, 0.92rem + 0.83vw, 1.75rem); /*  18 →  28px */
+  --t-body: clamp(1rem, 0.96rem + 0.17vw, 1.125rem); /*  16 →  18px */
+  --t-small: 0.875rem; /* 14px — fixed */
+  --t-meta: 0.6875rem; /* 11px — fixed */
+  --t-micro: 0.625rem; /* 10px — fixed */
+
+  /* Face metrics, measured once against the real Archivo file. Every vertical
+     trim derives from these — no magic vertical number exists anywhere else. */
+  --cap: 0.73;
+  --asc: 0.92;
+  --desc: 0.24;
+
+  /* Width stops. Hierarchy lives here, because weight is frozen. */
+  --wd-text: 100%;
+  --wd-3: 105%;
+  --wd-2: 114%;
+  --wd-1: 125%;
+
+  /* ------------------------------------------------------- 3. BASELINE */
+  --baseline: 8px;
+
+  --s-1: calc(var(--baseline) * 1);
+  --s-2: calc(var(--baseline) * 2);
+  --s-3: calc(var(--baseline) * 3);
+  --s-4: calc(var(--baseline) * 4);
+  --s-6: calc(var(--baseline) * 6);
+  --s-8: calc(var(--baseline) * 8);
+  --s-10: calc(var(--baseline) * 10);
+  --s-12: calc(var(--baseline) * 12);
+  --s-14: calc(var(--baseline) * 14);
+  --s-16: calc(var(--baseline) * 16);
+  --s-20: calc(var(--baseline) * 20);
+  --s-24: calc(var(--baseline) * 24);
+
+  /* ----------------------------------------------------------- 4. GRID */
+  /* The folio is a fixed-width RAIL, not a grid fraction, so it survives
+     every breakpoint. It is never removed and never zero-width. */
+  --folio: 44px;
+  --cols: 4;
+  --gutter: 12px;
+  --margin: 16px;
+  --maxw: 1680px;
+  --measure: 62ch;
+  --masthead-h: 44px;
+
+  /* --------------------------------------------------------- 5. MOTION */
+  /* Three easings. There is no fourth. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-cut: cubic-bezier(0.2, 0, 0, 1);
+
+  --dur-cut: 140ms;
+  --dur-underline: 180ms;
+  --dur-travel: 320ms;
+  --dur-draw: 420ms;
+
+  /* ---------------------------------------------------------- 6. STACK */
+  --z-overlay: 60;
+  --z-raised: 10;
+}
+
+@media (min-width: 30rem) {
+  :root {
+    --folio: 56px;
+    --gutter: 16px;
+    --margin: 20px;
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --folio: 72px;
+    --cols: 8;
+    --gutter: 20px;
+    --margin: 32px;
+    --masthead-h: 48px;
+  }
+}
+
+@media (min-width: 75rem) {
+  :root {
+    --folio: 88px;
+    --cols: 12;
+    --gutter: 24px;
+    --margin: 48px;
+    --baseline: 9px;
+  }
+}
+
+@media (min-width: 100rem) {
+  :root {
+    --folio: 104px;
+    --margin: 64px;
+    /* One stepped increase for a larger trim size — not a fluid clamp. */
+    --t-small: 0.9375rem;
+    --t-meta: 0.75rem;
+  }
+}
+
+/**
+ * Low-density panels wash out a 1.9:1 hairline. Darken it so the rules
+ * still read on a 1x screen.
+ */
+@media (max-resolution: 1.5dppx) {
+  :root {
+    --rule: #a5a093;
+  }
+}
+
+/**
+ * Second printing. The same book on black stock — the stocks and the ink
+ * swap and nothing else changes. There is no theme toggle: a book does not
+ * have one. Images receive no filter.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14140f;
+    --paper-alt: #1d1d17;
+    --paper-white: #0d0d0a;
+    --ink: #e9e6db;
+    --ink-70: #b4b0a3;
+    --ink-50: #8a867a;
+    --rule: #46443a;
+    --rule-strong: #6e6a5c;
+    --spot: #f0533a;
+    --spot-bright: #f0533a;
+  }
+}
+
+/**
+ * Windows high-contrast. Hairlines become the system text colour and the
+ * grid overlay is withdrawn entirely (see GridOverlay.module.css).
+ */
+@media (forced-colors: active) {
+  :root {
+    --rule: currentColor;
+    --rule-strong: currentColor;
+  }
+}

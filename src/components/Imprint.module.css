@@ -1,0 +1,78 @@
+.imprint {
+  background: var(--paper-alt);
+  border-block-start: 1px solid var(--rule-strong);
+}
+
+.inner {
+  padding-block: var(--s-8);
+  row-gap: var(--s-6);
+}
+
+.contact {
+  grid-column: 2 / -1;
+}
+
+.email {
+  display: inline-block;
+  border-block-end: 1px solid var(--rule);
+  padding-block-end: var(--s-1);
+  overflow-wrap: anywhere;
+}
+
+.email:hover {
+  color: var(--spot);
+  border-block-end-color: var(--spot);
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  padding-block-start: var(--s-4);
+}
+
+.colophon {
+  grid-column: 2 / -1;
+  display: grid;
+  gap: var(--s-1);
+}
+
+.colophon button {
+  text-align: start;
+  padding: 0;
+}
+
+.folio {
+  grid-column: 2 / -1;
+  text-align: end;
+  color: var(--ink-50);
+}
+
+@media (min-width: 48rem) {
+  .inner {
+    padding-block: var(--s-10);
+  }
+
+  .contact {
+    grid-column: 2 / 6;
+  }
+
+  .colophon {
+    grid-column: 6 / 10;
+  }
+}
+
+@media (min-width: 75rem) {
+  .contact {
+    grid-column: 2 / 8;
+  }
+
+  .colophon {
+    grid-column: 10 / 14;
+  }
+
+  .folio {
+    grid-column: 10 / 14;
+    padding-block-start: var(--s-4);
+  }
+}
