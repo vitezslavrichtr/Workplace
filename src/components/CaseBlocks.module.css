@@ -1,0 +1,170 @@
+/**
+ * Case-study blocks.
+ *
+ * Each block places itself on the sheet's editorial columns. Grid line 1 is
+ * the folio rail, so editorial column N is grid line N + 1.
+ *
+ * Asymmetry is retained on the phone at reduced amplitude — an offset pair
+ * stays offset, and the empty slot in a strip stays empty, because the empty
+ * slot is the composition.
+ */
+
+.headingBlock,
+.textBlock,
+.noteBlock,
+.listBlock,
+.specsBlock,
+.imageBlock,
+.pairBlock,
+.gridBlock {
+  grid-column: 2 / -1;
+  min-width: 0;
+}
+
+.bleedBlock {
+  grid-column: 1 / -1;
+  margin-inline: calc(var(--margin) * -1);
+}
+
+@media (min-width: 105rem) {
+  .bleedBlock {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+}
+
+/* The plate bleeds; its caption stays inside the page margins. */
+.bleedBlock figcaption {
+  padding-inline: var(--margin);
+}
+
+/* ------------------------------------------------------------------ text */
+
+.heading {
+  padding-block-start: var(--s-4);
+}
+
+.text {
+  max-inline-size: var(--measure);
+}
+
+/* The coated insert — the only inset panel on the site. One hairline on its
+   left edge, no radius, no shadow. */
+.textBlock {
+  background: var(--paper-white);
+  border-inline-start: 1px solid var(--rule-strong);
+  padding: var(--s-4);
+}
+
+.dropline {
+  /* Sits on the first line rather than above it. */
+  font-size: var(--t-meta);
+  letter-spacing: 0.09em;
+}
+
+.note {
+  text-transform: none;
+  letter-spacing: 0.04em;
+  max-inline-size: 52ch;
+  border-block-start: 1px solid var(--rule);
+  padding-block-start: var(--s-2);
+}
+
+.listTitle {
+  padding-block-end: var(--s-2);
+}
+
+.listItem {
+  border-block-end: 1px solid var(--rule);
+  padding-block: var(--s-2);
+}
+
+/* ---------------------------------------------------------------- images */
+
+.pairBlock {
+  display: grid;
+  gap: var(--s-4) var(--gutter);
+}
+
+.gridBlock {
+  display: grid;
+  gap: var(--s-4) var(--gutter);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 48rem) {
+  .textBlock {
+    grid-column: 2 / 8;
+    padding: var(--s-4) var(--s-6);
+  }
+
+  .heading,
+  .noteBlock {
+    grid-column: 2 / 8;
+  }
+
+  .specsBlock {
+    grid-column: 6 / -1;
+  }
+
+  .listBlock {
+    grid-column: 2 / 7;
+  }
+
+  .pairBlock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gridBlock[data-columns='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .gridBlock[data-columns='4'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 75rem) {
+  .headingBlock {
+    grid-column: 4 / 10;
+  }
+
+  .textBlock {
+    grid-column: 4 / 10;
+  }
+
+  .noteBlock {
+    grid-column: 4 / 10;
+  }
+
+  .specsBlock {
+    grid-column: 10 / -1;
+  }
+
+  .listBlock {
+    grid-column: 4 / 9;
+  }
+
+  .imageBlock {
+    grid-column: 2 / -1;
+  }
+
+  .pairBlock {
+    grid-column: 2 / -1;
+  }
+
+  .gridBlock {
+    grid-column: 2 / -1;
+  }
+}
+
+/* An offset pair drops its second plate by twelve modules — at every width. */
+.pairBlock[data-align='offset'] > :nth-child(2) {
+  margin-block-start: var(--s-6);
+}
+
+@media (min-width: 48rem) {
+  .pairBlock[data-align='offset'] > :nth-child(2) {
+    margin-block-start: var(--s-12);
+  }
+}

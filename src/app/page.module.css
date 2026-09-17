@@ -120,9 +120,8 @@
   min-width: 0;
 }
 
-/* The work-first crop: the plate runs off the right edge of the viewport. */
+/* The work-first crop: see .bleed-right in global.css. */
 .firstMedia {
-  margin-inline-end: calc((100vw - 100%) / -2 - var(--margin));
   overflow: hidden;
 }
 

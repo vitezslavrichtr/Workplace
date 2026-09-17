@@ -1,10 +1,10 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+
+import { getServerSnapshot, getSnapshot, subscribe, toggleGrid } from '@/lib/grid-store'
 
 import styles from './GridOverlay.module.css'
-
-const STORAGE_KEY = 'rocenka.grid'
 
 /**
  * Press G to see the grid the site is set on.
@@ -16,48 +16,31 @@ const STORAGE_KEY = 'rocenka.grid'
  * not be wrong — the layout would be.
  */
 export function GridOverlay() {
-  const [on, setOn] = useState(false)
+  const on = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
   const [legend, setLegend] = useState({ cols: 12, gutter: 24, baseline: 9 })
 
-  useEffect(() => {
-    try {
-      if (window.localStorage.getItem(STORAGE_KEY) === '1') setOn(true)
-    } catch {
-      /* storage unavailable — the toggle still works for this session */
-    }
-  }, [])
-
-  const read = useCallback(() => {
-    const css = getComputedStyle(document.documentElement)
-    const n = (name: string, fallback: number) => {
-      const parsed = Number.parseFloat(css.getPropertyValue(name))
-      return Number.isNaN(parsed) ? fallback : parsed
-    }
-    setLegend({
-      cols: n('--cols', 12),
-      gutter: n('--gutter', 24),
-      baseline: n('--baseline', 9),
-    })
-  }, [])
-
+  // Read the live tokens whenever the layout can have changed. A
+  // ResizeObserver fires once on observe, which covers the initial read too.
   useEffect(() => {
     if (!on) return
-    read()
-    window.addEventListener('resize', read, { passive: true })
-    return () => window.removeEventListener('resize', read)
-  }, [on, read])
 
-  const toggle = useCallback(() => {
-    setOn((previous) => {
-      const next = !previous
-      try {
-        window.localStorage.setItem(STORAGE_KEY, next ? '1' : '0')
-      } catch {
-        /* not persisted */
+    const read = () => {
+      const css = getComputedStyle(document.documentElement)
+      const n = (name: string, fallback: number) => {
+        const parsed = Number.parseFloat(css.getPropertyValue(name))
+        return Number.isNaN(parsed) ? fallback : parsed
       }
-      return next
-    })
-  }, [])
+      setLegend({
+        cols: n('--cols', 12),
+        gutter: n('--gutter', 24),
+        baseline: n('--baseline', 9),
+      })
+    }
+
+    const observer = new ResizeObserver(read)
+    observer.observe(document.documentElement)
+    return () => observer.disconnect()
+  }, [on])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -70,12 +53,12 @@ export function GridOverlay() {
       if (active && /^(input|textarea|select)$/i.test(active.tagName)) return
 
       event.preventDefault()
-      toggle()
+      toggleGrid()
     }
 
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [toggle])
+  }, [])
 
   return (
     <>

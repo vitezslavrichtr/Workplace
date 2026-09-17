@@ -1,0 +1,102 @@
+.head {
+  padding-block: var(--s-10) var(--s-6);
+}
+
+@media (min-width: 75rem) {
+  .head {
+    padding-block: var(--s-16) var(--s-8);
+  }
+}
+
+.headBody {
+  grid-column: 2 / -1;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.title {
+  /* Capped to its container so a long title can never break the grid. */
+  font-size: min(var(--t-1), 16cqi);
+  overflow-wrap: break-word;
+  padding-block-end: var(--s-2);
+}
+
+.byline {
+  text-transform: none;
+  letter-spacing: 0.06em;
+}
+
+@media (min-width: 75rem) {
+  .headBody {
+    grid-column: 2 / 11;
+  }
+}
+
+/* ------------------------------------------------------------- intro */
+
+.intro {
+  padding-block: var(--s-8);
+  row-gap: var(--s-6);
+}
+
+.lede {
+  grid-column: 2 / -1;
+  max-inline-size: var(--measure);
+}
+
+.spec {
+  grid-column: 2 / -1;
+}
+
+@media (min-width: 48rem) {
+  .lede {
+    grid-column: 2 / 7;
+  }
+
+  .spec {
+    grid-column: 7 / -1;
+  }
+}
+
+@media (min-width: 75rem) {
+  .intro {
+    padding-block: var(--s-12);
+  }
+
+  .lede {
+    grid-column: 2 / 9;
+  }
+
+  .spec {
+    grid-column: 10 / -1;
+  }
+}
+
+/* ------------------------------------------------------------ blocks */
+
+.blocks {
+  row-gap: var(--s-10);
+  padding-block-end: var(--s-16);
+}
+
+@media (min-width: 75rem) {
+  .blocks {
+    row-gap: var(--s-16);
+  }
+}
+
+/* ----------------------------------------------------------- credits */
+
+.credits {
+  padding-block-end: var(--s-16);
+}
+
+.creditsBody {
+  grid-column: 2 / -1;
+}
+
+@media (min-width: 75rem) {
+  .creditsBody {
+    grid-column: 4 / 10;
+  }
+}

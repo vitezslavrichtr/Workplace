@@ -252,10 +252,35 @@ ol {
   max-inline-size: var(--measure);
 }
 
-/** Edge to edge, killing the page margin. */
+/**
+ * Edge to edge. For a child of `.sheet` only.
+ *
+ * Below the trim size the sheet is already as wide as the viewport, so
+ * cancelling its padding lands exactly on the edge — no `vw`, and therefore no
+ * scrollbar overshoot. Past the trim size the page is narrower than the
+ * viewport and `vw` is the only way out; `overflow-x: clip` on <html> absorbs
+ * the scrollbar difference there.
+ */
 .bleed-full {
-  width: 100vw;
-  margin-inline: calc(50% - 50vw);
+  margin-inline: calc(var(--margin) * -1);
+}
+
+@media (min-width: 105rem) {
+  .bleed-full {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+}
+
+/** Runs off the right edge only — the work-first crop. */
+.bleed-right {
+  margin-inline-end: calc(var(--margin) * -1);
+}
+
+@media (min-width: 105rem) {
+  .bleed-right {
+    margin-inline-end: calc(50% - 50vw);
+  }
 }
 
 /* ------------------------------------------------------------- ground */
@@ -447,6 +472,36 @@ ol {
 ::view-transition-group(*) {
   animation-duration: var(--dur-travel);
   animation-timing-function: var(--ease-cut);
+}
+
+/* ---------------------------------------------------- touch targets */
+
+/**
+ * A 10–11px mono link is the right size in print and far too small to tap.
+ * On coarse pointers every inline link grows a 44px hit area by padding out
+ * and pulling the same amount back, so nothing moves on the page.
+ */
+@media (pointer: coarse) {
+  a,
+  button {
+    position: relative;
+  }
+
+  a::before,
+  button::before {
+    content: '';
+    position: absolute;
+    inset-block: calc((44px - 100%) / -2);
+    inset-inline: -4px;
+    min-block-size: 44px;
+  }
+
+  /* Block-level links already exceed the minimum and must not grow a box that
+     overlaps the link above them. */
+  .plate-link::before,
+  .skip-link::before {
+    content: none;
+  }
 }
 
 /* ========================================================== 8. CURSOR */

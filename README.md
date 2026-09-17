@@ -1,1 +1,134 @@
-# Workplace
+# Vítězslav Richtr — Portfolio
+
+Portfolio of Vítězslav Richtr, graphic designer (esports, sports, branding).
+
+The site is set like a printed annual: a fixed folio rail down the left edge,
+a visible column system, a real baseline module, two paper stocks, one ink and
+one spot colour. The work is the only loud thing on the page.
+
+**Design system:** [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) — binding.
+Every colour, size, easing and column span is decided there.
+**Content plan:** [`docs/CONTENT-PLAN.md`](docs/CONTENT-PLAN.md).
+
+---
+
+## Running it
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+```
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run content:check` | Lists unconfirmed content and fails on missing images |
+| `npm run assets` | Draws placeholder artwork for images that do not exist yet |
+| `npm run audit` | Drives the real pages in Chromium and reports front-end defects |
+
+`npm run audit` needs the dev server running in another terminal.
+
+---
+
+## Adding or editing a project
+
+Everything lives in **`src/content/projects.ts`**. Add one object to the array
+and the route, the index, prev/next navigation, the sitemap and the metadata all
+follow. No page or layout work.
+
+```ts
+{
+  slug: 'new-project',
+  title: 'Project Title',
+  client: 'Client',
+  year: '2026',                    // omit if not confirmed
+  role: ['Graphic Designer'],
+  categories: ['Esports', 'Branding'],
+  summary: 'One or two sentences.',
+  featured: true,                  // shows on the homepage
+  layout: 'standard',
+  scale: 2,                        // 1–3: title width and index row height
+  order: 8,                        // authored position, not chronological
+  cover: { src: '/images/work/new-project/01-cover.webp', alt: '…', ratio: '3:2', role: 'cover' },
+  blocks: [ /* text, heading, image, imagePair, imageGrid, list, specs, note */ ],
+  todo: ['Anything still to confirm'],
+}
+```
+
+### Two content rules
+
+1. **Nothing is invented.** A field with no confirmed value is *omitted* — it is
+   never a dash, never "TBD", never a plausible guess. The spec table shrinks
+   honestly. Anything still to be confirmed goes in `todo` and is printed by
+   `npm run content:check`.
+2. **A `Fillable` is different from an omission.** Where *you* have to supply
+   something (a social handle, your tools list) the site prints a ruled blank,
+   like a blank on a form, so the gap reads as a slot rather than a bug.
+
+Run `npm run content:check` to see what is still open.
+
+---
+
+## Images
+
+Every image points at a fixed path under `public/images/work/<slug>/`.
+
+There is no real portfolio artwork in this repository yet, so `npm run assets`
+**draws it**: eleven plate archetypes — tournament key art, matchday posters,
+broadcast overlays, identity sheets, apparel flats, extruded 3D type, social
+sets, process spreads — composed as HTML and rasterised through headless
+Chromium, which gives real variable-font typography, blend modes and masks.
+Output is deterministic per path, so regenerating never churns the repository.
+
+**To drop in your real work:** save the file over the placeholder, at the same
+path and the same aspect ratio. That is the whole handover — `npm run assets`
+never overwrites a file that already exists. Use `npm run assets -- --force`
+only if you want the placeholders redrawn.
+
+When a real file replaces a placeholder, delete that image's `placeholder` key
+in `projects.ts`; nothing in the site reads it.
+
+---
+
+## Before deploying
+
+1. Set `NEXT_PUBLIC_SITE_URL` to the real domain (canonical URLs, Open Graph,
+   sitemap). Without it the site falls back to the placeholder in
+   `src/content/site.ts`.
+2. Run `npm run content:check` and close what you can.
+3. Add your social links to `contact.socials` in `src/content/site.ts` — they
+   appear in the imprint and on `/contact`, and the ruled blanks disappear.
+
+`npm run build` prerenders every route except `/work`, which is server-rendered
+because its view and filter state live in the URL.
+
+---
+
+## Notes for whoever works on this next
+
+- **Weight is frozen at 400 and 500.** Hierarchy is carried by Archivo's width
+  axis instead — four declared stops, never below 100%, never animated.
+- **The grotesk is never uppercase.** Uppercase exists only in IBM Plex Mono
+  metadata.
+- **Geometry eases, colour cuts.** There is no transition on colour anywhere.
+  Type never animates and neither do images.
+- **No scroll listener exists.** All observation is one shared
+  `IntersectionObserver` that unobserves on fire, and every reveal defaults to
+  its final state in CSS — with JavaScript disabled the site is complete.
+- **The folio rail is never removed**, at any width. It is the site's
+  identifier in place of a logo.
+- **One break per route.** Exactly one element steps off the grid by one gutter
+  and carries that route's only spot-red hairline. Search for `the one break`.
+- **Press `G`** to draw the grid over the page. It renders the same `.sheet`
+  class and reads the same custom properties as the layout, so it cannot
+  disagree with it.
+
+Typefaces are self-hosted and subset to Latin + Latin Extended-A (Archivo
+variable, 143 kB; IBM Plex Mono 400/500, 30 kB) so Czech diacritics are drawn
+rather than synthesised. `scripts/subset-fonts.py` regenerates them.
+
+No analytics, no tracking, no cookies, no third-party requests.

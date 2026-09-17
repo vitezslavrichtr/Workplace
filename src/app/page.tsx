@@ -63,7 +63,7 @@ export default function HomePage() {
         </div>
       </Sheet>
 
-      <Rule weight="spot" span="bleed" />
+      <Rule weight="spot" />
 
       <Sheet as="div" className={styles.bandSheet}>
         <ul className={styles.band}>
@@ -85,7 +85,7 @@ export default function HomePage() {
           <Sheet as="article" className={styles.firstSheet}>
             <Folio num="01" />
             <Link href={`/work/${first.slug}`} className={`${styles.firstLink} plate-link`}>
-              <div className={styles.firstMedia}>
+              <div className={`${styles.firstMedia} bleed-right`}>
                 <Figure image={first.cover} sizes={SIZES.bleed} priority rule={false} bare />
               </div>
               <p className={`${styles.firstCaption} mono`}>
@@ -109,7 +109,7 @@ export default function HomePage() {
 
         {rest.map((project, i) => (
           <div key={project.slug} className={styles.plateSlot} data-slot={i}>
-            <Rule span="bleed" draw index={i} />
+            <Rule draw index={i} />
             <Plate project={project} number={i + 2} placement={PLACEMENTS[i] ?? 'recto'} />
           </div>
         ))}

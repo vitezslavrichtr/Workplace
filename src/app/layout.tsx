@@ -80,9 +80,10 @@ export const viewport: Viewport = {
  */
 const JS_FLAG = `document.documentElement.classList.add('js')`
 
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={fontClassName}>
+    <html lang="en" className={fontClassName} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: JS_FLAG }} />
       </head>

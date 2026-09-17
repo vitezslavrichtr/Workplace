@@ -1,0 +1,78 @@
+.sheet {
+  padding-block-end: var(--s-12);
+}
+
+.grid {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: var(--s-8);
+  /* Dense is off on purpose: reordering would lie about sequence. */
+  grid-auto-flow: row;
+}
+
+.cell {
+  min-width: 0;
+  grid-column: span 4;
+}
+
+.link {
+  display: block;
+  min-width: 0;
+}
+
+.caption {
+  display: grid;
+  gap: var(--s-1);
+  padding-block-start: var(--s-2);
+}
+
+.num {
+  color: var(--ink-50);
+}
+
+.title {
+  overflow-wrap: break-word;
+}
+
+.link:hover .title {
+  color: var(--spot);
+}
+
+.meta {
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
+@media (min-width: 48rem) {
+  .cell[data-span='wide'] {
+    grid-column: span 6;
+  }
+
+  .cell[data-span='half'] {
+    grid-column: span 4;
+  }
+
+  .cell[data-span='quarter'] {
+    grid-column: span 3;
+  }
+}
+
+@media (min-width: 75rem) {
+  .cell[data-span='wide'] {
+    grid-column: span 8;
+  }
+
+  .cell[data-span='half'] {
+    grid-column: span 6;
+  }
+
+  .cell[data-span='quarter'] {
+    grid-column: span 4;
+  }
+
+  .cell[data-break='right'] {
+    margin-inline-end: calc(var(--gutter) * -1);
+  }
+}

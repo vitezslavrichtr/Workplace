@@ -1,0 +1,150 @@
+.item {
+  border-block-end: 1px solid var(--rule);
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--folio) minmax(0, 1fr);
+  grid-template-areas:
+    'num title'
+    'num meta';
+  column-gap: var(--gutter);
+  row-gap: var(--s-1);
+  align-items: baseline;
+  /* Row heights come from the declared scale. */
+  padding-block: var(--s-3);
+  min-block-size: calc(var(--baseline) * 7);
+}
+
+.item[data-scale='2'] .row {
+  min-block-size: calc(var(--baseline) * 8);
+}
+
+.item[data-scale='3'] .row {
+  min-block-size: calc(var(--baseline) * 10);
+}
+
+.num {
+  grid-area: num;
+  color: var(--ink-50);
+  align-self: center;
+}
+
+.title {
+  grid-area: title;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.client,
+.discipline {
+  grid-area: meta;
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
+.discipline {
+  display: none;
+}
+
+.year {
+  grid-area: meta;
+  justify-self: end;
+  color: var(--ink-50);
+}
+
+.preview {
+  display: none;
+}
+
+/* Colour cuts — the rule and the year resolve on the next frame. */
+.item:hover,
+.item:focus-within {
+  border-block-end-color: var(--spot);
+}
+
+.row:hover .year,
+.row:focus-visible .year,
+.item:focus-within .year {
+  color: var(--spot);
+}
+
+.row:hover .title,
+.item:focus-within .title {
+  color: var(--spot);
+}
+
+@media (min-width: 48rem) {
+  .row {
+    grid-template-columns: var(--folio) minmax(0, 2.2fr) minmax(0, 1fr) auto;
+    grid-template-areas: 'num title client year';
+    align-items: baseline;
+    row-gap: 0;
+  }
+
+  .client {
+    grid-area: client;
+  }
+
+  .year {
+    grid-area: year;
+  }
+}
+
+@media (min-width: 75rem) {
+  .row {
+    grid-template-columns: var(--folio) minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas: 'num title client discipline year';
+  }
+
+  .discipline {
+    display: block;
+    grid-area: discipline;
+  }
+
+  /* The year steps one gutter right. Geometry eases. */
+  .year {
+    transition: transform var(--dur-cut) var(--ease-cut);
+  }
+
+  .row:hover .year,
+  .item:focus-within .year {
+    transform: translateX(var(--gutter));
+  }
+
+  /*
+    The preview, pinned in the rail. Sized to the rail plus the page margin, so
+    it lands exactly on the sheet's left edge and never causes overflow.
+  */
+  .preview {
+    display: block;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: calc(100% - var(--folio) + var(--gutter));
+    inline-size: calc(var(--folio) + var(--margin) - var(--s-1));
+    aspect-ratio: 3 / 2;
+    background: var(--paper-alt);
+    visibility: hidden;
+    overflow: hidden;
+  }
+
+  .row:hover .preview,
+  .item:focus-within .preview {
+    /* Swapped instantly. No fade, no scale. */
+    visibility: visible;
+  }
+
+  .previewImage {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row:hover .year,
+  .item:focus-within .year {
+    transform: none;
+  }
+}

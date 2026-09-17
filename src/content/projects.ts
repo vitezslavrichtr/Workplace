@@ -143,7 +143,7 @@ const projects: Project[] = [
     cover: {
       src: '/images/work/rmr-2024-shanghai-major/01-cover.webp',
       alt: 'Qualification key art: the campaign wordmark stacked across a vertical accent band, edition metadata locked to the corners.',
-      ratio: '3:2',
+      ratio: '16:9',
       role: 'cover',
       placeholder: { plate: 'keyart', palette: 'ember', title: 'Shanghai Major', tag: 'SINNERS', kicker: 'RMR 2024' },
     },
@@ -242,7 +242,7 @@ const projects: Project[] = [
     cover: {
       src: '/images/work/riot-games-lol-italy/01-cover.webp',
       alt: 'Extruded three-dimensional letterform under studio lighting, rendered for a tournament set piece.',
-      ratio: '3:2',
+      ratio: '2:3',
       role: 'cover',
       placeholder: { plate: 'dimensional', palette: 'cobalt', tag: 'LOL', kicker: '3D' },
     },
@@ -316,7 +316,7 @@ const projects: Project[] = [
     cover: {
       src: '/images/work/cct-winline/01-cover.webp',
       alt: 'Co-branded lockup sheet: the mark on its construction grid beside the type specimen and partner palette.',
-      ratio: '3:2',
+      ratio: '16:9',
       role: 'cover',
       placeholder: { plate: 'broadcast', palette: 'ice', title: 'CCT Winline', tag: 'CCT', tag2: 'WIN', kicker: 'PARTNER LOCKUP' },
     },
@@ -474,7 +474,7 @@ const projects: Project[] = [
     cover: {
       src: '/images/work/sinners-apparel/01-cover.webp',
       alt: 'Jersey flats, front and back: hooped graphic system, crest centred on the chest, player number on the reverse.',
-      ratio: '3:2',
+      ratio: '4:5',
       role: 'cover',
       placeholder: { plate: 'apparel', palette: 'bone', tag: 'SINNERS', kicker: 'APPAREL' },
     },
@@ -537,7 +537,7 @@ const projects: Project[] = [
     cover: {
       src: '/images/work/gmg-hockey/01-cover.webp',
       alt: 'Fixture graphic split on a hard diagonal, the two club tags stacked opposite each other.',
-      ratio: '3:2',
+      ratio: '1:1',
       role: 'cover',
       placeholder: { plate: 'matchday', palette: 'chalk', title: 'GMG Hockey', tag: 'GMG', tag2: 'AWAY', kicker: 'MATCHDAY' },
     },

@@ -1,0 +1,83 @@
+.contact {
+  padding-block: var(--s-10) var(--s-16);
+  row-gap: var(--s-8);
+}
+
+@media (min-width: 75rem) {
+  .contact {
+    padding-block: var(--s-16) var(--s-24);
+  }
+}
+
+.body {
+  grid-column: 2 / -1;
+  min-width: 0;
+}
+
+.heading {
+  padding-block-end: var(--s-4);
+}
+
+.emailWrap {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.email {
+  /*
+    "contact@chilldesign.net" runs about 12.4em at wdth 125%, so 7.8cqi fills
+    the measure at every width. Lowercase exactly as written — it is a literal
+    string and is never transformed.
+  */
+  display: block;
+  font-size: min(var(--t-display), 7.8cqi);
+  overflow-wrap: anywhere;
+  padding-block-end: var(--s-2);
+}
+
+.email:hover {
+  color: var(--spot);
+}
+
+.lines {
+  padding-block-start: var(--s-4);
+  max-inline-size: var(--measure);
+}
+
+.line {
+  padding-block-start: var(--s-2);
+  color: var(--ink-70);
+}
+
+.meta {
+  padding-block-start: var(--s-4);
+  text-transform: none;
+  letter-spacing: 0.06em;
+}
+
+.elsewhere {
+  grid-column: 2 / -1;
+}
+
+.elsewhereTitle {
+  border-block-end: 1px solid var(--rule-strong);
+  padding-block-end: var(--s-1);
+  margin-block-end: var(--s-2);
+}
+
+.socials {
+  display: grid;
+  gap: var(--s-2);
+}
+
+@media (min-width: 48rem) {
+  .elsewhere {
+    grid-column: 2 / 5;
+  }
+}
+
+@media (min-width: 75rem) {
+  .elsewhere {
+    grid-column: 2 / 5;
+  }
+}

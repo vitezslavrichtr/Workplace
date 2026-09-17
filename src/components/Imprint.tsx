@@ -1,5 +1,4 @@
 import { Fillable } from './Fillable'
-import { Folio } from './Folio'
 import { GridHint } from './GridHint'
 import { Sheet } from './Sheet'
 import { contact, site } from '@/content/site'
@@ -25,7 +24,6 @@ export function Imprint() {
   return (
     <footer className={styles.imprint} id="contact">
       <Sheet className={styles.inner}>
-        <Folio num="—" />
 
         <div className={styles.contact}>
           <a className={`${styles.email} d-2`} href={`mailto:${site.email}`}>

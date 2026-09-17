@@ -1,0 +1,130 @@
+.head {
+  padding-block: var(--s-10) var(--s-6);
+  row-gap: var(--s-4);
+}
+
+@media (min-width: 75rem) {
+  .head {
+    padding-block: var(--s-16) var(--s-8);
+  }
+}
+
+.headBody {
+  grid-column: 2 / -1;
+}
+
+.title {
+  padding-block-end: var(--s-1);
+}
+
+.count {
+  color: var(--ink-50);
+}
+
+.controls {
+  grid-column: 2 / -1;
+  display: grid;
+  gap: var(--s-3);
+  padding-block-start: var(--s-4);
+}
+
+.views {
+  display: flex;
+  gap: var(--s-3);
+}
+
+.view {
+  border-block-end: 1px solid transparent;
+  padding-block-end: var(--s-1);
+}
+
+.view[aria-current] {
+  border-block-end-color: var(--spot);
+}
+
+.view:hover {
+  color: var(--ink);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  border-block-start: 1px solid var(--rule);
+  padding-block-start: var(--s-3);
+}
+
+/* Chips, not pills. No rounding, no fill. */
+.chip {
+  border-block-end: 1px solid transparent;
+  padding-block-end: 2px;
+}
+
+.chip[aria-current] {
+  border-block-end-color: var(--spot);
+}
+
+.chip:hover {
+  color: var(--ink);
+}
+
+@media (min-width: 48rem) {
+  .controls {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--gutter);
+    align-items: start;
+  }
+
+  .filters {
+    border-block-start: none;
+    padding-block-start: 0;
+    justify-content: flex-end;
+  }
+}
+
+/* ------------------------------------------------------------- the list */
+
+.list {
+  padding-block-end: var(--s-16);
+}
+
+.columnHead {
+  grid-column: 2 / -1;
+  display: none;
+}
+
+.headRule {
+  grid-column: 2 / -1;
+}
+
+.rows {
+  grid-column: 2 / -1;
+  border-block-start: 1px solid var(--rule-strong);
+}
+
+@media (min-width: 75rem) {
+  .columnHead {
+    display: grid;
+    grid-template-columns: var(--folio) minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    column-gap: var(--gutter);
+    padding-block-end: var(--s-1);
+  }
+
+  .yearHead {
+    justify-self: end;
+  }
+
+  .rows {
+    border-block-start: none;
+  }
+}
+
+/* ------------------------------------------------------------ empty state */
+
+.empty {
+  padding-block: var(--s-12) var(--s-24);
+}
+
+.emptyText {
+  grid-column: 2 / -1;
+}

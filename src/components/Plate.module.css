@@ -36,7 +36,7 @@
 
 /* The work-first crop: the media runs off the viewport edge. */
 .plate[data-bleed='right'] .media {
-  margin-inline-end: calc((100vw - 100%) / -2);
+  margin-inline-end: calc(var(--margin) * -1);
 }
 
 .title {

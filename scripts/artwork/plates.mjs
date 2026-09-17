@@ -147,7 +147,7 @@ function matchday({ p, r, t }) {
  * Thumbnail idiom: brutal two-line type, heavy outline, chevrons pushing the
  * eye across the frame. Built for 16:9 and for being legible at 320px wide.
  */
-function thumbnail({ p, r, t }) {
+function thumbnail({ p, t }) {
   const words = t.title.toUpperCase().split(' ')
   const cut = Math.ceil(words.length / 2)
   const top = words.slice(0, cut).join(' ')
@@ -238,7 +238,7 @@ function broadcast({ p, r, t }) {
  * Identity sheet: mark on its construction grid, clear-space diagram, type
  * specimen and colour chips — an identity presented, not just shown.
  */
-function identity({ p, r, t }) {
+function identity({ p, t }) {
   const init = t.title.replace(/[^A-Za-zÁ-Žá-ž]/g, '').slice(0, 1).toUpperCase() || 'S'
   return {
     css: `
@@ -335,7 +335,7 @@ function apparel({ p, r, t }) {
 }
 
 /** Visual-system sheet: a motif grid, the way a system is handed over. */
-function system({ p, r, t }) {
+function system({ p, t }) {
   const cells = 12
   const motif = (i) => {
     const k = (i + r.int(0, 5)) % 6
@@ -372,7 +372,7 @@ function system({ p, r, t }) {
 }
 
 /** 3D / Blender idiom: an extruded letterform under studio lighting. */
-function dimensional({ p, r, t }) {
+function dimensional({ p, t }) {
   const glyph = (t.tag || 'SIN').slice(0, 3).toUpperCase()
   return {
     css: `
@@ -410,7 +410,7 @@ function dimensional({ p, r, t }) {
 }
 
 /** Social set: three stacked story panels with a shared type hierarchy. */
-function social({ p, r, t }) {
+function social({ p, t }) {
   const cards = [
     { label: 'ANNOUNCE', lines: [t.tag.toUpperCase()] },
     { label: 'MATCHDAY', lines: ['GAME', 'DAY'] },
@@ -499,7 +499,7 @@ function spread({ p, r, t }) {
 }
 
 /** Portrait stand-in — a graphic mark, never a fake photograph of a person. */
-function portrait({ p, r, t }) {
+function portrait({ p, t }) {
   return {
     css: `
       .stage{position:absolute;inset:0;background:

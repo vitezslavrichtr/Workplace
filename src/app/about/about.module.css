@@ -1,0 +1,169 @@
+.intro {
+  padding-block: var(--s-10) var(--s-12);
+  row-gap: var(--s-8);
+}
+
+@media (min-width: 75rem) {
+  .intro {
+    padding-block: var(--s-16) var(--s-20);
+  }
+}
+
+.statement {
+  grid-column: 2 / -1;
+  max-inline-size: var(--measure);
+}
+
+.heading {
+  padding-block-end: var(--s-4);
+}
+
+.paragraph {
+  padding-block-start: var(--s-3);
+  color: var(--ink-70);
+}
+
+.statement > :global(.lede) {
+  padding-block-start: var(--s-2);
+}
+
+.portrait {
+  grid-column: 2 / -1;
+  margin: 0;
+  min-width: 0;
+}
+
+.portraitWell {
+  background: var(--paper-alt);
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+}
+
+.portraitImage {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.portraitCaption {
+  padding-block-start: var(--s-2);
+}
+
+@media (min-width: 48rem) {
+  .statement {
+    grid-column: 2 / 6;
+  }
+
+  .portrait {
+    grid-column: 6 / -1;
+  }
+}
+
+@media (min-width: 75rem) {
+  .statement {
+    grid-column: 2 / 8;
+  }
+
+  .portrait {
+    grid-column: 9 / -1;
+  }
+}
+
+/* ------------------------------------------------------ capabilities */
+
+.capabilities {
+  padding-block-end: var(--s-12);
+}
+
+.capabilitiesBody {
+  grid-column: 2 / -1;
+}
+
+.sectionHeading {
+  padding-block-end: var(--s-4);
+}
+
+.groups {
+  display: grid;
+  gap: var(--s-6) var(--gutter);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.group {
+  min-width: 0;
+}
+
+.groupTitle {
+  border-block-end: 1px solid var(--rule-strong);
+  padding-block-end: var(--s-1);
+  margin-block-end: var(--s-2);
+}
+
+.capability {
+  text-transform: none;
+  letter-spacing: 0.04em;
+  padding-block: 3px;
+}
+
+.closing {
+  grid-column: 2 / -1;
+}
+
+@media (min-width: 48rem) {
+  .groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 75rem) {
+  .capabilitiesBody {
+    grid-column: 2 / -1;
+  }
+
+  .groups {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* -------------------------------------------------------- experience */
+
+.experience {
+  margin-block-start: var(--s-10);
+  background: var(--paper-alt);
+  border-block: 1px solid var(--rule-strong);
+}
+
+.experienceSheet {
+  padding-block: var(--s-12);
+}
+
+.experienceBody {
+  grid-column: 2 / -1;
+}
+
+@media (min-width: 75rem) {
+  .experienceSheet {
+    padding-block: var(--s-16);
+  }
+}
+
+/* -------------------------------------------------------------- tail */
+
+.tail {
+  padding-block: var(--s-10) var(--s-16);
+}
+
+.tailBody {
+  grid-column: 2 / -1;
+}
+
+.tailLink {
+  display: inline-block;
+  border-block-end: 1px solid var(--rule);
+  padding-block-end: var(--s-1);
+}
+
+.tailLink:hover {
+  color: var(--spot);
+  border-block-end-color: var(--spot);
+}
