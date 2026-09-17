@@ -1,4 +1,7 @@
 import type { MetadataRoute } from 'next'
+
+/** Derived entirely from local content, so it is generated at build time. */
+export const dynamic = 'force-static'
 import { orderedProjects } from '@/content/projects'
 import { site } from '@/content/site'
 

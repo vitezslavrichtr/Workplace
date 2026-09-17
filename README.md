@@ -29,6 +29,7 @@ npm run dev          # http://localhost:3000
 | `npm run content:check` | Lists unconfirmed content and fails on missing images |
 | `npm run assets` | Draws placeholder artwork for images that do not exist yet |
 | `npm run audit` | Drives the real pages in Chromium and reports front-end defects |
+| `npm run export` | Builds the site as plain static files in `out/`, for any static host |
 
 `npm run audit` needs the dev server running in another terminal.
 
@@ -103,8 +104,13 @@ in `projects.ts`; nothing in the site reads it.
 3. Add your social links to `contact.socials` in `src/content/site.ts` — they
    appear in the imprint and on `/contact`, and the ruled blanks disappear.
 
-`npm run build` prerenders every route except `/work`, which is server-rendered
-because its view and filter state live in the URL.
+Every route prerenders, so `npm run export` produces a folder of static files
+you can drop on any host — no Node server needed. The only thing a served
+build adds is Next's image optimiser and client-side navigation.
+
+The work index is rendered complete, in both views, on the server; the `?v=`
+and `?d=` parameters are applied in the browser. A crawler and a visitor with
+JavaScript disabled both get the full catalogue rather than an empty page.
 
 ---
 

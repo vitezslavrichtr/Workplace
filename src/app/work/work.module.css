@@ -128,3 +128,39 @@
 .emptyText {
   grid-column: 2 / -1;
 }
+
+/* ============================================ view and filter state */
+
+/**
+ * Both views and every plate are rendered on the server. The URL decides what
+ * is shown, applied by <IndexState> — so a crawler and a visitor without
+ * JavaScript get the complete catalogue, and switching view or discipline is
+ * instant rather than a round trip.
+ *
+ * The view is a CSS concern because it is a fixed choice of two. The discipline
+ * filter is applied by the island setting `hidden` on the plates that do not
+ * match, which keeps them out of the accessibility tree as well as out of view.
+ *
+ * Filtering never renumbers a plate: the numbers come from the unfiltered
+ * order, and a hidden plate is simply not painted.
+ */
+:global([data-view='index']) :global([data-pane='plates']),
+:global([data-view='plates']) :global([data-pane='index']) {
+  display: none;
+}
+
+/* The empty state exists for the case where a filter matches nothing. */
+.empty {
+  display: none;
+}
+
+:global([data-empty='true']) .empty {
+  display: grid;
+}
+
+/* Active states for the view switch and the chips. */
+.view[aria-current],
+.chip[aria-current] {
+  font-weight: 500;
+  color: var(--spot);
+}

@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import Link from 'next/link'
 
 import { ExperienceTable } from '@/components/ExperienceTable'
 import { Fillable } from '@/components/Fillable'
@@ -10,6 +9,7 @@ import { about, capabilities, site, tools } from '@/content/site'
 import { pageMetadata } from '@/lib/seo'
 
 import styles from './about.module.css'
+import { Nav } from '@/components/Nav'
 
 export const metadata = pageMetadata({
   title: 'About',
@@ -129,9 +129,9 @@ export default function AboutPage() {
       <Sheet as="section" className={styles.tail}>
         <Folio num="03" kind="section" label="Rejstřík" gloss="Index" />
         <div className={styles.tailBody}>
-          <Link href="/work" className={`${styles.tailLink} d-2`}>
+          <Nav href="/work" className={`${styles.tailLink} d-2`}>
             See the work
-          </Link>
+          </Nav>
         </div>
       </Sheet>
     </>

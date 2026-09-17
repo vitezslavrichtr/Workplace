@@ -1,10 +1,11 @@
 import Image from 'next/image'
-import Link from 'next/link'
 
 import type { Project } from '@/lib/types'
 import { SIZES } from '@/lib/sizes'
+import { toKey } from '@/lib/disciplines'
 
 import styles from './IndexRow.module.css'
+import { Nav } from './Nav'
 
 /**
  * One row of the index.
@@ -22,8 +23,12 @@ export function IndexRow({ project, number }: { project: Project; number: number
   const plate = String(number).padStart(2, '0')
 
   return (
-    <li className={styles.item} data-scale={project.scale}>
-      <Link href={`/work/${project.slug}`} className={styles.row}>
+    <li
+      className={styles.item}
+      data-scale={project.scale}
+      data-disciplines={project.categories.map(toKey).join(' ')}
+    >
+      <Nav href={`/work/${project.slug}`} className={styles.row}>
         <span className={`${styles.num} mono`}>{plate}</span>
 
         <span className={`${styles.title} d-3`} data-scale={project.scale}>
@@ -49,7 +54,7 @@ export function IndexRow({ project, number }: { project: Project; number: number
             className={styles.previewImage}
           />
         </span>
-      </Link>
+      </Nav>
     </li>
   )
 }

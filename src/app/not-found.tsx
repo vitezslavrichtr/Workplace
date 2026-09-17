@@ -1,10 +1,10 @@
-import Link from 'next/link'
 
 import { Folio } from '@/components/Folio'
 import { Rule } from '@/components/Rule'
 import { Sheet } from '@/components/Sheet'
 
 import styles from './not-found.module.css'
+import { Nav } from '@/components/Nav'
 
 export const metadata = {
   title: 'Not found',
@@ -28,9 +28,9 @@ export default function NotFound() {
           Tato tabule v ročence není.
         </h1>
         <p className={`${styles.gloss} mono`}>This plate is not in the annual — 404</p>
-        <Link href="/work" className={`${styles.link} d-2`}>
+        <Nav href="/work" className={`${styles.link} d-2`}>
           Index →
-        </Link>
+        </Nav>
       </div>
     </Sheet>
   )

@@ -1,10 +1,11 @@
-import Link from 'next/link'
 
 import type { AspectRatio, Project } from '@/lib/types'
 import { Figure } from './Figure'
 import { Sheet } from './Sheet'
+import { toKey } from '@/lib/disciplines'
 
 import styles from './PlatesGrid.module.css'
+import { Nav } from './Nav'
 
 /**
  * The plates view.
@@ -76,8 +77,9 @@ export function PlatesGrid({
               /* The one break on this view: the first row's last plate
                  overhangs the right page margin by one gutter. */
               data-break={i === breakIndex ? 'right' : undefined}
+              data-disciplines={project.categories.map(toKey).join(' ')}
             >
-              <Link href={`/work/${project.slug}`} className={`${styles.link} plate-link`}>
+              <Nav href={`/work/${project.slug}`} className={`${styles.link} plate-link`}>
                 <Figure
                   image={project.cover}
                   sizes={SIZES_BY_SPAN[span] ?? SIZES_BY_SPAN.half!}
@@ -93,7 +95,7 @@ export function PlatesGrid({
                     {project.year ? ` — ${project.year}` : ''}
                   </span>
                 </p>
-              </Link>
+              </Nav>
             </li>
           )
         })}

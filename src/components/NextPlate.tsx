@@ -1,9 +1,9 @@
-import Link from 'next/link'
 
 import type { ProjectNeighbour } from '@/content/projects'
 import { Sheet } from './Sheet'
 
 import styles from './NextPlate.module.css'
+import { Nav } from './Nav'
 
 /**
  * Previous and next.
@@ -24,25 +24,25 @@ export function NextPlate({
     <nav className={styles.next} aria-label="More work">
       <Sheet className={styles.inner}>
         {prev ? (
-          <Link href={`/work/${prev.slug}`} className={styles.link} data-dir="prev">
+          <Nav href={`/work/${prev.slug}`} className={styles.link} data-dir="prev">
             <span className="mono">Previous</span>
             <span className={`${styles.title} d-2`}>{prev.title}</span>
             <span className={`${styles.meta} mono`}>
               {prev.client}
               {prev.year ? ` — ${prev.year}` : ''}
             </span>
-          </Link>
+          </Nav>
         ) : null}
 
         {next ? (
-          <Link href={`/work/${next.slug}`} className={styles.link} data-dir="next">
+          <Nav href={`/work/${next.slug}`} className={styles.link} data-dir="next">
             <span className="mono">Next</span>
             <span className={`${styles.title} d-2`}>{next.title}</span>
             <span className={`${styles.meta} mono`}>
               {next.client}
               {next.year ? ` — ${next.year}` : ''}
             </span>
-          </Link>
+          </Nav>
         ) : null}
       </Sheet>
     </nav>

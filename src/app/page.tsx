@@ -1,4 +1,3 @@
-import Link from 'next/link'
 
 import { Break } from '@/components/Break'
 import { ExperienceTable } from '@/components/ExperienceTable'
@@ -14,6 +13,7 @@ import { SIZES } from '@/lib/sizes'
 import { pageMetadata } from '@/lib/seo'
 
 import styles from './page.module.css'
+import { Nav } from '@/components/Nav'
 
 export const metadata = pageMetadata({
   title: `${site.name} — Graphic Designer`,
@@ -84,7 +84,7 @@ export default function HomePage() {
         <div className={styles.firstPlate}>
           <Sheet as="article" className={styles.firstSheet}>
             <Folio num="01" />
-            <Link href={`/work/${first.slug}`} className={`${styles.firstLink} plate-link`}>
+            <Nav href={`/work/${first.slug}`} className={`${styles.firstLink} plate-link`}>
               <div className={`${styles.firstMedia} bleed-right`}>
                 <Figure image={first.cover} sizes={SIZES.bleed} priority rule={false} bare />
               </div>
@@ -92,7 +92,7 @@ export default function HomePage() {
                 01 — {first.title} — {first.categories[0]}
                 {first.year ? ` — ${first.year}` : ''}
               </p>
-            </Link>
+            </Nav>
           </Sheet>
         </div>
       ) : null}
@@ -129,9 +129,9 @@ export default function HomePage() {
           <p className={`${styles.statementText} body`} lang="en">
             {intro.body}
           </p>
-          <Link href="/about" className={`${styles.more} mono mono--ink link`}>
+          <Nav href="/about" className={`${styles.more} mono mono--ink link`}>
             More about the work
-          </Link>
+          </Nav>
         </div>
 
         <ul className={styles.disciplines} aria-label="Disciplines">
@@ -167,7 +167,7 @@ export default function HomePage() {
           <h2 id="index-heading" className="sr-only">
             Full index
           </h2>
-          <Link href="/work" className={`${styles.tailLink} d-2`}>
+          <Nav href="/work" className={`${styles.tailLink} d-2`}>
             Full index
             <svg
               className={styles.tailArrow}
@@ -179,7 +179,7 @@ export default function HomePage() {
             >
               <path d="M1 12L12 1M12 1H4M12 1V9" stroke="currentColor" strokeWidth="1.3" />
             </svg>
-          </Link>
+          </Nav>
         </div>
       </Sheet>
     </>

@@ -1,4 +1,3 @@
-import Link from 'next/link'
 
 import type { Project } from '@/lib/types'
 import { SIZES } from '@/lib/sizes'
@@ -7,6 +6,7 @@ import { Folio } from './Folio'
 import { SpecList } from './SpecList'
 
 import styles from './Plate.module.css'
+import { Nav } from './Nav'
 
 /**
  * Placement. Consecutive plates alternate recto/verso the way facing pages do
@@ -52,7 +52,7 @@ export function Plate({
     >
       <Folio num={plate} />
 
-      <Link href={`/work/${project.slug}`} className={`${styles.link} plate-link`}>
+      <Nav href={`/work/${project.slug}`} className={`${styles.link} plate-link`}>
         <div className={styles.media}>
           <Figure
             image={project.cover}
@@ -82,7 +82,7 @@ export function Plate({
 
           <p className={`${styles.summary} body`}>{project.summary}</p>
         </div>
-      </Link>
+      </Nav>
     </article>
   )
 }

@@ -1,11 +1,11 @@
 'use client'
 
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 import { nav, site } from '@/content/site'
 
 import styles from './Masthead.module.css'
+import { Nav } from './Nav'
 
 /**
  * The running head.
@@ -30,9 +30,9 @@ export function Masthead() {
   return (
     <header className={styles.masthead}>
       <div className={`${styles.inner} sheet`}>
-        <Link href="/" className={`${styles.name} mono mono--ink`}>
+        <Nav href="/" className={`${styles.name} mono mono--ink`}>
           {site.name}
-        </Link>
+        </Nav>
 
         <p className={`${styles.discipline} mono`} lang="cs">
           Grafický designér — Česká republika
@@ -48,13 +48,13 @@ export function Masthead() {
                 <li key={item.href} className={styles.item}>
                   {current ? <span className={styles.mark} aria-hidden="true" /> : null}
                   {item.href.startsWith('/') ? (
-                    <Link
+                    <Nav
                       href={item.href}
                       className={className}
                       aria-current={current ? 'page' : undefined}
                     >
                       {item.label}
-                    </Link>
+                    </Nav>
                   ) : (
                     <a href={item.href} className={className}>
                       {item.label}
