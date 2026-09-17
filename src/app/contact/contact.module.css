@@ -25,13 +25,16 @@
 
 .email {
   /*
-    "contact@chilldesign.net" runs about 12.4em at wdth 125%, so 7.8cqi fills
-    the measure at every width. Lowercase exactly as written — it is a literal
-    string and is never transformed.
+    "contact@chilldesign.net" measures 13.071em in Archivo at wght 500 /
+    wdth 125% with the display tracking applied (measured against the real
+    file), so 7.4cqi fills its container with a little slack. An address is one
+    object and must never break across lines, so it is set nowrap and the size
+    does the fitting. Lowercase exactly as written — it is a literal string and
+    is never transformed.
   */
   display: block;
-  font-size: min(var(--t-display), 7.8cqi);
-  overflow-wrap: anywhere;
+  font-size: min(var(--t-display), 7.4cqi);
+  white-space: nowrap;
   padding-block-end: var(--s-2);
 }
 

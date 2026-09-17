@@ -127,6 +127,27 @@ because its view and filter state live in the URL.
   class and reads the same custom properties as the layout, so it cannot
   disagree with it.
 
+### Where this departs from `docs/DESIGN-SYSTEM.md`
+
+The spec is binding on the design system. Four things were decided differently,
+all deliberately:
+
+- **Navigation is three items, in English.** The spec proposed Czech labels. Four
+  items do not fit a 44px bar at 320px without a hamburger, and `PRÁCE` is not
+  legible to the international clients this site is aimed at. The Czech runs
+  through the folio rail labels, the colophon and the 404, where it reads as
+  authorship rather than as an obstacle.
+- **`/about` and `/contact` are real routes.** The spec folded both into the
+  imprint. They were asked for as sections in their own right, and the contact
+  page gives the address somewhere to be the largest thing on the page.
+- **The prose is written, not left as ruled blanks.** The spec argued the
+  statement and case-study text should ship empty for you to fill. The copy here
+  is written in your voice and is yours to edit or replace — but the rule that
+  produced that advice still holds absolutely: no *fact* is invented. Unknown
+  clients, years and credits are absent from the DOM, and every one of them is
+  listed by `npm run content:check`.
+- **Seven projects, not six.** SINNERS apparel is a separate entry.
+
 Typefaces are self-hosted and subset to Latin + Latin Extended-A (Archivo
 variable, 143 kB; IBM Plex Mono 400/500, 30 kB) so Czech diacritics are drawn
 rather than synthesised. `scripts/subset-fonts.py` regenerates them.

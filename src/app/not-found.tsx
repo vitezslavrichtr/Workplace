@@ -19,7 +19,7 @@ export default function NotFound() {
     <Sheet as="section" className={styles.notFound}>
       {/* The one break on this route: the plate number hangs one gutter left. */}
       <div className={`${styles.folio} break--left`}>
-        <Folio num="——" />
+        <Folio num="——" kind="section" />
         <Rule weight="spot" />
       </div>
 

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Vitezslav Richtr">
+  <style>
+    :root { color-scheme: light dark; }
+    .paper { fill: #EFECE3; }
+    .ink { fill: #111110; }
+    .spot { fill: #B82613; }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #14140F; }
+      .ink { fill: #E9E6DB; }
+      .spot { fill: #F0533A; }
+    }
+  </style>
+  <rect class="paper" width="32" height="32"/>
+  <!-- the folio rail -->
+  <rect class="ink" x="4" y="4" width="4" height="24"/>
+  <!-- three rules; the third is the one break -->
+  <rect class="ink" x="12" y="5" width="16" height="4"/>
+  <rect class="ink" x="12" y="14" width="16" height="4"/>
+  <rect class="spot" x="12" y="23" width="16" height="4"/>
+</svg>

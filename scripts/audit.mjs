@@ -217,9 +217,13 @@ async function main() {
         if (msg.type() === 'error') consoleErrors.push(msg.text().slice(0, 160))
       })
       page.on('pageerror', (err) => consoleErrors.push(`pageerror: ${err.message.slice(0, 160)}`))
-      page.on('requestfailed', (req) =>
-        consoleErrors.push(`request failed: ${req.url().slice(0, 120)}`),
-      )
+      page.on('requestfailed', (req) => {
+        // Router prefetches are routinely cancelled when the page navigates or
+        // closes; an abort is not a failure.
+        const reason = req.failure()?.errorText ?? ''
+        if (reason.includes('ERR_ABORTED')) return
+        consoleErrors.push(`request failed (${reason}): ${req.url().slice(0, 120)}`)
+      })
 
       let result = { problems: [] }
       try {
@@ -227,9 +231,8 @@ async function main() {
           waitUntil: 'networkidle2',
           timeout: 45_000,
         })
-        const expected404 = route.includes('does-not-exist')
         const status = response?.status() ?? 0
-        if (!expected404 && status >= 400) {
+        if (!route.includes('does-not-exist') && status >= 400) {
           result.problems.push({ level: 'fail', kind: 'http', detail: `status ${status}` })
         }
         // Let lazy images below the fold start, then wait for them to decode.
@@ -250,7 +253,11 @@ async function main() {
         result.problems.push({ level: 'fail', kind: 'navigation', detail: err.message.slice(0, 160) })
       }
 
+      const expected404 = route.includes('does-not-exist')
       for (const message of consoleErrors) {
+        // The 404 route is meant to answer 404; the browser logs that as a
+        // console error, which is correct behaviour rather than a defect.
+        if (expected404 && /404/.test(message)) continue
         result.problems.push({ level: 'fail', kind: 'console', detail: message })
       }
 
