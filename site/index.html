@@ -1,7 +1,7 @@
 <title>Design Work Index</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=Manufacturing+Consent&display=swap">
 <style>
 /* ---------- Tokens (see DESIGN-SYSTEM.md) ---------- */
 :root {
@@ -659,6 +659,63 @@ img, svg { display: block; }
   .wm-footer { position: fixed; z-index: 3; left: 0; right: 0; width: 100%; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 }
 
+/* ---------- About page ---------- */
+[hidden] { display: none !important; }
+.about-page { flex: 1 0 0; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; }
+.about-content { display: flex; align-items: flex-start; align-self: stretch; gap: 32px; }
+.ab-content { flex: 1 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.ab-content.flipped { align-items: flex-end; text-align: right; }
+.about-title { color: var(--ink); font-family: var(--font-inter); font-size: 20px; font-weight: 500; line-height: 121.101%; }
+.about-description { color: var(--ink); font-family: var(--font-inter); font-size: 16px; font-weight: 400; line-height: 140%; }
+.inline-link { color: var(--ink); text-decoration: underline; cursor: pointer; }
+a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.about-footer { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: stretch; align-self: stretch; margin-top: 80px; overflow-x: clip; }
+.about-footer-trail { position: absolute; inset: 0; z-index: 0; display: none; pointer-events: none; }
+.trail-item {
+  position: absolute;
+  z-index: 0;
+  width: min(4.45vw, 64px);
+  height: min(4.45vw, 64px);
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 50%;
+  will-change: transform;
+  transition: transform .75s cubic-bezier(.07, .5, .5, 1);
+}
+.about-footer-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; gap: 32px; width: 100%; }
+.social-links { flex: 1 0 0; display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px; }
+.social-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--glass);
+  color: var(--ink);
+  font-family: var(--font-plex);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: normal;
+}
+.social-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.big-logo { display: flex; justify-content: center; align-items: center; align-self: stretch; width: 100%; }
+.big-logo svg { display: block; width: 100%; height: auto; max-width: 100%; overflow: visible; }
+.big-logo text { fill: var(--ink); font-family: "Manufacturing Consent", "UnifrakturMaguntia", "Old English Text MT", serif; font-weight: 400; }
+@media (width >= 801px) {
+  .about-page { justify-content: flex-start; min-height: 0; }
+  .about-footer { flex: 1 1 0; min-height: 0; margin-top: 0; overflow: clip; }
+  .about-footer-content { z-index: auto; flex: auto; justify-content: flex-end; min-height: 0; position: static; }
+  .about-footer-trail { z-index: 1; }
+  .social-links { position: relative; z-index: 2; flex: none; }
+  .big-logo { position: relative; z-index: 0; }
+}
+@media (width >= 801px) and (any-hover: hover) { .about-footer-trail { display: block; } }
+@media (481px <= width <= 800px) { .about-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; } }
+@media (width <= 480px) { .about-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+
 @media (prefers-reduced-motion: reduce) {
   .work-grid-card, .work-grid-card--in, .work-grid-card--static { opacity: 1; transform: none; animation: none; transition: none; }
   .work-grid-card--static:hover, .work-grid-card--static:active { transform: none; }
@@ -686,7 +743,7 @@ img, svg { display: block; }
   </div>
 </header>
 
-<main class="works-page">
+<main class="works-page" id="design-view">
   <header class="nav nav--full-width nav--has-active-menu works-filter-nav" id="filter-nav">
     <div class="nav-wrapper">
       <div class="ruler-lines" aria-hidden="true"></div>
@@ -717,6 +774,42 @@ img, svg { display: block; }
   <section class="page works-content" id="works-results" aria-label="Work">
     <div class="work-grid" id="work-grid"></div>
   </section>
+</main>
+
+<main class="page about-page" id="about-view" hidden>
+  <div class="about-content">
+    <div class="ab-content">
+      <h2 class="about-title">Your Name Here</h2>
+      <p class="about-description">A London-based designer with experience across brand &amp; product design. Currently works as a designer in the design-systems team at Kite. <br>Building <a class="inline-link" href="#design" data-view="design">Halden.co</a> and curating <a class="inline-link" href="#design" data-filter="Posters">typenights.com</a></p>
+    </div>
+    <div class="ab-content flipped">
+      <h2 class="about-title">Case studies</h2>
+      <p class="about-description"><a class="inline-link" href="#design" data-project="Kite Onboarding">Kite Onboarding</a> <br><a class="inline-link" href="#design" data-project="Orchard Market">Orchard Market</a><br><a class="inline-link" href="#design" data-project="Ferro Rebrand">Ferro Rebrand</a> <br><a class="inline-link" href="#design" data-project="Kite Savings Concept">Kite Savings</a> <br><a class="inline-link" href="#design" data-filter="Case studies">See more..</a></p>
+    </div>
+    <div class="ab-content">
+      <h2 class="about-title">Experience</h2>
+      <p class="about-description">Kite: Product designer (2024 - present)<br>Northwind: Brand &amp; Digital designer (2022 -2024)<br>Parallel Collective: Graphic designer (2020 - 2021) <br>Freelance designer (2018 - 2024)</p>
+    </div>
+    <div class="ab-content flipped">
+      <h2 class="about-title">Talks, Interviews &amp; Features</h2>
+      <p class="about-description"><span class="inline-link">Studio Journal</span> <br><span class="inline-link">Portfolio gallery</span><br>Design Week open house (2025 &amp; 2026)<br><span class="inline-link">City Meetup</span> <br><span class="inline-link">The Making Note</span><br><span class="inline-link">Designers.fm</span></p>
+    </div>
+  </div>
+  <footer class="about-footer" id="about-footer">
+    <div class="about-footer-trail" aria-hidden="true" id="about-trail"></div>
+    <div class="about-footer-content">
+      <div class="social-links">
+        <a class="social-link" href="mailto:hello@example.com" title="hello@example.com">Mail</a>
+        <a class="social-link" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="social-link" href="https://www.behance.net/" target="_blank" rel="noopener noreferrer">Behance</a>
+        <a class="social-link" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a class="social-link" href="https://medium.com/" target="_blank" rel="noopener noreferrer">Medium</a>
+      </div>
+      <div class="big-logo">
+        <svg id="wordmark" viewBox="0 -205 1416 254" role="img" aria-label="Your Name Here"><text x="0" y="0" font-size="254">Your Name Here</text></svg>
+      </div>
+    </div>
+  </footer>
 </main>
 
 <div class="work-modal" id="work-modal" role="dialog" aria-modal="true" aria-labelledby="wm-title" hidden>
@@ -906,7 +999,7 @@ img, svg { display: block; }
     get items() { return [...this.content.querySelectorAll('.nav-brand-item')]; }
     layout() {
       const items = this.items;
-      if (!items.length) return;
+      if (!items.length || !this.scroller.clientWidth) return;
       const half = this.scroller.clientWidth / 2;
       this.content.style.paddingLeft = `${half - items[0].offsetWidth / 2}px`;
       this.content.style.paddingRight = `${half - items[items.length - 1].offsetWidth / 2}px`;
@@ -1009,8 +1102,9 @@ img, svg { display: block; }
   document.querySelector('#filter-nav .active-menu-chevron').innerHTML = CHEVRON;
 
   const state = { filter: 'All', order: 'random', list: [] };
-  const primary = new Dial(document.getElementById('primary-nav'));
+  const primary = new Dial(document.getElementById('primary-nav'), { onSelect: i => showView(PRIMARY_VIEWS[i]) });
   primary.active = 1;
+  const PRIMARY_VIEWS = ['about', 'design', null];
   const filterDial = new Dial(document.getElementById('filter-nav'), {
     onSelect: i => { closeMenu(); state.filter = FILTERS[i].label; document.getElementById('menu-label').textContent = state.filter; renderGrid(); },
   });
@@ -1058,6 +1152,7 @@ img, svg { display: block; }
   const colsFor = () => (innerWidth <= 800 ? 2 : 4);
 
   function layoutGrid() {
+    if (!grid.clientWidth) return;
     const cols = colsFor();
     grid.style.setProperty('--cols', cols);
     const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
@@ -1222,11 +1317,105 @@ img, svg { display: block; }
     else if (e.key === 'ArrowLeft') step(-1);
   });
 
+  /* ---------- Views: About / Design ---------- */
+  const designView = document.getElementById('design-view');
+  const aboutView = document.getElementById('about-view');
+  let view = 'design';
+  function showView(name, { updateHash = true } = {}) {
+    if (!name || name === view) return;
+    view = name;
+    closeMenu();
+    designView.hidden = name !== 'design';
+    aboutView.hidden = name !== 'about';
+    if (updateHash) { try { history.replaceState(null, '', `#${name}`); } catch (e) { /* sandboxed */ } }
+    scrollTo(0, 0);
+    if (name === 'design') { filterDial.layout(); layoutGrid(); }
+    else fitWordmark();
+  }
+  function goPrimary(name) {
+    const i = PRIMARY_VIEWS.indexOf(name);
+    if (primary.active !== i) primary.select(i, { smooth: true });
+    showView(name);
+  }
+
+  // Case-study and filter links jump into the Design view.
+  aboutView.addEventListener('click', e => {
+    const link = e.target.closest('a[data-project], a[data-filter], a[data-view]');
+    if (!link) return;
+    e.preventDefault();
+    goPrimary('design');
+    if (link.dataset.filter) {
+      const fi = FILTERS.findIndex(f => f.label === link.dataset.filter);
+      if (fi >= 0) filterDial.select(fi, { smooth: false, notify: true });
+    } else if (link.dataset.project) {
+      const project = PROJECTS.find(pr => pr.name === link.dataset.project);
+      if (project) openModal(project.lead, null);
+    }
+  });
+
+  // Wordmark: fit the viewBox to the glyphs' ink so the name spans the full width.
+  const wordmark = document.getElementById('wordmark');
+  function fitWordmark() {
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = '254px "Manufacturing Consent"';
+    const m = ctx.measureText(wordmark.textContent.trim());
+    const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    if (w > 0 && h > 0) wordmark.setAttribute('viewBox', `${-m.actualBoundingBoxLeft} ${-m.actualBoundingBoxAscent} ${w} ${h}`);
+  }
+  (document.fonts?.load ? document.fonts.load('254px "Manufacturing Consent"') : Promise.resolve()).then(fitWordmark, fitWordmark);
+
+  // Illustration trail: stickers drop along the cursor path over the footer, then shrink away.
+  const TRAIL_COLORS = [
+    ['#dcc4fb', '#8a2be2'], ['#fff34d', '#6b4a00'], ['#ffbfe3', '#ff2e9a'], ['#8fd3ff', '#0a5cff'], ['#bdf3b5', '#12a012'],
+  ];
+  const GLYPHS = [
+    '<circle cx="32" cy="32" r="12"/><path d="M20 32h24M32 20c-5 4-5 20 0 24M32 20c5 4 5 20 0 24"/>',
+    '<path d="M32 43c-9-6-13-10-13-15a6 6 0 0 1 13-3 6 6 0 0 1 13 3c0 5-4 9-13 15Z"/>',
+    '<path d="M20 24c4-2 8-2 12 1v17c-4-3-8-3-12-1V24Zm24 0c-4-2-8-2-12 1v17c4-3 8-3 12-1V24Z"/>',
+    '<path d="m32 19 3.8 8.4 9.2.9-6.9 6.1 2 9-8.1-4.7-8.1 4.7 2-9-6.9-6.1 9.2-.9L32 19Z"/>',
+    '<circle cx="32" cy="32" r="4"/><circle cx="32" cy="23" r="5"/><circle cx="32" cy="41" r="5"/><circle cx="23" cy="32" r="5"/><circle cx="41" cy="32" r="5"/>',
+    '<path d="M36 20v18a5 5 0 1 1-3-4.6V20h9"/>',
+    '<path d="M35 18 24 34h8l-3 12 11-16h-8l3-12Z"/>',
+    '<path d="M22 42c0-13 9-21 21-22 0 12-8 21-21 22Zm0 0 12-12"/>',
+    '<circle cx="32" cy="32" r="12"/><path d="M27 30h.01M37 30h.01M27 36c3 3 7 3 10 0"/>',
+    '<path d="M32 18c1 9 5 13 14 14-9 1-13 5-14 14-1-9-5-13-14-14 9-1 13-5 14-14Z"/>',
+  ];
+  const STICKERS = GLYPHS.map((g, i) => {
+    const [bg, ink] = TRAIL_COLORS[i % TRAIL_COLORS.length];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${bg}"/><g fill="none" stroke="${ink}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${g}</g></svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  });
+  const footer = document.getElementById('about-footer');
+  const trail = document.getElementById('about-trail');
+  let last = null, stickerIndex = 0;
+  footer.addEventListener('pointermove', e => {
+    if (REDUCED || e.pointerType !== 'mouse' || getComputedStyle(trail).display === 'none') return;
+    const box = footer.getBoundingClientRect();
+    const x = e.clientX - box.left, y = e.clientY - box.top;
+    if (last && Math.hypot(x - last.x, y - last.y) < 30) return;
+    last = { x, y };
+    const img = new Image();
+    img.className = 'trail-item';
+    img.alt = '';
+    img.src = STICKERS[stickerIndex++ % STICKERS.length];
+    const rot = (Math.random() * 50 - 25).toFixed(2);
+    img.style.left = `${x}px`;
+    img.style.top = `${y}px`;
+    img.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(0)`;
+    trail.appendChild(img);
+    requestAnimationFrame(() => requestAnimationFrame(() => { img.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(1)`; }));
+    setTimeout(() => { img.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(0)`; }, 900);
+    setTimeout(() => img.remove(), 1700);
+  });
+  footer.addEventListener('pointerleave', () => { last = null; });
+
   /* ---------- Boot ---------- */
   function relayout() { primary.layout(); filterDial.layout(); layoutGrid(); if (!modal.hidden) { mediaDial.layout(); fitFrame(); } }
   let resizeTimer = 0;
   addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 80); });
   renderGrid();
+  if (location.hash === '#about') { primary.active = 0; primary.mark(0); showView('about', { updateHash: false }); }
   primary.layout();
   filterDial.layout();
   (document.fonts?.ready || Promise.resolve()).then(() => { primary.layout(); filterDial.layout(); });

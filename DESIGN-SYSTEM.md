@@ -172,3 +172,24 @@ shuffle and clock icons for the menu (stroke `#6A6C6A`, 1.2–1.4px), close X
 - The primary dial stays 720px wide and clips at the viewport edges on phones; the filter dial spans the full width.
 - The filter bar stays sticky with a white ground at every width.
 - The viewer switches from side-by-side to a stacked sheet at ≤800px.
+
+## 13. About page (dejiajetomobi.com/)
+
+Captured 2026-09-28 into `analysis/about/`.
+
+- **Frame:** one viewport tall on desktop (`min-height: 100svh`). The primary dial
+  (About active, pill 64px) sits above a `.page` with `48px 32px 16px` padding.
+- **Content row:** four equal flex columns with a 32px gap (≈320px each at 1440).
+  Columns 2 and 4 are right-aligned (`.flipped`). Each column is a 20px/500/121.1%
+  Inter title over 16px/400/140% Inter copy, with an 8px gap. Links are black with
+  a plain underline and no hover change.
+- **Footer:** on desktop it fills the remaining height and pins its content to the
+  bottom: a row of social chips (Plex Sans 14px, `4px 8px`, radius 4, glass fill,
+  4px gap), then 32px below it the name as a full-width wordmark in
+  *Manufacturing Consent*, sized to the glyphs' ink box.
+- **Cursor trail (desktop, hover devices):** every ~30px of pointer travel over the
+  footer drops a round tinted sticker (`min(4.45vw, 64px)`, rotated ±25°). It scales
+  0 → 1 over `.75s cubic-bezier(.07,.5,.5,1)`, then shrinks back and is removed.
+  Stickers render above the wordmark and below the chips.
+- **Responsive:** at 481–800px, 2-column grid; at ≤480px, 1 column. Below 801px the
+  footer follows the content (80px top margin) and the trail is off.
