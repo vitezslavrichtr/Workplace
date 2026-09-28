@@ -817,8 +817,8 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
       <div class="active-container" aria-hidden="true"></div>
       <div class="nav-scroller">
         <nav class="nav-content" aria-label="Primary navigation">
-          <div class="nav-brand-item"><a href="#about" class="nav-brand" data-label="About"><span>About</span></a></div>
-          <div class="nav-brand-item nav-brand-item--active"><a href="#design" class="nav-brand nav-brand--active" aria-current="page" data-label="Design"><span>Design</span></a></div>
+          <div class="nav-brand-item nav-brand-item--active"><a href="#about" class="nav-brand nav-brand--active" aria-current="page" data-label="About"><span>About</span></a></div>
+          <div class="nav-brand-item"><a href="#design" class="nav-brand" data-label="Design"><span>Design</span></a></div>
           <div class="nav-brand-item"><a href="#archive" class="nav-brand" data-label="Archive"><span>Archive</span></a></div>
         </nav>
       </div>
@@ -826,7 +826,7 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   </div>
 </header>
 
-<main class="works-page" id="design-view">
+<main class="works-page" id="design-view" hidden>
   <header class="nav nav--full-width nav--has-active-menu works-filter-nav" id="filter-nav">
     <div class="nav-wrapper">
       <div class="ruler-lines" aria-hidden="true"></div>
@@ -859,7 +859,7 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   </section>
 </main>
 
-<main class="page about-page" id="about-view" hidden>
+<main class="page about-page" id="about-view">
   <div class="about-content">
     <div class="ab-content">
       <h2 class="about-title">Vítězslav Richtr</h2>
@@ -867,7 +867,7 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
     </div>
     <div class="ab-content flipped ab-content--education">
       <h2 class="about-title">Education</h2>
-      <p class="about-description"><span class="inline-link edu-lines">Litegra — High School Diploma in<br>Graphic Design &amp; Packaging<br>(82-41-M/05)</span></p>
+      <p class="about-description"><span class="edu-lines">Litegra — High School Diploma in<br>Graphic Design &amp; Packaging<br>(82-41-M/05)</span></p>
     </div>
     <div class="ab-content ab-content--experience">
       <h2 class="about-title">Experience</h2>
@@ -1185,7 +1185,7 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 
   const state = { filter: 'All', order: 'random', list: [] };
   const primary = new Dial(document.getElementById('primary-nav'), { onSelect: i => showView(PRIMARY_VIEWS[i]) });
-  primary.active = 1;
+  primary.active = 0;
   const PRIMARY_VIEWS = ['about', 'design', null];
   const filterDial = new Dial(document.getElementById('filter-nav'), {
     onSelect: i => { closeMenu(); state.filter = FILTERS[i].label; document.getElementById('menu-label').textContent = state.filter; renderGrid(); },
@@ -1402,7 +1402,7 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   /* ---------- Views: About / Design ---------- */
   const designView = document.getElementById('design-view');
   const aboutView = document.getElementById('about-view');
-  let view = 'design';
+  let view = 'about';
   function showView(name, { updateHash = true } = {}) {
     if (!name || name === view) return;
     view = name;
@@ -1509,7 +1509,7 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   let resizeTimer = 0;
   addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 80); });
   renderGrid();
-  if (location.hash === '#about') { primary.active = 0; primary.mark(0); showView('about', { updateHash: false }); }
+  if (location.hash === '#design') { primary.active = 1; primary.mark(1); showView('design', { updateHash: false }); }
   primary.layout();
   filterDial.layout();
   (document.fonts?.ready || Promise.resolve()).then(() => { primary.layout(); filterDial.layout(); });
