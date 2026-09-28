@@ -950,13 +950,13 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   // a project's optional subcategory list (6th field) narrows a main filter, e.g. Sports → Hockey.
   const FILTERS = [
     { label: 'All' },
+    { label: 'Case studies', mark: 'C' },
     { label: 'Esports', mark: 'E', subs: ['Counter Strike 2', 'Valorant'] },
     { label: 'Sports', mark: 'S', subs: ['Hockey', 'American Football', 'Football'] },
-    { label: 'Apparel', mark: 'A' },
-    { label: '3D', mark: '3' },
     { label: 'Social Media', mark: 'M', subs: ['Gaming'] },
     { label: 'Thumbnails', mark: 'T', subs: ['IRL', 'Gaming'] },
     { label: 'Posters', mark: 'P', subs: ['Movies'] },
+    { label: '3D', mark: '3' },
     { label: 'Stream Overlays', mark: 'O' },
   ];
   const MARK = Object.fromEntries(FILTERS.filter(f => f.label !== 'All').map(f => [f.label, f.mark || f.icon]));
