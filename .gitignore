@@ -1,5 +1,7 @@
 node_modules/
 # Third-party assets captured from the source site (fonts, raw CSS, DOM snapshot)
-analysis/assets/
-analysis/css/
-analysis/page.html
+analysis/**/assets/
+analysis/**/css/
+analysis/**/page.html
+# About-page capture holds personal details from the reference site; keep it local
+analysis/about/
