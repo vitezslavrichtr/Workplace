@@ -714,20 +714,16 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 }
 @media (width >= 801px) and (any-hover: hover) { .about-footer-trail { display: block; } }
 @media (600px <= width <= 800px) { .about-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(min-content, 1fr); gap: 32px; } }
-/* Experience entries: a date range never splits; on desktop a whole entry never wraps.
-   Education keeps its three explicit lines, so its column never gets narrower than they are. */
+/* Experience date ranges never split. Education keeps its three explicit lines. */
 .exp-date { white-space: nowrap; }
 .edu-lines { white-space: nowrap; }
-@media (width >= 840px) { .exp-entry { white-space: nowrap; } }
-@media (width >= 1200px) {
-  .ab-content--experience, .ab-content--tools { flex: 0 0 auto; }
-  .ab-content--education { min-width: min-content; }
+/* Desktop: equal column areas with equal gaps. Four across once each column
+   can hold Education's longest line; below that, an even 2x2 grid. */
+@media (width >= 1180px) {
+  .about-content { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
 }
-@media (840px <= width < 1200px) {
-  .about-content { display: grid; grid-template-columns: min-content minmax(min-content, 1fr); gap: 32px; }
-}
-@media (801px <= width < 840px) {
-  .about-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(min-content, 1fr); gap: 32px; }
+@media (801px <= width < 1180px) {
+  .about-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
 }
 @media (600px <= width <= 800px) {
   .ab-content--experience { grid-column: 1 / -1; }
