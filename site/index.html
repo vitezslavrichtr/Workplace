@@ -940,24 +940,24 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 (() => {
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const CHEVRON = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 5.492 11.254 9.746l.825-.825L7.417 4.259a.59.59 0 0 0-.834 0L1.921 8.921l.825.825L7 5.492Z" fill="#0E0F0C"/></svg>';
-  const KITE = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 .8 10.6 5 6 9.2 1.4 5 6 .8Zm0 8.4v2.3" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M1.4 5h9.2M6 .8v8.4" stroke="currentColor" stroke-width=".9"/></svg>';
+  const EMOTE = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.9" stroke="currentColor" stroke-width="1.2"/><path d="M4 7.1c.9 1.1 3.1 1.1 4 0" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M4.4 4.6h.01M7.6 4.6h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
-  // Filter categories in the original's order; letters are the original markers.
+  // Filter categories, in display order. Projects are filtered by these exact labels.
   const FILTERS = [
     { label: 'All' },
-    { label: 'Case studies', mark: 'C' },
-    { label: 'Product', mark: 'P' },
-    { label: 'Components', mark: 'Z' },
-    { label: 'Brand', mark: 'B' },
-    { label: 'Kite', icon: KITE },
-    { label: 'Web', mark: 'W' },
-    { label: 'Animated', mark: 'A' },
-    { label: 'Swag', mark: 'S' },
+    { label: 'Esports', mark: 'E' },
+    { label: 'Sports', mark: 'S' },
+    { label: 'Apparel', mark: 'A' },
+    { label: '3D', mark: '3' },
+    { label: 'Social Media', mark: 'M' },
+    { label: 'Thumbnails', mark: 'T' },
     { label: 'Posters', mark: 'P' },
-    { label: 'Icons & Illos', mark: 'I' },
-    { label: 'Explorations', mark: 'X' },
+    { label: 'Stream Overlays', mark: 'O' },
+    { label: 'Emotes', icon: EMOTE },
   ];
   const MARK = Object.fromEntries(FILTERS.filter(f => f.label !== 'All').map(f => [f.label, f.mark || f.icon]));
+  // Only categories that exist in the filter bar get a badge or a chip.
+  const shownCats = cats => cats.filter(c => c in MARK);
 
   // Placeholder projects. Category mix and media counts mirror the original's 129 cards.
   const B = 'Brand', Z = 'Components', PO = 'Posters', A = 'Animated', K = 'Kite', W = 'Web', I = 'Icons & Illos', P = 'Product', S = 'Swag', X = 'Explorations', C = 'Case studies';
@@ -1259,7 +1259,7 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
       <div class="work-grid-card-shell">
         <div class="work-grid-card" role="button" tabindex="0" id="card-${m.project.id}-${m.index}" aria-label="${esc(m.project.name)}" style="--a:${m.aspect}">
           <div class="grid-content">${artHTML(m)}
-            <div class="markers" aria-label="Categories">${m.project.cats.map(c => `<div class="marker-item" title="${esc(c)}" aria-label="${esc(c)}">${MARK[c]}</div>`).join('')}</div>
+            <div class="markers" aria-label="Categories">${shownCats(m.project.cats).map(c => `<div class="marker-item" title="${esc(c)}" aria-label="${esc(c)}">${MARK[c]}</div>`).join('')}</div>
           </div>
         </div>
       </div>`).join('');
@@ -1337,7 +1337,7 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
     const p = m.project;
     document.getElementById('wm-title').textContent = p.name;
     document.getElementById('wm-year').textContent = p.year;
-    document.getElementById('wm-cats').innerHTML = p.cats.map(c => `<span class="wm-info-category">${esc(c)}</span>`).join('');
+    document.getElementById('wm-cats').innerHTML = shownCats(p.cats).map(c => `<span class="wm-info-category">${esc(c)}</span>`).join('');
     document.getElementById('wm-desc').textContent = p.desc;
     mediaList.innerHTML = p.media.map((pm, i) => `<div class="nav-brand-item"><button class="nav-brand" type="button" aria-pressed="false" aria-label="${esc(p.name)} media ${i + 1}" data-label=""><span><span class="media-item">${artHTML(pm)}</span></span></button></div>`).join('');
     const projects = uniqueProjects();
