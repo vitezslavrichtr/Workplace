@@ -30,6 +30,9 @@
 
   --shadow-hover: 0 12px 31px rgba(0, 0, 0, .12);
   --shadow-rest: 0 12px 31px rgba(0, 0, 0, 0);
+  /* Text-sized version of the hover shadow, for lifted text. */
+  --shadow-float-text: 0 6px 14px rgba(0, 0, 0, .12);
+  --ink-raised: #333;
 
   --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
   --ease-pill: cubic-bezier(.22, .61, .36, 1);
@@ -714,8 +717,56 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 }
 @media (width >= 801px) and (any-hover: hover) { .about-footer-trail { display: block; } }
 @media (600px <= width <= 800px) { .about-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(min-content, 1fr); gap: 32px; } }
-/* Experience date ranges never split. Education keeps its three explicit lines. */
-.exp-date { white-space: nowrap; }
+/* Experience: dates live in a hover tooltip above each entry, and the entry lifts slightly. */
+.exp-entry {
+  position: relative;
+  display: inline-block;
+  outline: none;
+  transition: transform .65s var(--ease-spring), text-shadow .65s var(--ease-spring);
+}
+.exp-date {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  padding: 4px 8px;
+  border: .444px solid var(--hairline);
+  border-radius: var(--r-nav-marker);
+  background: var(--ink-raised);
+  box-shadow: var(--shadow-hover);
+  color: var(--surface);
+  font-family: var(--font-plex);
+  font-size: 14px;
+  line-height: normal;
+  text-shadow: none;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity .16s, transform .45s var(--ease-out-expo);
+}
+.exp-date::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: .444px solid var(--hairline);
+  border-bottom: .444px solid var(--hairline);
+  background: var(--ink-raised);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .exp-entry:hover { z-index: 1; transform: translateY(-2px); text-shadow: var(--shadow-float-text); }
+  .exp-entry:hover .exp-date { opacity: 1; transform: translate(-50%, 0); }
+}
+.exp-entry:focus-visible { z-index: 1; transform: translateY(-2px); text-shadow: var(--shadow-float-text); }
+.exp-entry:focus-visible .exp-date { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .exp-entry, .exp-entry:hover, .exp-entry:focus-visible { transform: none; transition: none; }
+  .exp-date { transition: opacity .16s; transform: translate(-50%, 0); }
+}
 .edu-lines { white-space: nowrap; }
 /* Desktop: equal column areas with equal gaps. Four across once each column
    can hold Education's longest line; below that, an even 2x2 grid. */
@@ -803,7 +854,7 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
     </div>
     <div class="ab-content ab-content--experience">
       <h2 class="about-title">Experience</h2>
-      <p class="about-description"><span class="exp-entry">SINNERS Esports: Senior Graphic Designer <span class="exp-date">(Feb. 2024 – present)</span></span><br><span class="exp-entry">GMG Hockey: Sports Graphic Designer <span class="exp-date">(Apr. 2024 – Jul. 2025)</span></span><br><span class="exp-entry">Streamers Clash: Digital &amp; Social Media Designer <span class="exp-date">(Feb. 2025)</span></span><br><span class="exp-entry">Fortuna: Social Media Designer <span class="exp-date">(Apr. 2025 – Jun. 2025)</span></span><br><span class="exp-entry">Prague Lions: Sports Graphic Designer <span class="exp-date">(Jul. 2025 – Aug. 2025)</span></span></p>
+      <p class="about-description"><span class="exp-entry" tabindex="0" aria-describedby="exp-date-1">SINNERS Esports: Senior Graphic Designer <span class="exp-date" role="tooltip" id="exp-date-1">Apr. 2022 – present</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-2">GMG Hockey: Sports Graphic Designer <span class="exp-date" role="tooltip" id="exp-date-2">Apr. 2024 – Jul. 2025</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-3">Streamers Clash: Digital &amp; Social Media Designer <span class="exp-date" role="tooltip" id="exp-date-3">Feb. 2025</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-4">Fortuna: Social Media Designer <span class="exp-date" role="tooltip" id="exp-date-4">Apr. 2025 – Jun. 2025</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-5">Prague Lions: Sports Graphic Designer <span class="exp-date" role="tooltip" id="exp-date-5">Jul. 2025 – Aug. 2025</span></span></p>
     </div>
     <div class="ab-content flipped ab-content--tools">
       <h2 class="about-title">Tools</h2>
