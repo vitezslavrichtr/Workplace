@@ -713,21 +713,27 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   .big-logo { position: relative; z-index: 0; }
 }
 @media (width >= 801px) and (any-hover: hover) { .about-footer-trail { display: block; } }
-@media (481px <= width <= 800px) { .about-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; } }
-/* Experience entries: a date range never splits; on desktop a whole entry never wraps. */
+@media (600px <= width <= 800px) { .about-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(min-content, 1fr); gap: 32px; } }
+/* Experience entries: a date range never splits; on desktop a whole entry never wraps.
+   Education keeps its three explicit lines, so its column never gets narrower than they are. */
 .exp-date { white-space: nowrap; }
-@media (width >= 801px) { .exp-entry { white-space: nowrap; } }
+.edu-lines { white-space: nowrap; }
+@media (width >= 840px) { .exp-entry { white-space: nowrap; } }
 @media (width >= 1200px) {
   .ab-content--experience, .ab-content--tools { flex: 0 0 auto; }
+  .ab-content--education { min-width: min-content; }
 }
-@media (801px <= width < 1200px) {
-  .about-content { display: grid; grid-template-columns: min-content minmax(0, 1fr); gap: 32px; }
+@media (840px <= width < 1200px) {
+  .about-content { display: grid; grid-template-columns: min-content minmax(min-content, 1fr); gap: 32px; }
 }
-@media (481px <= width <= 800px) {
+@media (801px <= width < 840px) {
+  .about-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(min-content, 1fr); gap: 32px; }
+}
+@media (600px <= width <= 800px) {
   .ab-content--experience { grid-column: 1 / -1; }
   .ab-content--tools { grid-column: 2; }
 }
-@media (width <= 480px) { .about-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+@media (width <= 599px) { .about-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 
 @media (prefers-reduced-motion: reduce) {
   .work-grid-card, .work-grid-card--in, .work-grid-card--static { opacity: 1; transform: none; animation: none; transition: none; }
@@ -795,13 +801,13 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
       <h2 class="about-title">Vítězslav Richtr</h2>
       <p class="about-description">A Czech Republic-based designer with over 6 years of experience across sports, esports, digital media, and YouTube thumbnails. Currently available for new projects and collaborations.</p>
     </div>
-    <div class="ab-content flipped">
+    <div class="ab-content flipped ab-content--education">
       <h2 class="about-title">Education</h2>
-      <p class="about-description"><span class="inline-link">Litegra — High School Diploma in Graphic Design &amp; Packaging (82-41-M/05)</span></p>
+      <p class="about-description"><span class="inline-link edu-lines">Litegra — High School Diploma in<br>Graphic Design &amp; Packaging<br>(82-41-M/05)</span></p>
     </div>
     <div class="ab-content ab-content--experience">
       <h2 class="about-title">Experience</h2>
-      <p class="about-description"><span class="exp-entry">SINNERS Esports: Senior Graphic Designer <span class="exp-date">(February 2024 – present)</span></span><br><span class="exp-entry">GMG Hockey: Sports Graphic Designer <span class="exp-date">(April 2024 – July 2025)</span></span><br><span class="exp-entry">Streamers Clash: Digital &amp; Social Media Designer <span class="exp-date">(February 2025)</span></span><br><span class="exp-entry">Fortuna: Social Media Designer <span class="exp-date">(April 2025 – June 2025)</span></span><br><span class="exp-entry">Prague Lions: Sports Graphic Designer <span class="exp-date">(July 2025 – August 2025)</span></span></p>
+      <p class="about-description"><span class="exp-entry">SINNERS Esports: Senior Graphic Designer <span class="exp-date">(Feb. 2024 – present)</span></span><br><span class="exp-entry">GMG Hockey: Sports Graphic Designer <span class="exp-date">(Apr. 2024 – Jul. 2025)</span></span><br><span class="exp-entry">Streamers Clash: Digital &amp; Social Media Designer <span class="exp-date">(Feb. 2025)</span></span><br><span class="exp-entry">Fortuna: Social Media Designer <span class="exp-date">(Apr. 2025 – Jun. 2025)</span></span><br><span class="exp-entry">Prague Lions: Sports Graphic Designer <span class="exp-date">(Jul. 2025 – Aug. 2025)</span></span></p>
     </div>
     <div class="ab-content flipped ab-content--tools">
       <h2 class="about-title">Tools</h2>
