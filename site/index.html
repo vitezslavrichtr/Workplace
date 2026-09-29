@@ -582,7 +582,7 @@ img, svg { display: block; }
 .lg-text { color: var(--ink); font-size: 16px; font-weight: 500; line-height: 121.101%; }
 .body-text { color: var(--ink-body); font-size: 16px; font-weight: 400; line-height: 140%; max-width: 65ch; }
 
-.wm-close-button, .arrow-button {
+.wm-close-button, .arrow-button, .invert-toggle {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -597,12 +597,12 @@ img, svg { display: block; }
   transition: background-color .16s;
 }
 .wm-close-button { position: absolute; z-index: 3; top: 24px; right: 24px; border: .444px solid var(--hairline); }
-.wm-close-button svg path { transition: fill .16s, stroke .16s; }
+.wm-close-button svg path, .invert-toggle svg path { transition: fill .16s, stroke .16s; }
 .arrow-button:disabled { opacity: .4; cursor: default; }
-.wm-close-button:focus-visible, .arrow-button:focus-visible { outline: 3px solid #8db5ff; outline-offset: 3px; }
+.wm-close-button:focus-visible, .arrow-button:focus-visible, .invert-toggle:focus-visible { outline: 3px solid #8db5ff; outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) {
-  .wm-close-button:hover, .arrow-button:not(:disabled):hover { background: #333; }
-  .wm-close-button:hover svg path, .arrow-button:not(:disabled):hover svg path { fill: #fff; stroke: #fff; }
+  .wm-close-button:hover, .arrow-button:not(:disabled):hover, .invert-toggle:hover { background: #333; }
+  .wm-close-button:hover svg path, .arrow-button:not(:disabled):hover svg path, .invert-toggle:hover svg path { fill: #fff; stroke: #fff; }
 }
 .wm-footer {
   position: absolute;
@@ -803,6 +803,24 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 }
 @media (width <= 599px) { .about-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 
+/* ---------- Color inversion ---------- */
+/* The round icon button, top right, centered on the primary ruler. Absolute, so it
+   takes no space and scrolls away with the header. */
+.invert-toggle { position: absolute; z-index: 5; top: 12px; right: 32px; border: .444px solid var(--hairline); }
+@media (width <= 480px) { .invert-toggle { right: 16px; } }
+/* One filter on the root flips every UI color, literal values included. Artwork is
+   flipped back so it keeps its own colors, and the map pin keeps its red. */
+html[data-invert] { filter: invert(1); }
+html[data-invert] .art, html[data-invert] .about-footer-trail { filter: invert(1); }
+html[data-invert] .geo-pin { fill: #1ac9d2; } /* --pin, pre-inverted */
+/* View-transition snapshots render outside the root filter, so the viewer's shared
+   media snapshot (already flipped back) is flipped once more to show the real colors. */
+html[data-invert]::view-transition-image-pair(wm-media) { filter: invert(1); }
+/* Switching crossfades the old colors into the new ones. */
+html.is-inverting::view-transition { pointer-events: none; } /* clicks go straight through the fade */
+html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-out both; }
+@keyframes invert-fade { from { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   .work-grid-card, .work-grid-card--in, .work-grid-card--static { opacity: 1; transform: none; animation: none; transition: none; }
   .work-grid-card--static:hover, .work-grid-card--static:active { transform: none; }
@@ -813,7 +831,11 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   ::view-transition-group(wm-media) { animation-duration: .001ms; }
 }
 </style>
+<script>try { if (localStorage.getItem('invert') === '1') document.documentElement.setAttribute('data-invert', ''); } catch (e) { /* storage blocked: original colors */ }</script>
 
+<button class="invert-toggle" type="button" id="invert-toggle" aria-label="Invert colors" aria-pressed="false">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill-rule="evenodd" d="M8 2.333a5.667 5.667 0 1 0 0 11.334A5.667 5.667 0 0 0 8 2.333Zm0 1a4.667 4.667 0 1 1 0 9.334 4.667 4.667 0 0 1 0-9.334Z" fill="#767676" stroke="#767676" stroke-width=".667"/><path d="M8 3.333a4.667 4.667 0 0 1 0 9.334Z" fill="#767676" stroke="#767676" stroke-width=".667"/></svg>
+</button>
 <header class="nav" id="primary-nav">
   <div class="nav-wrapper">
     <div class="ruler-lines" aria-hidden="true"></div>
@@ -1312,6 +1334,24 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   }
   // Every button in the open filter dropdown: subcategories, Random, Latest and the header.
   menu.addEventListener('click', e => { if (e.target.closest('button')) playClick(); });
+
+  /* ---------- Color inversion ---------- */
+  const invertToggle = document.getElementById('invert-toggle');
+  const isInverted = () => document.documentElement.hasAttribute('data-invert');
+  function setInverted(on) {
+    document.documentElement.toggleAttribute('data-invert', on);
+    invertToggle.setAttribute('aria-pressed', String(on));
+    try { if (on) localStorage.setItem('invert', '1'); else localStorage.removeItem('invert'); } catch (e) { /* not remembered */ }
+  }
+  let invertFade = null;
+  invertToggle.setAttribute('aria-pressed', String(isInverted()));
+  invertToggle.addEventListener('click', () => {
+    const on = !isInverted();
+    if (!document.startViewTransition || REDUCED) return setInverted(on);
+    document.documentElement.classList.add('is-inverting');
+    const t = invertFade = document.startViewTransition(() => setInverted(on));
+    t.finished.finally(() => { if (invertFade === t) document.documentElement.classList.remove('is-inverting'); });
+  });
 
   /* ---------- Grid ---------- */
   const grid = document.getElementById('work-grid');

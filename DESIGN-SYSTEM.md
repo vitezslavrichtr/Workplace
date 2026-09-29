@@ -125,6 +125,12 @@ same shadow at 0 alpha so it can transition).
   `backdrop-filter: blur(13.33px)`), white Inter 600 letters.
 - **Round icon button:** 32px, `rgba(205,205,205,.5)` glass with `blur(17.78px)`,
   16px icon; hover fill `#333`.
+- **Invert toggle:** a round icon button (half-filled circle icon) placed absolutely at the top
+  right, centered on the primary ruler (`top: 12px`, right edge on the page gutter). It sets
+  `data-invert` on `<html>`, which applies `filter: invert(1)` to the whole page. Artwork
+  (`.art`, cursor stickers) and the map pin are flipped back so they keep their real colors.
+  The switch crossfades over .3s through a root View Transition, and the choice is saved in
+  `localStorage` and applied before first paint. The default is the original colors.
 - **Category chip:** `padding 4px 8px`, glass fill, Plex Sans 14px, square corners.
 - **Project viewer (modal):** full-screen white, grid `1.55fr | minmax(320px,.5fr)`.
   Left: media frame (contain-fit, radius 24) above a "Project media" thumbnail dial.
