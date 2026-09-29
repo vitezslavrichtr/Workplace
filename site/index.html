@@ -272,8 +272,7 @@ img, svg { display: block; }
 }
 .active-container--menu-open .active-menu-chevron > svg { transform: rotate(0); }
 .active-menu-options { flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; }
-/* Subcategory options sit above Random/Latest; the empty icon slot keeps their labels aligned. */
-.active-menu-option-icon--empty { width: 14px; height: 14px; }
+/* Subcategory options sit above Random/Latest. */
 .active-menu-option { white-space: nowrap; }
 .active-menu-option {
   display: flex;
@@ -1206,6 +1205,18 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   const filterViewport = document.querySelector('#filter-nav .nav-viewport');
   const menu = document.querySelector('#filter-nav .active-container--menu');
   const trigger = document.getElementById('menu-trigger');
+  // Subcategory icons: 14px line icons drawn like the Random/Latest ones (same grey, round caps/joins).
+  const SUB_ICONS = {
+    'Hockey': '<path d="M1.75 4.8c0-1.2 2.35-2.2 5.25-2.2s5.25 1 5.25 2.2-2.35 2.2-5.25 2.2-5.25-1-5.25-2.2Z"/><path d="M1.75 4.8V9c0 1.2 2.35 2.2 5.25 2.2s5.25-1 5.25-2.2V4.8"/>',
+    'American Football': '<path d="M2.6 11.4C2 7.3 7.3 2 11.4 2.6 12 6.7 6.7 12 2.6 11.4Z"/><path d="M5.3 8.7l3.4-3.4M5.9 6.9l1.2 1.2M7 5.8l1.2 1.2"/>',
+    'Football': '<circle cx="7" cy="7" r="5.25"/><path d="M7 5.1 8.8 6.4 8.1 8.5H5.9L5.2 6.4 7 5.1Z"/><path d="M7 5.1V1.8M8.8 6.4l3.2-1M8.1 8.5l2 2.8M5.9 8.5l-2 2.8M5.2 6.4 2 5.4"/>',
+    'Counter Strike 2': '<circle cx="9" cy="2.6" r="1.2"/><path d="M8.6 4.3 7.4 8l-2.3 4.2M7.4 8l2 1.3.6 2.9M8.4 5.4 2.2 6.3M8.4 5.4l3.3-.5"/>',
+    'Valorant': '<path d="M1.9 3 7.6 11h3.6L1.9 3Z"/><path d="M12.1 3 8.6 7.9h3.5V3Z"/>',
+    'Gaming': '<path d="M4.3 4.3h5.4a2.6 2.6 0 0 1 2.5 2l.6 2.9a1.4 1.4 0 0 1-2.4 1.2L9.2 9H4.8l-1.2 1.4a1.4 1.4 0 0 1-2.4-1.2l.6-2.9a2.6 2.6 0 0 1 2.5-2Z"/><path d="M4.4 5.9v1.8M3.5 6.8h1.8"/><path d="M9.3 6.4h.01M10.5 7.4h.01"/>',
+    'IRL': '<circle cx="7" cy="4.2" r="2.2"/><path d="M2.9 12.2c0-2.3 1.8-4.1 4.1-4.1s4.1 1.8 4.1 4.1"/>',
+    'Movies': '<path d="M1.9 6.2h10.2v5.2a.8.8 0 0 1-.8.8H2.7a.8.8 0 0 1-.8-.8V6.2Z"/><path d="M1.9 6.2 1.5 4a.7.7 0 0 1 .6-.8l8.8-1.5a.7.7 0 0 1 .8.6l.3 1.7-10.1 2.2"/><path d="M4.4 3.1l1.3 2.1M7.5 2.6l1.3 2.1"/>',
+  };
+  const subIcon = sub => `<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><g stroke="#6A6C6A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${SUB_ICONS[sub] || ''}</g></svg>`;
   const menuOptions = menu.querySelector('.active-menu-options');
   function buildSubOptions() {
     menuOptions.querySelectorAll('[data-sub]').forEach(o => o.remove());
@@ -1218,7 +1229,7 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
       opt.setAttribute('role', 'menuitemradio');
       opt.setAttribute('aria-checked', String(state.sub === sub));
       opt.dataset.sub = sub;
-      opt.innerHTML = `<span class="active-menu-option-icon active-menu-option-icon--empty" aria-hidden="true"></span><span>${esc(sub)}</span>`;
+      opt.innerHTML = `<span class="active-menu-option-icon" aria-hidden="true">${subIcon(sub)}</span><span>${esc(sub)}</span>`;
       menuOptions.insertBefore(opt, first);
     });
   }
