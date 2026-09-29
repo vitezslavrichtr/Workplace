@@ -197,5 +197,10 @@ Captured 2026-09-28 into `analysis/about/`.
   footer drops a round tinted sticker (`min(4.45vw, 64px)`, rotated ±25°). It scales
   0 → 1 over `.75s cubic-bezier(.07,.5,.5,1)`, then shrinks back and is removed.
   Stickers render above the wordmark and below the chips.
+- **Name reel (hover devices):** hovering the name in the first column opens the Experience/map
+  tooltip with a 168px 16:9 image frame inside. Images swap every `IMAGE_INTERVAL` ms (120)
+  with about a one-frame fade. The tooltip is clamped to the viewport and flips below the name when
+  there's no room above. With reduced motion it shows one still image. The images are
+  placeholders for now (`NAME_REEL`).
 - **Responsive:** at 481–800px, 2-column grid; at ≤480px, 1 column. Below 801px the
   footer follows the content (80px top margin) and the trail is off.

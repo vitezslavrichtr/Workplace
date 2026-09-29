@@ -774,11 +774,28 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 .geo-tip::after { left: calc(50% - var(--tip-shift, 0px)); }
 .geo-map { display: block; margin: 0 auto; fill: currentColor; }
 .geo-pin { fill: var(--pin); stroke: var(--ink-raised); stroke-width: 1; }
+/* Name: the same tooltip as a small image reel. It shows a fast loop of images while
+   hovered (hover devices only), and flips below the name when there's no room above. */
+.name-trigger {
+  position: relative;
+  top: 0;
+  transition: top .65s var(--ease-spring), text-shadow .65s var(--ease-spring);
+}
+.name-tip { left: calc(50% + var(--tip-shift, 0px)); padding: 8px; line-height: 0; }
+.name-tip::after { left: calc(50% - var(--tip-shift, 0px)); }
+.name-tip.is-below { top: calc(100% + 8px); bottom: auto; transform: translate(-50%, -4px); }
+.name-tip.is-below::after { top: auto; bottom: 100%; transform: translate(-50%, 50%) rotate(225deg); }
+.name-reel { position: relative; display: block; width: 168px; aspect-ratio: 16 / 9; overflow: hidden; }
+.name-reel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.name-reel img.is-prev { z-index: 1; opacity: 1; }
+.name-reel img.is-on { z-index: 2; opacity: 1; transition: opacity var(--reel-fade, 20ms) linear; }
 .geo-coords { display: block; margin-top: 4px; color: var(--marker-active); font-size: 11px; line-height: normal; text-align: center; font-variant-numeric: tabular-nums; }
 @media (hover: hover) and (pointer: fine) {
   .exp-entry:hover { z-index: 1; transform: translateY(-2px); text-shadow: var(--shadow-float-text); }
   .geo-trigger:hover { z-index: 1; top: -2px; text-shadow: var(--shadow-float-text); }
   .exp-entry:hover .exp-date, .geo-trigger:hover .exp-date { opacity: 1; transform: translate(-50%, 0); }
+  .name-trigger:hover { z-index: 1; top: -2px; text-shadow: var(--shadow-float-text); }
+  .name-trigger:hover .name-tip { opacity: 1; transform: translate(-50%, 0); }
 }
 .exp-entry:focus-visible { z-index: 1; transform: translateY(-2px); text-shadow: var(--shadow-float-text); }
 .geo-trigger:focus-visible { z-index: 1; top: -2px; text-shadow: var(--shadow-float-text); }
@@ -786,7 +803,8 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 @media (prefers-reduced-motion: reduce) {
   .exp-entry, .exp-entry:hover, .exp-entry:focus-visible { transform: none; transition: none; }
   .geo-trigger, .geo-trigger:hover, .geo-trigger:focus-visible { top: 0; transition: none; }
-  .exp-date { transition: opacity .16s; transform: translate(-50%, 0); }
+  .name-trigger, .name-trigger:hover { top: 0; transition: none; }
+  .exp-date, .name-tip.is-below { transition: opacity .16s; transform: translate(-50%, 0); }
 }
 .edu-lines { white-space: nowrap; }
 /* Desktop: equal column areas with equal gaps. Four across once each column
@@ -811,7 +829,7 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 /* One filter on the root flips every UI color, literal values included. Artwork is
    flipped back so it keeps its own colors, and the map pin keeps its red. */
 html[data-invert] { filter: invert(1); }
-html[data-invert] .art, html[data-invert] .about-footer-trail { filter: invert(1); }
+html[data-invert] .art, html[data-invert] .about-footer-trail, html[data-invert] .name-reel { filter: invert(1); }
 html[data-invert] .geo-pin { fill: #1ac9d2; } /* --pin, pre-inverted */
 /* View-transition snapshots render outside the root filter, so the viewer's shared
    media snapshot (already flipped back) is flipped once more to show the real colors. */
@@ -888,7 +906,7 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
 <main class="page about-page" id="about-view">
   <div class="about-content">
     <div class="ab-content">
-      <h2 class="about-title">Vítězslav Richtr</h2>
+      <h2 class="about-title"><span class="name-trigger">Vítězslav Richtr<span class="exp-date name-tip" aria-hidden="true"><span class="name-reel" id="name-reel"></span></span></span></h2>
       <p class="about-description">A <span class="geo-trigger" tabindex="0" aria-describedby="geo-tip-cz">Czech Republic<span class="exp-date geo-tip" role="tooltip" id="geo-tip-cz"><svg class="geo-map" viewBox="0 0 100 56.2" width="100" height="56" role="img" aria-label="Map of the Czech Republic"><!-- Natural Earth 1:50m admin-0 (world-atlas 2.0.2), ETRS89-LAEA projection --><path d="M100,28.9L99.6,28.9L98.8,29.4L97.7,29.6L96.6,29.7L95.7,30.4L95,31.5L94.2,32.3L93.8,33L93.6,33.6L90.7,35.8L90.4,36.5L90.2,37.6L90.2,39L90.1,40.2L89.7,41L88.1,41.7L87.7,42L87.5,42.7L86.6,43.8L85.6,44.8L83.8,46.1L81.7,46.6L78.9,46.5L77.2,46.3L76.5,46.8L75.5,48.3L74.6,50.8L74.3,52.6L73.9,52.1L73,50.3L72.2,50.1L71.2,50.1L70.4,49.8L68.6,48.9L67.7,48.7L66.8,48.7L65.8,49.4L65.2,50.2L63,50.4L60.5,50.2L56.8,48L56,48.1L55,48.2L53.5,47.8L50.4,46.4L49,46.1L48.1,46.4L47.4,46.8L46.8,46.9L46.4,46.4L45.3,45.8L44.2,45.8L43.9,46.2L43.8,49.8L43.5,51.1L42,51.2L41.5,51.8L40.4,53.6L40.2,55.2L38.2,55.1L37.2,54.8L36.3,55.1L35.4,56.1L32.7,56.2L30.6,55.8L29.6,53.8L28.5,53L27.3,52.3L26.9,52.2L26.1,51.1L24.8,49.8L22.7,48L21.1,48.2L20.4,47.7L20.1,47L19.5,45.9L18.7,45L17.7,44.8L16.4,43.8L14.5,41.5L12.9,40L11.4,40.1L10.4,39.3L9.3,38.2L8.5,37.2L7.3,34.6L6.5,33.2L5.8,32.3L5,31.6L4.8,31L5.6,29.6L5.9,28.8L6.3,28.3L6.5,27.7L6.4,27.3L5.6,26L4.5,25L2.9,24.1L1.9,22.9L1.4,21.7L1.3,21.1L0.6,20.3L0,19L0,18.3L0.1,18L0.6,18L1.2,18.5L2.1,19.5L2.8,20.9L3.2,20.4L3.9,18.8L5.3,17L6.6,16L7.8,15.9L8.9,15.5L9.7,15L11.2,15.1L12.3,15.4L12.6,15.2L13.1,14.3L13.3,13.5L15.7,13L16.4,11.4L16.9,11.4L17.4,11.1L17.9,10.5L18.4,10.3L18.7,10.6L19.3,10.7L19.8,10.3L20.5,8.5L20.9,8.3L22.9,7.9L25.7,6.7L27.1,5.7L28.5,5.2L30,4.2L32.3,3.2L32.4,2.9L31.3,2.1L30.9,1.5L30.6,0.9L30.9,0.3L31.4,0.1L32.1,0.3L34.2,0.6L34.7,0.9L35,1.8L35.6,2.5L36,2.6L35.9,4L36.6,4.5L37.5,4.8L38.1,4.7L38.6,4.1L38.7,3.7L39.9,3.6L41.1,2.9L41.2,2L41,0.3L41.1,0L43,0.4L45,1L45.4,2.7L46,3.5L46.6,4.3L47.2,4.6L48.2,4.5L50.9,5.4L52.1,5.5L53.5,6.1L54.6,6.7L55.4,6.8L55.9,7.6L56.4,8.1L57.2,7.6L60.2,6.7L61.4,7.4L62.2,8.2L62.4,8.4L62.1,9.2L61.9,9.8L61.6,10.2L60.6,10.6L60,11.4L59.6,12.1L60,12.8L60.9,13.2L61.6,13.2L61.8,13.7L64,15.7L65.9,18.4L66.5,18.9L67.1,18.9L67.7,18.4L68.4,17.4L69.3,16.7L70,16.2L71.3,15.3L71.3,14.8L70,13L69.2,11.5L69.3,11.2L70.8,11.3L73.4,11.9L77.5,14.3L78.1,14.2L79.5,13.9L80.9,13.3L81.5,12.7L81.8,12.9L82.2,14.4L81.9,15.2L80.2,16.3L80.3,16.6L80.9,17.1L81.7,17.4L82.7,18.3L83.5,19.4L84.2,19.8L84.8,20L86.3,19.2L86.7,18.7L86.9,18.3L87.2,18.4L87.8,18.9L88,19.2L89.6,19.7L90.6,20.3L91.2,20.6L91.8,20.2L94.3,20.6L95.1,21L95.4,21.8L95.3,22.4L95.9,23.7L99.4,26.6L99.9,28.2Z"/><!-- Litoměřice, 50.53688121535362 N 14.131217676625836 E, same projection --><circle class="geo-pin" cx="29.39" cy="11.65" r="2.5"/></svg><span class="geo-coords">50.53688121535362, 14.131217676625836</span></span></span>-based designer with over 6 years of experience across sports, esports, digital media, and YouTube thumbnails. Currently available for new projects and collaborations.</p>
     </div>
     <div class="ab-content flipped ab-content--education">
@@ -1609,6 +1627,55 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   }
   geoTrigger.addEventListener('pointerenter', placeGeoTip);
   geoTrigger.addEventListener('focus', placeGeoTip);
+
+  // Name reel: a fast loop of images in the name's tooltip while it's hovered.
+  const IMAGE_INTERVAL = 120; // ms each image stays up; the only speed setting
+  // Placeholders for testing: swap this list for real image URLs (any size, cropped to 16:9).
+  const reelSVG = body => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">${body}</svg>`);
+  const NAME_REEL = [
+    reelSVG('<rect width="320" height="180" fill="#2a4bd7"/><circle cx="160" cy="90" r="56" fill="#ffd23f"/>'),
+    reelSVG('<rect width="320" height="180" fill="#f25c3c"/><rect x="104" y="34" width="112" height="112" rx="16" fill="#fff6ec"/>'),
+    reelSVG('<rect width="320" height="180" fill="#1d3b2a"/><path d="M160 30 226 150H94Z" fill="#e8703a"/>'),
+    reelSVG('<rect width="320" height="180" fill="#ffcf56"/><path d="M0 0h40v180H0zm80 0h40v180H80zm80 0h40v180h-40zm80 0h40v180h-40z" fill="#1f1f1f"/>'),
+    reelSVG('<rect width="320" height="180" fill="#e9e3f5"/><circle cx="120" cy="90" r="48" fill="#7b5cd6"/><circle cx="200" cy="90" r="48" fill="#2d1e4f" opacity=".8"/>'),
+    reelSVG('<rect width="320" height="180" fill="#0f2230"/><path d="M160 26 224 90 160 154 96 90Z" fill="#5ec2e8"/>'),
+    reelSVG('<rect width="320" height="180" fill="#c8e0cf"/><path d="M0 180 160 20 320 180Z" fill="#2f8f4e"/><circle cx="252" cy="44" r="20" fill="#12351f"/>'),
+    reelSVG('<rect width="320" height="180" fill="#111"/><path d="M0 60h320v20H0zm0 40h320v20H0z" fill="#9be564"/>'),
+  ];
+  const nameTrigger = document.querySelector('.name-trigger');
+  const nameTip = nameTrigger.querySelector('.name-tip');
+  const nameReel = document.getElementById('name-reel');
+  nameReel.style.setProperty('--reel-fade', `${Math.round(Math.min(40, IMAGE_INTERVAL / 6))}ms`); // ~1 frame: softens the cut without blending
+  nameReel.innerHTML = NAME_REEL.map(src => `<img src="${src}" alt="" width="320" height="180" decoding="async" draggable="false">`).join('');
+  const reelImgs = [...nameReel.children];
+  let reelTimer = 0, reelIndex = 0;
+  function showReelImage(i) {
+    reelImgs.forEach((img, k) => { img.classList.toggle('is-prev', img.classList.contains('is-on') && k !== i); img.classList.toggle('is-on', k === i); });
+  }
+  // Stopping keeps the current image, so the bubble fades out with it rather than empty.
+  function stopReel() { clearInterval(reelTimer); reelTimer = 0; }
+  function startReel() {
+    stopReel();
+    reelImgs.forEach(img => img.classList.remove('is-on', 'is-prev'));
+    // Same clamp as the map tooltip, plus a flip below the name when the top has no room.
+    nameTip.classList.remove('is-below');
+    nameTip.style.setProperty('--tip-shift', '0px');
+    const r = nameTip.getBoundingClientRect(), margin = 8;
+    const shift = r.left < margin ? margin - r.left : r.right > innerWidth - margin ? innerWidth - margin - r.right : 0;
+    nameTip.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
+    nameTip.classList.toggle('is-below', r.top - 6 < margin); // -6: its settled spot (4px rise, 2px lift)
+    reelIndex = 0;
+    showReelImage(0);
+    if (REDUCED) return; // reduced motion: one still image, no flashing
+    reelTimer = setInterval(() => {
+      if (!nameTrigger.matches(':hover')) return stopReel(); // left without a pointerleave (view switched)
+      reelIndex = (reelIndex + 1) % reelImgs.length;
+      showReelImage(reelIndex);
+    }, IMAGE_INTERVAL);
+  }
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)');
+  nameTrigger.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && canHover.matches) startReel(); });
+  nameTrigger.addEventListener('pointerleave', stopReel);
 
   // Illustration trail: stickers drop along the cursor path over the footer, then shrink away.
   const TRAIL_COLORS = [
