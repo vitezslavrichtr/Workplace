@@ -899,6 +899,12 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   </footer>
 </main>
 
+<main class="works-page" id="archive-view" hidden>
+  <section class="page works-content" aria-label="Archive">
+    <div class="work-grid" id="archive-grid"></div>
+  </section>
+</main>
+
 <div class="work-modal" id="work-modal" role="dialog" aria-modal="true" aria-labelledby="wm-title" hidden>
   <button class="wm-close-button" type="button" id="wm-close" aria-label="Close project">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 8.943 3.138 13.805l-.943-.943L7.057 8 2.195 3.138l.943-.943L8 7.057l4.862-4.862.943.943L8.943 8l4.862 4.862-.943.943L8 8.943Z" fill="#767676" stroke="#767676" stroke-width=".667"/></svg>
@@ -1191,7 +1197,7 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   const state = { filter: 'All', sub: null, order: 'random', list: [] };
   const primary = new Dial(document.getElementById('primary-nav'), { onSelect: i => showView(PRIMARY_VIEWS[i]) });
   primary.active = 0;
-  const PRIMARY_VIEWS = ['about', 'design', null];
+  const PRIMARY_VIEWS = ['about', 'design', 'archive'];
   const filterDial = new Dial(document.getElementById('filter-nav'), {
     onSelect: i => { closeMenu(); state.filter = FILTERS[i].label; state.sub = null; document.getElementById('menu-label').textContent = state.filter; renderGrid(); },
   });
@@ -1262,14 +1268,14 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   }
   const colsFor = () => (innerWidth <= 800 ? 2 : 4);
 
-  function layoutGrid() {
-    if (!grid.clientWidth) return;
+  function layoutGrid(g = grid) {
+    if (!g.clientWidth) return;
     const cols = colsFor();
-    grid.style.setProperty('--cols', cols);
-    const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
-    const colW = (grid.clientWidth - gap * (cols - 1)) / cols;
+    g.style.setProperty('--cols', cols);
+    const gap = parseFloat(getComputedStyle(g).columnGap) || 0;
+    const colW = (g.clientWidth - gap * (cols - 1)) / cols;
     const heights = new Array(cols).fill(0);
-    [...grid.children].forEach(shell => {
+    [...g.children].forEach(shell => {
       const m = shell._media;
       let c = 0;
       for (let k = 1; k < cols; k++) if (heights[k] < heights[c] - 1) c = k;
@@ -1281,29 +1287,32 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
     });
   }
 
-  let io;
-  function renderGrid() {
-    state.list = orderedMedia().filter(m => (state.filter === 'All' || m.project.cats.includes(state.filter)) && (!state.sub || m.project.subs.includes(state.sub)));
-    grid.innerHTML = state.list.map((m, i) => `
+  // Card markup shared by the Design and Archive grids.
+  function fillGrid(g, list, idPrefix) {
+    g.innerHTML = list.map(m => `
       <div class="work-grid-card-shell">
-        <div class="work-grid-card" role="button" tabindex="0" id="card-${m.project.id}-${m.index}" aria-label="${esc(m.project.name)}" style="--a:${m.aspect}">
+        <div class="work-grid-card" role="button" tabindex="0" id="${idPrefix}-${m.project.id}-${m.index}" aria-label="${esc(m.project.name)}" style="--a:${m.aspect}">
           <div class="grid-content">${artHTML(m)}
             <div class="markers" aria-label="Categories">${shownCats(m.project.cats).map(c => `<div class="marker-item" title="${esc(c)}" aria-label="${esc(c)}">${MARK[c]}</div>`).join('')}</div>
           </div>
         </div>
       </div>`).join('');
-    [...grid.children].forEach((shell, i) => { shell._media = state.list[i]; });
-    layoutGrid();
-    observeCards();
+    [...g.children].forEach((shell, i) => { shell._media = list[i]; });
+    layoutGrid(g);
+    observeCards(g);
+  }
+  function renderGrid() {
+    state.list = orderedMedia().filter(m => (state.filter === 'All' || m.project.cats.includes(state.filter)) && (!state.sub || m.project.subs.includes(state.sub)));
+    fillGrid(grid, state.list, 'card');
   }
 
-  function observeCards() {
-    io?.disconnect();
+  function observeCards(g = grid) {
+    g._io?.disconnect();
     const cols = colsFor();
-    const cards = [...grid.querySelectorAll('.work-grid-card')];
+    const cards = [...g.querySelectorAll('.work-grid-card')];
     if (REDUCED || !('IntersectionObserver' in window)) { cards.forEach(c => c.classList.add('work-grid-card--static')); return; }
     let batch = 0, batchTimer = 0;
-    io = new IntersectionObserver(entries => {
+    const io = g._io = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         const card = entry.target.firstElementChild;
         const art = card.querySelector('.art');
@@ -1330,13 +1339,24 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
     cards.forEach(c => io.observe(c.parentElement));
   }
 
-  grid.addEventListener('click', e => {
-    const card = e.target.closest('.work-grid-card');
-    if (card) openModal(card.parentElement._media, card);
-  });
-  grid.addEventListener('keydown', e => {
-    const card = e.target.closest('.work-grid-card');
-    if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModal(card.parentElement._media, card); }
+  // Archive: its own dataset, shown as a plain grid (no filters or ordering).
+  // Temporary content: the same items as Design → All, in data order, until the
+  // real archive / experimental work replaces this list.
+  const ARCHIVE = [...MEDIA];
+  const archiveGrid = document.getElementById('archive-grid');
+  fillGrid(archiveGrid, ARCHIVE, 'archive-card');
+
+  // Opening a card: the viewer steps through the list of the grid it came from.
+  const listFor = g => (g === archiveGrid ? ARCHIVE : state.list);
+  [grid, archiveGrid].forEach(g => {
+    g.addEventListener('click', e => {
+      const card = e.target.closest('.work-grid-card');
+      if (card) openModal(card.parentElement._media, card, listFor(g));
+    });
+    g.addEventListener('keydown', e => {
+      const card = e.target.closest('.work-grid-card');
+      if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModal(card.parentElement._media, card, listFor(g)); }
+    });
   });
 
   /* ---------- Project viewer ---------- */
@@ -1345,7 +1365,7 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   const holder = document.getElementById('wm-holder');
   const mediaList = document.getElementById('media-list');
   const mediaDial = new Dial(document.getElementById('media-nav'), { pill: false, onSelect: i => showMedia(current.project.media[i]) });
-  let current = null, sourceCard = null;
+  let current = null, sourceCard = null, viewerList = [];
 
   function fitFrame() {
     if (!current) return;
@@ -1376,10 +1396,11 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
     mediaDial.active = m.index;
     showMedia(m);
   }
-  function uniqueProjects() { return [...new Set(state.list.map(m => m.project))]; }
+  function uniqueProjects() { return [...new Set(viewerList.map(m => m.project))]; }
 
-  function openModal(m, card) {
+  function openModal(m, card, list = state.list) {
     sourceCard = card;
+    viewerList = list;
     const reveal = () => {
       modal.hidden = false;
       document.body.classList.add('is-locked');
@@ -1428,9 +1449,10 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
     else if (e.key === 'ArrowLeft') step(-1);
   });
 
-  /* ---------- Views: About / Design ---------- */
+  /* ---------- Views: About / Design / Archive ---------- */
   const designView = document.getElementById('design-view');
   const aboutView = document.getElementById('about-view');
+  const archiveView = document.getElementById('archive-view');
   let view = 'about';
   function showView(name, { updateHash = true } = {}) {
     if (!name || name === view) return;
@@ -1438,9 +1460,11 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
     closeMenu();
     designView.hidden = name !== 'design';
     aboutView.hidden = name !== 'about';
+    archiveView.hidden = name !== 'archive';
     if (updateHash) { try { history.replaceState(null, '', `#${name}`); } catch (e) { /* sandboxed */ } }
     scrollTo(0, 0);
     if (name === 'design') { filterDial.layout(); layoutGrid(); }
+    else if (name === 'archive') layoutGrid(archiveGrid);
     else fitWordmark();
   }
   function goPrimary(name) {
@@ -1534,11 +1558,12 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   footer.addEventListener('pointerleave', () => { last = null; });
 
   /* ---------- Boot ---------- */
-  function relayout() { primary.layout(); filterDial.layout(); layoutGrid(); if (!modal.hidden) { mediaDial.layout(); fitFrame(); } }
+  function relayout() { primary.layout(); filterDial.layout(); layoutGrid(); layoutGrid(archiveGrid); if (!modal.hidden) { mediaDial.layout(); fitFrame(); } }
   let resizeTimer = 0;
   addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 80); });
   renderGrid();
   if (location.hash === '#design') { primary.active = 1; primary.mark(1); showView('design', { updateHash: false }); }
+  else if (location.hash === '#archive') { primary.active = 2; primary.mark(2); showView('archive', { updateHash: false }); }
   primary.layout();
   filterDial.layout();
   (document.fonts?.ready || Promise.resolve()).then(() => { primary.layout(); filterDial.layout(); });
