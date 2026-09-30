@@ -212,3 +212,30 @@ Captured 2026-09-28 into `analysis/about/`.
   only on a mouse device, on the first pointer move on About, and each joins the loop once decoded.
 - **Responsive:** at 481–800px, 2-column grid; at ≤480px, 1 column. Below 801px the
   footer follows the content (80px top margin) and the trail is off.
+
+## 14. Performance rules
+
+Keep to these whenever motion or media is added, so the page stays idle when nothing needs
+to move and never competes with other tabs.
+
+- **Loops run only when seen.** Card loops (and card videos) play only while the card is on
+  screen: the grid's IntersectionObserver sets `.playing`. A single `!important` rule pauses
+  every other loop, and also pauses loops while the tab is hidden, while the window has lost
+  focus (resuming on focus or the next pointer move) and behind the open viewer.
+  An animation's own `animation:` shorthand resets the play state, which is why that rule
+  needs `!important`.
+- **Compositor-only motion.** Animate `transform` and `opacity` only. No `left`/`top`/size
+  keyframes, no live `mix-blend-mode` on moving shapes (precompute the colour), and blur a
+  static inner layer rather than the moving element.
+- **Entrance.** Cards fly in with plain round corners and switch to the superellipse on landing
+  (a superellipse clip on a moving layer needs a mask redrawn every frame). A card scrolled away
+  mid-entrance finishes at once. One delegated `animationend` listener per grid.
+- **Grids.** Built the first time their view opens. Cards are created once and re-inserted on
+  filter or order changes. Off-screen card content is skipped (`content-visibility: auto` on
+  `.grid-content`).
+- **Media files** (when real work replaces the placeholders): give each media item `src` +
+  `width`/`height`, or `video` + `poster`. Images use `loading="lazy"` and `decoding="async"`
+  with their shape reserved. Videos are muted, `preload="none"`, and play only via `.playing`.
+- **Handlers.** No page-wide `pointermove` work: slider drag listeners exist only during a drag,
+  and cached slider measurements are invalidated on resize. The footer trail reads its position
+  once per visit. The name reel runs one timer, only while hovered.

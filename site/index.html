@@ -336,7 +336,10 @@ img, svg { display: block; }
   opacity: 0;
   transform: translate(var(--card-x, 0), var(--card-y, 500px)) scale(1.5);
 }
-@supports (corner-shape: superellipse(1.2)) { .work-grid-card { corner-shape: superellipse(1.2); } }
+/* Superellipse corners once a card has landed. While it flies in it keeps plain round corners:
+   the superellipse clip needs a mask redrawn every frame on a moving layer, and at 24px, on a
+   moving, scaled card, the two shapes can't be told apart. */
+@supports (corner-shape: superellipse(1.2)) { .work-grid-card--static { corner-shape: superellipse(1.2); } }
 .work-grid-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .work-grid-card--in {
   animation: card-slide-in var(--card-dur, 1.8s) var(--ease-out-expo) var(--card-delay, 0s) both;
@@ -357,7 +360,7 @@ img, svg { display: block; }
   5% { opacity: 1; }
   100% { opacity: 1; transform: translate(0) scale(1); }
 }
-.grid-content { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; background: var(--surface); }
+.grid-content { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; background: var(--surface); content-visibility: auto; }
 
 .markers {
   position: absolute;
@@ -392,6 +395,9 @@ img, svg { display: block; }
 }
 .marker-item > svg { width: 16px; height: 16px; }
 
+/* Real media files (see mediaHTML): fill the card/frame; the card's aspect ratio reserves the space. */
+.media-file { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+
 /* ---------- Placeholder artwork (stands in for the portfolio media) ---------- */
 .art {
   position: absolute;
@@ -405,17 +411,17 @@ img, svg { display: block; }
   color: var(--fg);
   font-family: var(--font-inter);
 }
-.art .k { animation-play-state: paused; }
-.art.is-anim.playing .k { animation-play-state: running; }
 
 .a-brand { display: flex; flex-direction: column; align-items: center; gap: 7cqmin; }
 .a-brand .m { position: relative; width: 30cqmin; height: 30cqmin; }
 .a-brand .m i { position: absolute; inset: 0; background: var(--fg); border-radius: 50%; }
-.a-brand .m i + i { background: var(--ac); inset: 0 0 0 50%; border-radius: 0 999px 999px 0; mix-blend-mode: multiply; }
+/* The second shape's colour is the multiply blend it used to be (--m2, worked out in artHTML):
+   a live mix-blend-mode on a rotating mark was repainted every frame. */
+.a-brand .m i + i { background: var(--m2, var(--ac)); inset: 0 0 0 50%; border-radius: 0 999px 999px 0; }
 .a-brand.v1 .m i { border-radius: 22%; transform: rotate(45deg) scale(.72); }
 .a-brand.v1 .m i + i { inset: 0; border-radius: 22%; transform: rotate(45deg) scale(.36) translate(50%, 50%); mix-blend-mode: normal; }
 .a-brand.v2 .m i { background: none; border: 5cqmin solid var(--fg); }
-.a-brand.v2 .m i + i { inset: 34%; border: 0; border-radius: 50%; background: var(--ac); }
+.a-brand.v2 .m i + i { inset: 34%; border: 0; border-radius: 50%; background: var(--m2, var(--ac)); }
 .a-brand.v3 .m { display: none; }
 .a-brand.v3 .w { font-size: 17cqmin; }
 .a-brand .w { font-size: 8.5cqmin; font-weight: 600; letter-spacing: -.045em; line-height: 1; white-space: nowrap; }
@@ -438,7 +444,7 @@ img, svg { display: block; }
 .a-ui em.on::after { left: auto; right: .8cqmin; }
 .a-ui .f { height: 9cqmin; border: .5cqmin solid rgba(0, 0, 0, .1); border-radius: 2.5cqmin; }
 .a-ui .btn { display: grid; place-items: center; height: 9cqmin; border-radius: 9cqmin; background: #111; color: #fff; font-size: 3.6cqmin; font-weight: 500; }
-.art.is-anim .a-ui em.k::after { animation: art-toggle 2.4s var(--ease-out-expo) infinite alternate; }
+.art.is-anim .a-ui em.k::after { left: .8cqmin; right: auto; animation: art-toggle 2.4s var(--ease-out-expo) infinite alternate; }
 .art.is-anim .a-ui em.k { animation: none; }
 
 .a-web { display: flex; flex-direction: column; width: 84cqw; height: 72cqh; overflow: hidden; border-radius: 3cqmin; background: #fff; box-shadow: 0 2cqmin 6cqmin rgba(0, 0, 0, .08); }
@@ -475,10 +481,13 @@ img, svg { display: block; }
 .art.is-anim .a-swag.k { animation: art-wobble 3s ease-in-out infinite alternate; }
 
 .a-blob { position: absolute; inset: 0; }
-.a-blob i { position: absolute; border-radius: 50%; filter: blur(6cqmin); }
-.a-blob i:nth-child(1) { width: 70cqmin; height: 70cqmin; left: -8cqw; top: -6cqh; background: var(--ac); }
-.a-blob i:nth-child(2) { width: 60cqmin; height: 60cqmin; right: -10cqw; bottom: -8cqh; background: var(--fg); opacity: .85; }
-.a-blob i:nth-child(3) { width: 36cqmin; height: 36cqmin; left: 40cqw; top: 40cqh; background: #fff; opacity: .7; }
+/* The blur sits on a static inner layer, so it is drawn once and the drift only moves it
+   (a blur on the moving element itself was recomputed every frame). */
+.a-blob i { position: absolute; border-radius: 50%; }
+.a-blob i::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--c); filter: blur(6cqmin); }
+.a-blob i:nth-child(1) { width: 70cqmin; height: 70cqmin; left: -8cqw; top: -6cqh; --c: var(--ac); }
+.a-blob i:nth-child(2) { width: 60cqmin; height: 60cqmin; right: -10cqw; bottom: -8cqh; --c: var(--fg); opacity: .85; }
+.a-blob i:nth-child(3) { width: 36cqmin; height: 36cqmin; left: 40cqw; top: 40cqh; --c: #fff; opacity: .7; }
 .art.is-anim .a-blob.k i { animation: art-drift 6s ease-in-out infinite alternate; animation-play-state: inherit; }
 .art.is-anim .a-blob.k i:nth-child(2) { animation-direction: alternate-reverse; }
 .art.is-anim .a-blob.k { animation: none; }
@@ -491,9 +500,17 @@ img, svg { display: block; }
 .a-phone .cta { margin-top: auto; height: 7cqmin; border-radius: 7cqmin; background: #111; }
 .art.is-anim .a-phone .card.k { animation: art-slide 2.8s var(--ease-out-expo) infinite alternate; }
 
+/* The loops run only while their card is on screen (.playing, set by the grid's
+   IntersectionObserver, or by the viewer for its own frame), and never behind the open
+   viewer or in a hidden tab. !important because each loop's animation shorthand above also
+   sets the play state, and would otherwise keep every loop running everywhere. */
+.art:not(.playing) .k, .art:not(.playing) .k *, .art:not(.playing) .k::after,
+:root.is-page-hidden .art .k, :root.is-page-hidden .art .k *, :root.is-page-hidden .art .k::after,
+:root.is-viewer-open .work-grid .art .k, :root.is-viewer-open .work-grid .art .k *, :root.is-viewer-open .work-grid .art .k::after { animation-play-state: paused !important; }
+
 @keyframes art-spin { to { transform: rotate(360deg); } }
 @keyframes art-pulse { from { transform: scale(.85); } to { transform: scale(1.12); } }
-@keyframes art-toggle { from { left: .8cqmin; } to { left: 5.4cqmin; } }
+@keyframes art-toggle { from { transform: translateX(0); } to { transform: translateX(4.6cqmin); } } /* was left .8 → 5.4cqmin */
 @keyframes art-hue { to { filter: hue-rotate(40deg); } }
 @keyframes art-bob { to { transform: translateY(-3cqmin); } }
 @keyframes art-wobble { from { transform: rotate(-16deg); } to { transform: rotate(8deg); } }
@@ -810,7 +827,6 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   object-fit: contain;
   opacity: 0;
   transform: translate(-50%, -50%);
-  will-change: opacity;
 }
 /* Crossfade: the incoming photo fades in on top while the outgoing one stays fully visible
    underneath, so the frame never shows a blank or dimmed moment. The outgoing photo drops out
@@ -1115,6 +1131,7 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     PROJECTS[pi] = project;
   });
 
+  const multiply = (a, b) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * parseInt(b.substr(i, 2), 16) / 255).toString(16).padStart(2, '0')).join('');
   function artHTML(m) {
     const [bg, fg, ac] = m.pal;
     const word = m.project.name.split(' ')[0];
@@ -1131,9 +1148,12 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
       default: inner = `<div class="a-blob k"><i></i><i></i><i></i></div>`;
     }
     const neutral = m.kind === 'ui' || m.kind === 'web';
-    const style = neutral
+    let style = neutral
       ? `--bg:#eceeef;--fg:${fg};--ac:${ac};--bg2:${bg};--fg2:${fg}`
       : `--bg:${bg};--fg:${fg};--ac:${ac}`;
+    // Brand marks: the second shape's multiply blend, precomputed. v0's half-disc sits on the fg
+    // disc; v2's dot shows through the ring onto the card (or onto nothing inside a rotating mark).
+    if (m.kind === 'brand' && (v === 0 || v === 2)) style += `;--m2:${v === 0 ? multiply(fg, ac) : m.anim ? ac : multiply(bg, ac)}`;
     return `<div class="art${m.anim ? ' is-anim' : ''}" style="${style}">${inner}</div>`;
   }
 
@@ -1164,30 +1184,47 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
         this.select(i, { smooth: true, notify: true });
       });
     }
-    get items() { return [...this.content.querySelectorAll('.nav-brand-item')]; }
+    // Items and their measurements are cached: scroll events only read scrollLeft. The cache
+    // refreshes when the item list is replaced (the viewer's media strip) and on every layout().
+    get items() {
+      if (!this._items?.length || !this._items[0].isConnected) { this._items = [...this.content.querySelectorAll('.nav-brand-item')]; this._geo = null; }
+      return this._items;
+    }
+    measure() {
+      const items = this.items;
+      this._geo = { half: this.scroller.clientWidth / 2, centers: items.map(el => el.offsetLeft + el.offsetWidth / 2), widths: items.map(el => el.offsetWidth) };
+      return this._geo;
+    }
+    get geo() { this.items; return this._geo || this.measure(); }
     layout() {
       const items = this.items;
       if (!items.length || !this.scroller.clientWidth) return;
       const half = this.scroller.clientWidth / 2;
       this.content.style.paddingLeft = `${half - items[0].offsetWidth / 2}px`;
       this.content.style.paddingRight = `${half - items[items.length - 1].offsetWidth / 2}px`;
+      this.measure();
       this.viewport.dataset.ready = 'true';
       this.lastTick = this.active;
+      this.pillWidth = null;
       this.setPill(this.active);
       this.scrollTo(this.active, false);
     }
-    center(i) { const el = this.items[i]; return el.offsetLeft + el.offsetWidth / 2; }
+    center(i) { return this.geo.centers[i]; }
     scrollTo(i, smooth) {
-      const left = this.center(i) - this.scroller.clientWidth / 2;
+      const left = this.center(i) - this.geo.half;
       if (Math.abs(this.scroller.scrollLeft - left) < 1) { this.settle(); return; }
       this.programmatic = true;
       this.setSettled(false);
       this.scroller.scrollTo({ left, behavior: smooth && !REDUCED ? 'smooth' : 'instant' });
     }
     setPill(i) {
-      if (this.pill) this.pill.style.width = `${this.items[i].offsetWidth + 20}px`;
+      if (!this.pill) return;
+      const w = this.geo.widths[i] + 20;
+      if (w !== this.pillWidth) { this.pillWidth = w; this.pill.style.width = `${w}px`; }
     }
     setSettled(on) {
+      if (on === this.settled) return;
+      this.settled = on;
       this.root.querySelectorAll('.nav-item-active-chevron').forEach(c => { c.dataset.settled = String(on); });
     }
     mark(i) {
@@ -1211,9 +1248,9 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
       if (changed && notify) this.onSelect?.(i);
     }
     nearest() {
-      const mid = this.scroller.scrollLeft + this.scroller.clientWidth / 2;
+      const { half, centers } = this.geo, mid = this.scroller.scrollLeft + half;
       let best = 0, dist = Infinity;
-      this.items.forEach((_, i) => { const d = Math.abs(this.center(i) - mid); if (d < dist) { dist = d; best = i; } });
+      centers.forEach((c, i) => { const d = Math.abs(c - mid); if (d < dist) { dist = d; best = i; } });
       return best;
     }
     onScroll() {
@@ -1243,18 +1280,15 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
       let startX = 0, startLeft = 0, moved = false;
       // Links and images start the browser's own drag-and-drop, which cancels the pointer; keep the slider draggable.
       this.wrapper.addEventListener('dragstart', e => e.preventDefault());
-      this.wrapper.addEventListener('pointerdown', e => {
-        if (e.pointerType !== 'mouse' || e.button !== 0) return;
-        this.dragging = true; moved = false;
-        startX = e.clientX; startLeft = this.scroller.scrollLeft;
-      });
-      window.addEventListener('pointermove', e => {
-        if (!this.dragging) return;
+      // Window listeners exist only for the length of a drag, not on every pointer move page-wide.
+      const onMove = e => {
         const dx = e.clientX - startX;
         if (!moved && Math.abs(dx) > 4) { moved = true; this.wrapper.dataset.dragging = ''; this.programmatic = false; }
         if (moved) this.scroller.scrollLeft = startLeft - dx;
-      });
-      window.addEventListener('pointerup', () => {
+      };
+      const onUp = () => {
+        removeEventListener('pointermove', onMove);
+        removeEventListener('pointerup', onUp);
         if (!this.dragging) return;
         this.dragging = false;
         if (moved) {
@@ -1263,6 +1297,13 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
           delete this.wrapper.dataset.dragging;
           this.settle();
         }
+      };
+      this.wrapper.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        this.dragging = true; moved = false;
+        startX = e.clientX; startLeft = this.scroller.scrollLeft;
+        addEventListener('pointermove', onMove);
+        addEventListener('pointerup', onUp);
       });
     }
   }
@@ -1437,24 +1478,68 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     });
   }
 
-  // Card markup shared by the Design and Archive grids.
-  function fillGrid(g, list, idPrefix) {
-    g.innerHTML = list.map(m => `
+  // Card markup shared by the Design and Archive grids. Each card is built once per grid and
+  // kept: switching filters or order re-inserts the existing cards (one DOM write) instead of
+  // re-parsing the whole grid, and resets them so they play their entrance again.
+  const cardHTML = (m, idPrefix) => `
       <div class="work-grid-card-shell">
         <div class="work-grid-card" role="button" tabindex="0" id="${idPrefix}-${m.project.id}-${m.index}" aria-label="${esc(m.project.name)}" style="--a:${m.aspect}">
-          <div class="grid-content">${artHTML(m)}
+          <div class="grid-content">${mediaHTML(m)}
             <div class="markers" aria-label="Categories">${shownCats(m.project.cats).map(c => `<div class="marker-item" title="${esc(c)}" aria-label="${esc(c)}">${MARK[c]}</div>`).join('')}</div>
           </div>
         </div>
-      </div>`).join('');
-    [...g.children].forEach((shell, i) => { shell._media = list[i]; });
+      </div>`;
+  function fillGrid(g, list, idPrefix) {
+    g._cards ??= new Map();
+    const fresh = list.filter(m => !g._cards.has(m));
+    if (fresh.length) {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = fresh.map(m => cardHTML(m, idPrefix)).join('');
+      [...tpl.content.children].forEach((shell, i) => { shell._media = fresh[i]; g._cards.set(fresh[i], shell); });
+    }
+    const frag = document.createDocumentFragment();
+    for (const m of list) {
+      const shell = g._cards.get(m), card = shell.firstElementChild;
+      if (card.dataset.entered) {
+        delete card.dataset.entered;
+        card.classList.remove('work-grid-card--in', 'work-grid-card--static');
+        ['--card-x', '--card-y', '--card-dur', '--card-delay'].forEach(k => card.style.removeProperty(k));
+        setPlaying(card, false);
+      }
+      frag.appendChild(shell);
+    }
+    g.replaceChildren(frag);
+    g._built = true;
     layoutGrid(g);
     observeCards(g);
   }
+  // Design builds its cards the first time it is shown; until then only the list is kept.
   function renderGrid() {
     state.list = orderedMedia().filter(m => (state.filter === 'All' || m.project.cats.includes(state.filter)) && (!state.sub || m.project.subs.includes(state.sub)));
-    fillGrid(grid, state.list, 'card');
+    if (grid._built || !designView.hidden) fillGrid(grid, state.list, 'card');
   }
+  // Media on a card or in the viewer: placeholder art now. Real files later: an image gets
+  // src (+ width/height), a video gets video (+ poster); both reserve their shape up front,
+  // images load lazily and decode off the main thread, videos load nothing until they play.
+  function mediaHTML(m, { thumb = false } = {}) {
+    const w = m.width || 1000, h = m.height || Math.round(1000 / m.aspect);
+    if (m.video && !thumb) return `<video class="media-file" src="${esc(m.video)}"${m.poster ? ` poster="${esc(m.poster)}"` : ''} width="${w}" height="${h}" muted loop playsinline preload="none" disablepictureinpicture></video>`;
+    if (m.src || m.poster) return `<img class="media-file" src="${esc(thumb && m.thumb ? m.thumb : m.src || m.poster)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false">`;
+    return artHTML(m);
+  }
+  // Start/stop a card's (or the viewer's) motion: placeholder loops and videos alike.
+  function setPlaying(el, on) {
+    el.querySelector('.art')?.classList.toggle('playing', on);
+    const v = el.querySelector('video');
+    if (v) { v.dataset.want = on ? '1' : ''; syncVideo(v); }
+  }
+  // A video plays only if it is on screen (want), the tab is visible and the viewer isn't covering it.
+  function syncVideo(v) {
+    const root = document.documentElement.classList;
+    const run = v.dataset.want && !root.contains('is-page-hidden') && !(v.closest('.work-grid') && root.contains('is-viewer-open'));
+    if (run) v.play().catch(() => {}); else v.pause();
+  }
+  const syncVideos = () => document.querySelectorAll('video').forEach(syncVideo);
 
   function observeCards(g = grid) {
     g._io?.disconnect();
@@ -1465,9 +1550,10 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     const io = g._io = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         const card = entry.target.firstElementChild;
-        const art = card.querySelector('.art');
-        art.classList.toggle('playing', entry.isIntersecting);
-        if (!entry.isIntersecting || card.dataset.entered) return;
+        setPlaying(card, entry.isIntersecting);
+        // A card scrolled away mid-entrance finishes at once, so no entrance runs off screen.
+        if (!entry.isIntersecting) { card.classList.replace('work-grid-card--in', 'work-grid-card--static'); return; }
+        if (card.dataset.entered) return;
         card.dataset.entered = '1';
         const col = entry.target._col || 0;
         const spread = cols === 4 ? 233.333 : 120;
@@ -1477,24 +1563,22 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
         card.style.setProperty('--card-delay', `${.15 + batch * .06}s`);
         batch++;
         card.classList.add('work-grid-card--in');
-        card.addEventListener('animationend', function done(e) {
-          if (e.target !== card) return;
-          card.removeEventListener('animationend', done);
-          card.classList.replace('work-grid-card--in', 'work-grid-card--static');
-        });
       });
       clearTimeout(batchTimer);
       batchTimer = setTimeout(() => { batch = 0; }, 200);
     }, { rootMargin: '0px 0px -40px 0px' });
     cards.forEach(c => io.observe(c.parentElement));
+    // One listener per grid (not one per card): a finished entrance drops its layer promotion.
+    if (!g._onEnd) g.addEventListener('animationend', g._onEnd = e => {
+      if (e.animationName === 'card-slide-in') e.target.classList.replace('work-grid-card--in', 'work-grid-card--static');
+    });
   }
 
   // Archive: its own dataset, shown as a plain grid (no filters or ordering).
   // Temporary content: the same items as Design → All, in data order, until the
   // real archive / experimental work replaces this list.
   const ARCHIVE = [...MEDIA];
-  const archiveGrid = document.getElementById('archive-grid');
-  fillGrid(archiveGrid, ARCHIVE, 'archive-card');
+  const archiveGrid = document.getElementById('archive-grid'); // built the first time Archive is shown
 
   // Opening a card: the viewer steps through the list of the grid it came from.
   const listFor = g => (g === archiveGrid ? ARCHIVE : state.list);
@@ -1527,8 +1611,8 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   }
   function showMedia(m) {
     current = m;
-    frame.innerHTML = artHTML(m);
-    frame.querySelector('.art').classList.add('playing');
+    frame.innerHTML = mediaHTML(m);
+    setPlaying(frame, true);
     fitFrame();
     mediaList.querySelectorAll('.media-item').forEach((el, i) => el.classList.toggle('media-item-active', i === m.index));
   }
@@ -1538,7 +1622,7 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     document.getElementById('wm-year').textContent = p.year;
     document.getElementById('wm-cats').innerHTML = shownCats(p.cats).map(c => `<span class="wm-info-category">${esc(c)}</span>`).join('');
     document.getElementById('wm-desc').textContent = p.desc;
-    mediaList.innerHTML = p.media.map((pm, i) => `<div class="nav-brand-item"><button class="nav-brand" type="button" aria-pressed="false" aria-label="${esc(p.name)} media ${i + 1}" data-label=""><span><span class="media-item">${artHTML(pm)}</span></span></button></div>`).join('');
+    mediaList.innerHTML = p.media.map((pm, i) => `<div class="nav-brand-item"><button class="nav-brand" type="button" aria-pressed="false" aria-label="${esc(p.name)} media ${i + 1}" data-label=""><span><span class="media-item">${mediaHTML(pm, { thumb: true })}</span></span></button></div>`).join('');
     const projects = uniqueProjects();
     const idx = projects.indexOf(p);
     document.getElementById('wm-prev').disabled = idx <= 0;
@@ -1554,6 +1638,8 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     const reveal = () => {
       modal.hidden = false;
       document.body.classList.add('is-locked');
+      document.documentElement.classList.add('is-viewer-open'); // the grid behind is covered: pause its motion
+      syncVideos();
       fillModal(m);
       requestAnimationFrame(() => mediaDial.layout());
       modal.classList.remove('work-modal--exiting');
@@ -1573,6 +1659,9 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
       modal.hidden = true;
       modal.classList.remove('work-modal--entering', 'work-modal--exiting');
       document.body.classList.remove('is-locked');
+      document.documentElement.classList.remove('is-viewer-open');
+      setPlaying(frame, false);
+      syncVideos();
       current = null;
       sourceCard?.focus({ preventScroll: true });
     };
@@ -1613,8 +1702,8 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     archiveView.hidden = name !== 'archive';
     if (updateHash) { try { history.replaceState(null, '', `#${name}`); } catch (e) { /* sandboxed */ } }
     scrollTo(0, 0);
-    if (name === 'design') { filterDial.layout(); layoutGrid(); }
-    else if (name === 'archive') layoutGrid(archiveGrid);
+    if (name === 'design') { filterDial.layout(); if (grid._built) layoutGrid(); else fillGrid(grid, state.list, 'card'); }
+    else if (name === 'archive') { if (archiveGrid._built) layoutGrid(archiveGrid); else fillGrid(archiveGrid, ARCHIVE, 'archive-card'); }
     else fitWordmark();
   }
   function goPrimary(name) {
@@ -1702,12 +1791,14 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
       return img;
     });
   }
+  // Listens on About only, and only until the first mouse move there.
+  const aboutEl = document.getElementById('about-view');
   function warmReel(e) {
-    if (e.pointerType !== 'mouse' || !canHover.matches || document.getElementById('about-view').hidden) return;
-    removeEventListener('pointermove', warmReel);
+    if (e.pointerType !== 'mouse' || !canHover.matches) return;
+    aboutEl.removeEventListener('pointermove', warmReel);
     loadReel();
   }
-  addEventListener('pointermove', warmReel, { passive: true });
+  aboutEl.addEventListener('pointermove', warmReel, { passive: true });
   function nextReelImage() {
     for (let step = 1; step <= reelImgs.length; step++) {
       const i = (reelIndex + step) % reelImgs.length;
@@ -1781,11 +1872,13 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   });
   const footer = document.getElementById('about-footer');
   const trail = document.getElementById('about-trail');
-  let last = null, stickerIndex = 0;
+  let last = null, stickerIndex = 0, origin = null;
+  const trailOn = matchMedia('(width >= 801px) and (any-hover: hover)'); // same query that shows the trail in CSS
+  // The footer's page position is read once per visit, not on every pointer move.
+  footer.addEventListener('pointerenter', () => { const r = footer.getBoundingClientRect(); origin = { x: r.left + scrollX, y: r.top + scrollY }; });
   footer.addEventListener('pointermove', e => {
-    if (REDUCED || e.pointerType !== 'mouse' || getComputedStyle(trail).display === 'none') return;
-    const box = footer.getBoundingClientRect();
-    const x = e.clientX - box.left, y = e.clientY - box.top;
+    if (REDUCED || e.pointerType !== 'mouse' || !trailOn.matches || !origin) return;
+    const x = e.pageX - origin.x, y = e.pageY - origin.y;
     if (last && Math.hypot(x - last.x, y - last.y) < 30) return;
     last = { x, y };
     const img = new Image();
@@ -1801,12 +1894,36 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     setTimeout(() => { img.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(0)`; }, 900);
     setTimeout(() => img.remove(), 1700);
   });
-  footer.addEventListener('pointerleave', () => { last = null; });
+  footer.addEventListener('pointerleave', () => { last = null; origin = null; });
+
+  /* ---------- Hidden tab / window in the background ---------- */
+  // Nothing loops while the tab is hidden, or while the window has lost focus to another app
+  // or tab (e.g. a video playing next to it), so the page never competes for the GPU when
+  // nobody is looking. Placeholder loops pause via the root class, videos pause, the name
+  // reel's timer stops. Everything resumes on return, on focus or as soon as the pointer
+  // moves over the page again.
+  let pageIdle = false;
+  function setPageIdle(idle) {
+    if (idle === pageIdle) return;
+    pageIdle = idle;
+    document.documentElement.classList.toggle('is-page-hidden', idle);
+    syncVideos();
+    if (idle) stopReel();
+    else if (nameTrigger.matches(':hover') && canHover.matches) startReel();
+  }
+  document.addEventListener('visibilitychange', () => setPageIdle(document.hidden));
+  addEventListener('blur', () => setPageIdle(true));
+  addEventListener('focus', () => setPageIdle(document.hidden));
+  // Pointer back over the page: wake once (the listener does nothing while awake).
+  document.addEventListener('pointermove', () => { if (pageIdle && !document.hidden) setPageIdle(false); }, { passive: true });
 
   /* ---------- Boot ---------- */
   function relayout() { primary.layout(); filterDial.layout(); layoutGrid(); layoutGrid(archiveGrid); if (!modal.hidden) { mediaDial.layout(); fitFrame(); } }
   let resizeTimer = 0;
-  addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 80); });
+  addEventListener('resize', () => {
+    [primary, filterDial, mediaDial].forEach(d => { d._geo = null; }); // sizes changed: re-measure on next use
+    clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 80);
+  });
   renderGrid();
   if (location.hash === '#design') { primary.active = 1; primary.mark(1); showView('design', { updateHash: false }); }
   else if (location.hash === '#archive') { primary.active = 2; primary.mark(2); showView('archive', { updateHash: false }); }
