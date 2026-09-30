@@ -1,0 +1,242 @@
+# Design system: dejiajetomobi.com/design
+
+Reverse-engineered on 2026-09-28 from the live page with `tools/extract-design.mjs`
+(computed styles at 375–1920px, the site's own stylesheets, hover probes and
+interaction captures). Raw data: `analysis/design-report.md`.
+
+The page is a single-purpose work index: a two-tier "dial" navigation over a
+masonry grid of media cards, with a full-screen project viewer. It is quiet by
+design. Everything is black, white and a few warm-neutral greys, and the work
+itself supplies all the color.
+
+## 1. Typography
+
+| Role | Family | Size | Weight | Line height | Tracking | Color |
+| --- | --- | --- | --- | --- | --- | --- |
+| Nav item (idle) | IBM Plex Sans | 14px | 400 | normal | 0 | `#767676` |
+| Nav item (active) | IBM Plex Sans | 16px | 400 | normal | 0 | `#000` |
+| Menu label | IBM Plex Sans | 16px | 400 | normal | 0 | `#000` |
+| Menu option | IBM Plex Sans | 14px | 400 | 20px | 0 | `#656565` → `#000` checked/hover |
+| Category chip | IBM Plex Sans | 14px | 400 | normal | 0 | `#000` |
+| Card marker glyph | Inter | 16px | 600 | normal | 0 | `#fff` |
+| Nav marker glyph | Inter | 11px | 600 | normal | 0 | `#656565` → `#000` active |
+| Modal title | Inter | 24px | 500 | 121.1% | -0.48px | `#000` |
+| Section label (`lg-text`) | Inter | 16px | 500 | 121.1% | 0 | `#000` |
+| Body (`body-text`) | Inter | 16px | 400 | 140% | 0 | `#6c6a6a` |
+| Meta (year, "Project media") | Inter | 14px | 400 | 121.1% | 0 | `#6c6a6a` |
+
+- Body: Inter, `font-optical-sizing: auto`, `-webkit-font-smoothing: antialiased`.
+- Both faces are variable (Inter 100–900, Plex Sans 100–700, `wdth` 75–100).
+- A third face, *Manufacturing Consent*, is loaded only for case-study headings
+  (80px / 80% / -2px). It doesn't appear on the grid page.
+- **Width reservation trick:** every nav label renders a hidden `::before` copy
+  of itself at 16px (`content: attr(data-label)`), so the item keeps the same
+  width when it grows from 14px to 16px on activation. Nothing around it shifts.
+
+## 2. Color
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--ink` | `#000000` | Active text, ruler needle, focus rings |
+| `--ink-muted` | `#767676` | Idle nav items, close icon |
+| `--ink-soft` | `#656565` | Marker glyphs, menu options |
+| `--ink-body` | `#6c6a6a` | Body copy, year, captions |
+| `--surface` | `#ffffff` | Page, cards, sticky filter bar, modal |
+| `--pill` | `#e8e8e8` | Active nav pill |
+| `--glass` | `rgba(165,165,165,.2)` | Filter pill / open menu / category chip (with `blur(10px)`) |
+| `--marker` | `#e6e6e6` | Nav marker (idle) |
+| `--marker-active` | `#d4d4d4` | Nav marker (active) |
+| `--hairline` | `rgba(204,201,201,.5)` | Marker borders |
+| `--card-edge` | `rgba(0,0,0,.04)` | 1px card border |
+| `--tick` | `#9a9a9a` | Ruler ticks |
+| `--button-glass` | `rgba(205,205,205,.5)` | Round icon buttons (close, arrows); hover `#333` |
+| `--thumb` | `#d3d3d3` | Thumbnail placeholder |
+
+## 3. Spacing
+
+Tailwind 4 base (`--spacing: .25rem`), but the page uses literal values that
+fall on a 4px rhythm: **4, 6, 8, 10, 16, 20, 24, 32, 40, 48, 88**.
+
+- Page section: `48px 32px 16px` (sides 16px at ≤480px).
+- Nav: `padding 16px 0 8px`, gap 10px; nav wrapper gap 16px (ruler → items).
+- Nav items: gap 40px; marker → label gap 4px (6px in the filter nav).
+- Grid: top margin 20px; gap `clamp(.5rem, 1.5vw, 1.5rem)` (8px → 24px).
+- Card markers: inset 16px, gap 4px.
+- Modal info: `88px 24px 24px`, gap 32px; header gap 4px; chips gap 4px.
+
+## 4. Grid and layout
+
+- `body` is a flex column; `main.works-page` holds the sticky filter bar and the grid.
+- **Work grid:** `repeat(4, minmax(0,1fr))` above 800px, 2 columns at ≤800px,
+  `max-width: 1440px`, centered, no inner padding (the section's 32px gutter frames it).
+- **Masonry:** `grid-auto-rows: 1px; row-gap: 0`. Each card spans
+  `round(cardHeight + gap)` rows and goes into the shortest column. Card height
+  comes from the media's own aspect ratio (square until the media reports its size).
+- **Measured columns:** 1920 → 4×342 (gap 24) · 1440 → 4×327.8 (21.6) ·
+  1280 → 4×289.6 (19.2) · 1024 → 4×228.5 (15.36) · 768 → 2×346.2 (11.52) · 375 → 2×167.5 (8).
+
+## 5. Containers and breakpoints
+
+| Breakpoint | Change |
+| --- | --- |
+| `width <= 480px` | Page side padding 32 → 16px |
+| `width <= 767/800px` | Grid 4 → 2 columns; modal becomes a stacked sheet |
+| `hover: hover and pointer: fine` | Enables underline on nav hover, card lift, menu option hover |
+| `prefers-reduced-motion` | All transitions to 0.01ms, card entry animation off |
+
+The primary nav wrapper is a fixed **720px** strip, centered and clipped by
+`overflow: clip` (so on phones it bleeds off both edges). The filter nav is full width.
+
+## 6. Borders and radii
+
+| Radius | Use |
+| --- | --- |
+| 24px | Cards, grid content, modal media frame (standard `border-radius`; the original's `corner-shape: superellipse(1.2)` was dropped for scrolling performance, under 1px of difference at the corner apex) |
+| 16px | Open filter menu |
+| 8px | Card markers, modal thumbnails |
+| 5px | Nav markers |
+| 200px / 50% | Active pill, round icon buttons |
+
+Borders are 1px `rgba(0,0,0,.04)` on cards; markers use sub-pixel hairlines
+(0.333px / 0.222px `rgba(204,201,201,.5)`), i.e. 1px drawn at a 3× scale.
+
+## 7. Shadows
+
+One shadow, and only on hover: `0 12px 31px rgba(0,0,0,.12)` (rest state is the
+same shadow at 0 alpha so it can transition).
+
+## 8. Components
+
+- **Ruler:** a 24px strip of 1×8px `#9a9a9a` ticks every 13px, with a 1×24px black
+  needle at the exact center (the ticks are masked out under it). 16px tall inside the modal.
+- **Dial nav:** a horizontal scroll-snap strip (`scroll-snap-align: center`,
+  hidden scrollbar, grab-to-drag). JS pads each end so the first and last items
+  can reach the center. The item under the needle is active. Clicking an item
+  glides it to the center.
+- **Active pill:** 32px tall, absolutely centered under the needle; width =
+  item width + 20px, eased with `.42s cubic-bezier(.22,.61,.36,1)`.
+- **Filter menu:** clicking the active filter opens the pill into a 160×104px
+  glass panel (radius 16, `translate(-50%,-16px)`) with the label, a rotating
+  chevron and two radio options: *Random* and *Latest*.
+- **Nav marker:** 16px rounded square holding a letter (C, P, Z, B, W, A, S, P, I, X)
+  or a 12px glyph. Active: `scale(1.25)`, darker fill.
+- **Work card:** white, radius 24, 1px edge, media fills it (`object-fit: cover`).
+  Category markers sit bottom-left: 24px frosted squares (`#fff3` +
+  `backdrop-filter: blur(13.33px)`), white Inter 600 letters.
+- **Round icon button:** 32px, `rgba(205,205,205,.5)` glass with `blur(17.78px)`,
+  16px icon; hover fill `#333`.
+- **Invert toggle:** a round icon button (half-filled circle icon) placed absolutely at the top
+  right, centered on the primary ruler (`top: 12px`, right edge on the page gutter). It sets
+  `data-invert` on `<html>`, which applies `filter: invert(1)` to the whole page. Artwork
+  (`.art`, cursor stickers) and the map pin are flipped back so they keep their real colors.
+  The switch crossfades over .3s through a root View Transition, and the choice is saved in
+  `localStorage` and applied before first paint. The default is the original colors.
+- **Category chip:** `padding 4px 8px`, glass fill, Plex Sans 14px, square corners.
+- **Project viewer (modal):** full-screen white, grid `1.55fr | minmax(320px,.5fr)`.
+  Left: media frame (contain-fit, radius 24) above a "Project media" thumbnail dial.
+  Right: title, year, chips, "Project info", description. Close button top-right
+  (24px inset); prev/next arrows bottom-right over a blurred gradient footer.
+  At ≤800px it becomes a stacked sheet: media 80dvh, info below, fixed footer.
+- **Thumbnail:** 40px square, radius 8; active `scale(1.4)` with a 2px `#dfdfdf` border.
+
+## 9. Images and media
+
+- Images: responsive `srcset` at 800/1200/full width, `sizes="(max-width:768px) 50vw, 25vw"`,
+  eager and high priority for the first row.
+- Video: muted, looped, `playsinline`, `preload="none"`, with a poster image that
+  fades out (`opacity .18s`) once the video is ready.
+- About 32% of cards are video (41 of 129).
+
+## 10. Icons
+
+Small stroked or filled 14–16px SVGs: chevron (14px, fill `#0E0F0C`),
+shuffle and clock icons for the menu (stroke `#6A6C6A`, 1.2–1.4px), close X
+(16px, `#767676`), arrows. No icon font.
+
+## 11. Motion
+
+| Name | Value | Use |
+| --- | --- | --- |
+| `--ease-out-expo` | `cubic-bezier(.16,1,.3,1)` | Card entry, modal entry, view transitions |
+| `--ease-spring` | `linear(0, .008, .032 2%, .13 4.4%, .26 6.6%, .681 13%, .891 17.1%, .968, 1.028, 1.073, 1.103 25.2%, 1.114, 1.119, 1.12, 1.115 31.4%, 1.098 34.4%, 1.042 41.6%, 1.017 45.4%, .998 49.5%, .988 53.9%, .986 60.4%, 1.001 80.9% 100%)` | Card hover and press (0.65s) |
+| `--ease-pill` | `cubic-bezier(.22,.61,.36,1)` | Active pill width (.42s) |
+
+- **Card entry:** from `translate(var(--card-x), 300px) scale(1.5)` at opacity 0
+  (full opacity by 5%) to rest, 1.5–2.1s expo-out, staggered 60ms. Cards fan in
+  from the center: `--card-x` is ±117/±350px by column.
+- **Card hover:** `scale(1.015)` plus the shadow; press `scale(.97)`.
+- **Nav:** color .2s; markers transform/background/color .16s; chevron fades from
+  `blur(5px)` once the dial settles, and rotates 180° when the menu opens.
+- **Modal:** background animates from `rgba(255,255,255,.5)` + `blur(20px)` to white,
+  and the info column scales .85 → 1 from its top-right (.45s expo-out). The card's
+  media morphs into the viewer through a shared-element View Transition (.82s).
+  Exit is a 50ms fade.
+
+## 12. Responsive behavior
+
+- 4 columns → 2 columns at ≤800px; the gap scales with viewport width (1.5vw, clamped 8–24px).
+- The primary dial stays 720px wide and clips at the viewport edges on phones; the filter dial spans the full width.
+- The filter bar stays sticky with a white ground at every width.
+- The viewer switches from side-by-side to a stacked sheet at ≤800px.
+
+## 13. About page (dejiajetomobi.com/)
+
+Captured 2026-09-28 into `analysis/about/`.
+
+- **Frame:** one viewport tall on desktop (`min-height: 100svh`). The primary dial
+  (About active, pill 64px) sits above a `.page` with `48px 32px 16px` padding.
+- **Content row:** four equal flex columns with a 32px gap (≈320px each at 1440).
+  Columns 2 and 4 are right-aligned (`.flipped`). Each column is a 20px/500/121.1%
+  Inter title over 16px/400/140% Inter copy, with an 8px gap. Links are black with
+  a plain underline and no hover change.
+- **Footer:** on desktop it fills the remaining height and pins its content to the
+  bottom: a row of social chips (Plex Sans 14px, `4px 8px`, radius 4, glass fill,
+  4px gap), then 32px below it the name as a full-width wordmark in
+  *Manufacturing Consent*, sized to the glyphs' ink box.
+- **Cursor trail (desktop, hover devices):** every ~30px of pointer travel over the
+  footer drops a round tinted sticker (`min(4.45vw, 64px)`, rotated ±25°). It scales
+  0 → 1 over `.75s cubic-bezier(.07,.5,.5,1)`, then shrinks back and is removed.
+  Stickers render above the wordmark and below the chips.
+- **Name reel (hover devices):** hovering the name in the first column opens the Experience/map
+  tooltip with a frame shaped like the current photo: each is sized to fit within `REEL_MAX`
+  (224×224px) at its own aspect ratio, shown whole (never cropped or stretched). Photos change every
+  `IMAGE_INTERVAL` ms (251). Each change is a crossfade over `IMAGE_FADE` (90ms, capped at 0.75× the
+  interval): the incoming photo
+  fades in on top while the outgoing one stays fully opaque beneath it, so no frame is blank. Over the
+  same time, the frame morphs to the new shape with the pill easing (`--ease-pill`). Photos keep
+  their own size, centered, while the frame morphs. The bubble stays clamped to the viewport as its
+  width changes. It flips below the
+  name when the tallest bubble has no room above. With reduced motion it shows one still image. The photos are the
+  `NAME_REEL` list in `site/index.html`, in playing order. They are WebPs in `site/img/name-reel/`
+  built by `tools/build-name-reel.py` from the untouched originals in `assets/name-reel/`. They load
+  only on a mouse device, on the first pointer move on About, and each joins the loop once decoded.
+- **Responsive:** at 481–800px, 2-column grid; at ≤480px, 1 column. Below 801px the
+  footer follows the content (80px top margin) and the trail is off.
+
+## 14. Performance rules
+
+Keep to these whenever motion or media is added, so the page stays idle when nothing needs
+to move and never competes with other tabs.
+
+- **Loops run only when seen.** Card loops (and card videos) play only while the card is on
+  screen: the grid's IntersectionObserver sets `.playing`. A single `!important` rule pauses
+  every other loop, and also pauses loops while the tab is hidden, while the window has lost
+  focus (resuming on focus or the next pointer move) and behind the open viewer.
+  An animation's own `animation:` shorthand resets the play state, which is why that rule
+  needs `!important`.
+- **Compositor-only motion.** Animate `transform` and `opacity` only. No `left`/`top`/size
+  keyframes, no live `mix-blend-mode` on moving shapes (precompute the colour), and blur a
+  static inner layer rather than the moving element.
+- **Corners.** Standard `border-radius` only; no `corner-shape`. A superellipse clip around
+  animated or composited content needs a mask redrawn every frame.
+- **Entrance.** A card scrolled away
+  mid-entrance finishes at once. One delegated `animationend` listener per grid.
+- **Grids.** Built the first time their view opens. Cards are created once and re-inserted on
+  filter or order changes. Off-screen card content is skipped (`content-visibility: auto` on
+  `.grid-content`).
+- **Media files** (when real work replaces the placeholders): give each media item `src` +
+  `width`/`height`, or `video` + `poster`. Images use `loading="lazy"` and `decoding="async"`
+  with their shape reserved. Videos are muted, `preload="none"`, and play only via `.playing`.
+- **Handlers.** No page-wide `pointermove` work: slider drag listeners exist only during a drag,
+  and cached slider measurements are invalidated on resize. The footer trail reads its position
+  once per visit. The name reel runs one timer, only while hovered.

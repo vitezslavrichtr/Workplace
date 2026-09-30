@@ -1,0 +1,8 @@
+// chilldesign.net: Cloudflare serves the built site (dist/) as static files.
+// Cloudflare runs `npm run build`, then `npx wrangler deploy`, on every push to main and every
+// Publish in the admin (deploy hook). The Worker's name on Cloudflare must be "chilldesign".
+{
+  "name": "chilldesign",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": "./dist" }
+}

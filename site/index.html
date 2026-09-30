@@ -1,0 +1,2035 @@
+<title>Design Work Index</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=Manufacturing+Consent&display=swap">
+<style>
+/* ---------- Tokens (see DESIGN-SYSTEM.md) ---------- */
+:root {
+  --ink: #000;
+  --ink-muted: #767676;
+  --ink-soft: #656565;
+  --ink-body: #6c6a6a;
+  --surface: #fff;
+  --pill: #e8e8e8;
+  --glass: rgba(165, 165, 165, .2);
+  --marker: #e6e6e6;
+  --marker-active: #d4d4d4;
+  --hairline: rgba(204, 201, 201, .5);
+  --card-edge: rgba(0, 0, 0, .04);
+  --tick: #9a9a9a;
+  --button-glass: rgba(205, 205, 205, .5);
+  --thumb: #d3d3d3;
+
+  --font-inter: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-plex: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --r-card: 24px;
+  --r-menu: 16px;
+  --r-marker: 8px;
+  --r-nav-marker: 5px;
+
+  --shadow-hover: 0 12px 31px rgba(0, 0, 0, .12);
+  --shadow-rest: 0 12px 31px rgba(0, 0, 0, 0);
+  /* Text-sized version of the hover shadow, for lifted text. */
+  --shadow-float-text: 0 6px 14px rgba(0, 0, 0, .12);
+  --ink-raised: #333;
+  --pin: #e5362d;
+
+  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+  --ease-pill: cubic-bezier(.22, .61, .36, 1);
+  --ease-spring: linear(0, .008, .032 2%, .13 4.4%, .26 6.6%, .681 13%, .891 17.1%, .968, 1.028, 1.073, 1.103 25.2%, 1.114, 1.119, 1.12, 1.115 31.4%, 1.098 34.4%, 1.042 41.6%, 1.017 45.4%, .998 49.5%, .988 53.9%, .986 60.4%, 1.001 80.9% 100%);
+  color-scheme: light;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+html { -webkit-text-size-adjust: 100%; line-height: 1.5; }
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-inter);
+  font-size: 16px;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+body.is-locked { overflow: hidden; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; cursor: pointer; }
+img, svg { display: block; }
+
+/* ---------- Dial nav ---------- */
+.nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  gap: 10px;
+  padding-top: 16px;
+  padding-bottom: 8px;
+}
+.nav:not(.nav--full-width) { overflow: clip; }
+.nav-wrapper {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 16px;
+  width: 720px;
+  cursor: grab;
+}
+.nav--full-width .nav-wrapper { width: 100%; }
+.nav-wrapper[data-dragging], .nav-wrapper[data-dragging] * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+
+.ruler-lines {
+  position: relative;
+  display: block;
+  flex: 0 0 24px;
+  width: 100%;
+  height: 24px;
+  min-height: 24px;
+  overflow: hidden;
+}
+.ruler-lines::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 8px;
+  background-image: linear-gradient(90deg, transparent 0 6px, var(--tick) 6px 7px, transparent 7px 13px);
+  background-size: 13px 8px;
+  background-repeat: repeat-x;
+  background-position: top;
+  -webkit-mask-image: linear-gradient(90deg, #000 0 calc(50% - 1px), transparent calc(50% - 1px) calc(50% + 1px), #000 calc(50% + 1px) 100%);
+  mask-image: linear-gradient(90deg, #000 0 calc(50% - 1px), transparent calc(50% - 1px) calc(50% + 1px), #000 calc(50% + 1px) 100%);
+}
+.ruler-lines::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 24px;
+  background: var(--ink);
+  transform: translateX(-.5px);
+}
+
+.nav-viewport { position: relative; display: flex; align-items: center; width: 100%; }
+.nav-scroller {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  overflow-anchor: none;
+}
+.nav-scroller::-webkit-scrollbar { display: none; }
+.nav-wrapper[data-dragging] .nav-scroller { scroll-snap-type: none; }
+.nav-content {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 40px;
+  width: max-content;
+}
+.nav-viewport[data-ready="false"] .nav-content { padding-inline: 50%; }
+
+.nav-brand-item { flex: none; display: flex; align-items: center; gap: 4px; scroll-snap-align: center; }
+.nav--has-active-menu .nav-brand-item { gap: 6px; position: relative; }
+.nav-brand-item--marked { position: relative; }
+.nav-brand-item--marked .nav-brand::after { content: ""; position: absolute; inset: 0; }
+.nav--has-active-menu .nav-brand-item--active .nav-brand::after { content: ""; position: absolute; z-index: 2; inset: -8px -10px; }
+
+.nav-brand {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  color: var(--ink-muted);
+  font-family: var(--font-plex);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: normal;
+  white-space: nowrap;
+  transition: color .2s;
+  cursor: pointer;
+}
+/* Reserve the 16px active width so activation never shifts the row. */
+.nav-brand::before {
+  content: attr(data-label);
+  grid-area: 1 / 1;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  font-size: 16px;
+}
+.nav-brand > span { grid-area: 1 / 1; }
+.nav-brand--active { color: var(--ink); font-size: 16px; }
+.nav-brand:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .nav-brand:hover { text-decoration: underline; }
+}
+
+.nav-item-marker {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 16px;
+  height: 16px;
+  border: .222px solid var(--hairline);
+  border-radius: var(--r-nav-marker);
+  background: var(--marker);
+  color: var(--ink-soft);
+  font-family: var(--font-inter);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: normal;
+  text-align: center;
+  transform: scale(1);
+  transform-origin: 50%;
+  transition: transform .16s, background-color .16s, color .16s;
+}
+.nav-brand-item--active .nav-item-marker { color: var(--ink); background: var(--marker-active); transform: scale(1.25); }
+
+.nav-item-active-chevron, .active-menu-chevron { flex: 0 0 14px; display: block; width: 14px; height: 14px; }
+.nav-item-active-chevron { visibility: hidden; pointer-events: none; }
+.nav-brand-item--active .nav-item-active-chevron { visibility: visible; }
+.nav-item-active-chevron > svg, .active-menu-chevron > svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+  filter: blur(5px);
+  transform: rotate(180deg);
+  transition: transform .15s, opacity 75ms, filter 75ms;
+}
+.nav-item-active-chevron[data-settled="true"] > svg, .active-menu-chevron[data-settled="true"] > svg { opacity: 1; filter: blur(0); }
+
+.active-container {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: 60px;
+  height: 32px;
+  border-radius: 200px;
+  background: var(--pill);
+  transform: translate(-50%, -50%);
+}
+.nav-viewport[data-ready="true"][data-ease="true"] .active-container { transition: width .42s var(--ease-pill); }
+.active-container--menu {
+  display: flex;
+  align-items: center;
+  overflow: visible;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.active-container--menu > * { display: none; }
+.active-container--menu-open { z-index: 2; }
+.active-container--menu-open > * { display: flex; }
+.nav--has-active-menu .nav-viewport[data-menu-open="true"] .nav-brand-item--active { opacity: 0; pointer-events: none; }
+.works-filter-nav .active-container--menu-open {
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: flex-start;
+  gap: 16px;
+  width: max-content !important;
+  min-width: 160px;
+  height: auto;
+  min-height: 104px;
+  padding: 6px 10px;
+  border-radius: var(--r-menu);
+  transform: translate(-50%, -16px);
+}
+.active-menu-trigger {
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 20px;
+  padding: 0;
+  white-space: nowrap;
+}
+.active-menu-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-plex);
+  font-size: 16px;
+  line-height: normal;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+.active-container--menu-open .active-menu-chevron > svg { transform: rotate(0); }
+.active-menu-options { flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; }
+/* Subcategory options sit above Random/Latest. */
+.active-menu-option { white-space: nowrap; }
+.active-menu-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 20px;
+  color: var(--ink-soft);
+  font-family: var(--font-plex);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+.active-menu-option[aria-checked="true"] { color: var(--ink); }
+.active-menu-option-icon { display: flex; justify-content: center; align-items: center; }
+.active-menu-trigger:focus-visible, .active-menu-option:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .active-menu-option:hover { color: var(--ink); }
+}
+
+/* ---------- Works page ---------- */
+.works-page { flex: 1 0 0; align-self: stretch; display: flex; flex-direction: column; min-width: 0; overflow-x: clip; }
+.works-filter-nav {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  padding-bottom: 16px;
+  background: var(--surface);
+  overflow: visible;
+}
+.page { flex: 1 0 0; padding: 48px 32px 16px; }
+@media (width <= 480px) { .page { padding-left: 16px; padding-right: 16px; } }
+
+.work-grid {
+  --gap: clamp(.5rem, 1.5vw, 1.5rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  grid-auto-rows: 1px;
+  align-items: start;
+  column-gap: var(--gap);
+  row-gap: 0;
+  width: 100%;
+  max-width: 1440px;
+  margin: 20px auto 0;
+}
+.work-grid-card-shell { min-width: 0; align-self: start; }
+.work-grid-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--a, 1);
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--card-edge);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+  opacity: 0;
+  transform: translate(var(--card-x, 0), var(--card-y, 500px)) scale(1.5);
+}
+.work-grid-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.work-grid-card--in {
+  animation: card-slide-in var(--card-dur, 1.8s) var(--ease-out-expo) var(--card-delay, 0s) both;
+  will-change: transform, opacity;
+}
+.work-grid-card--static {
+  opacity: 1;
+  transform: none;
+  box-shadow: var(--shadow-rest);
+  transition: transform .65s var(--ease-spring), box-shadow .65s var(--ease-spring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-grid-card--static:hover { transform: scale(1.015); box-shadow: var(--shadow-hover); }
+}
+.work-grid-card--static:active { transform: scale(.97); box-shadow: var(--shadow-rest); }
+@keyframes card-slide-in {
+  0% { opacity: 0; transform: translate(var(--card-x, 0), var(--card-y, 500px)) scale(1.5); }
+  5% { opacity: 1; }
+  100% { opacity: 1; transform: translate(0) scale(1); }
+}
+.grid-content { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; background: var(--surface); content-visibility: auto; }
+
+.markers {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 16px;
+  pointer-events: none;
+}
+.marker-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 24px;
+  height: 24px;
+  border: .333px solid var(--hairline);
+  border-radius: var(--r-marker);
+  background: rgba(255, 255, 255, .2);
+  -webkit-backdrop-filter: blur(13.3333px);
+  backdrop-filter: blur(13.3333px);
+  color: #fff;
+  font-family: var(--font-inter);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: normal;
+  text-align: center;
+}
+.marker-item > svg { width: 16px; height: 16px; }
+
+/* Real media files (see mediaHTML): fill the card/frame; the card's aspect ratio reserves the space. */
+.media-file { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+
+/* ---------- Placeholder artwork (stands in for the portfolio media) ---------- */
+.art {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-inter);
+}
+
+.a-brand { display: flex; flex-direction: column; align-items: center; gap: 7cqmin; }
+.a-brand .m { position: relative; width: 30cqmin; height: 30cqmin; }
+.a-brand .m i { position: absolute; inset: 0; background: var(--fg); border-radius: 50%; }
+/* The second shape's colour is the multiply blend it used to be (--m2, worked out in artHTML):
+   a live mix-blend-mode on a rotating mark was repainted every frame. */
+.a-brand .m i + i { background: var(--m2, var(--ac)); inset: 0 0 0 50%; border-radius: 0 999px 999px 0; }
+.a-brand.v1 .m i { border-radius: 22%; transform: rotate(45deg) scale(.72); }
+.a-brand.v1 .m i + i { inset: 0; border-radius: 22%; transform: rotate(45deg) scale(.36) translate(50%, 50%); mix-blend-mode: normal; }
+.a-brand.v2 .m i { background: none; border: 5cqmin solid var(--fg); }
+.a-brand.v2 .m i + i { inset: 34%; border: 0; border-radius: 50%; background: var(--m2, var(--ac)); }
+.a-brand.v3 .m { display: none; }
+.a-brand.v3 .w { font-size: 17cqmin; }
+.a-brand .w { font-size: 8.5cqmin; font-weight: 600; letter-spacing: -.045em; line-height: 1; white-space: nowrap; }
+.art.is-anim .a-brand .m.k { animation: art-spin 6s linear infinite; }
+
+.a-poster { position: absolute; inset: 7cqmin 7cqmin 56px; display: flex; flex-direction: column; justify-content: space-between; }
+.a-poster::after { content: ""; position: absolute; right: -14cqmin; bottom: -14cqmin; width: 62cqmin; height: 62cqmin; border-radius: 50%; background: var(--ac); z-index: 0; }
+.a-poster > * { position: relative; z-index: 1; }
+.a-poster .t { font-size: 20cqmin; font-weight: 600; letter-spacing: -.06em; line-height: .86; text-wrap: balance; }
+.a-poster .n { display: flex; justify-content: space-between; font-size: 4cqmin; font-weight: 500; letter-spacing: .02em; text-transform: uppercase; }
+.art.is-anim .a-poster.k::after { animation: art-pulse 3.2s var(--ease-out-expo) infinite alternate; }
+.art.is-anim .a-poster.k { animation: none; }
+
+.a-ui { display: flex; flex-direction: column; gap: 4cqmin; width: 66cqw; padding: 6cqmin; border-radius: 6cqmin; background: #fff; color: #111; box-shadow: 0 2cqmin 6cqmin rgba(0, 0, 0, .08); }
+.a-ui .r { display: flex; align-items: center; justify-content: space-between; gap: 4cqmin; }
+.a-ui b { display: block; height: 3cqmin; width: 48%; border-radius: 3cqmin; background: rgba(0, 0, 0, .12); }
+.a-ui em { position: relative; flex: none; width: 11cqmin; height: 6.4cqmin; border-radius: 6cqmin; background: #dcdcdc; }
+.a-ui em::after { content: ""; position: absolute; top: .8cqmin; left: .8cqmin; width: 4.8cqmin; height: 4.8cqmin; border-radius: 50%; background: #fff; box-shadow: 0 .4cqmin 1cqmin rgba(0, 0, 0, .2); }
+.a-ui em.on { background: var(--ac); }
+.a-ui em.on::after { left: auto; right: .8cqmin; }
+.a-ui .f { height: 9cqmin; border: .5cqmin solid rgba(0, 0, 0, .1); border-radius: 2.5cqmin; }
+.a-ui .btn { display: grid; place-items: center; height: 9cqmin; border-radius: 9cqmin; background: #111; color: #fff; font-size: 3.6cqmin; font-weight: 500; }
+.art.is-anim .a-ui em.k::after { left: .8cqmin; right: auto; animation: art-toggle 2.4s var(--ease-out-expo) infinite alternate; }
+.art.is-anim .a-ui em.k { animation: none; }
+
+.a-web { display: flex; flex-direction: column; width: 84cqw; height: 72cqh; overflow: hidden; border-radius: 3cqmin; background: #fff; box-shadow: 0 2cqmin 6cqmin rgba(0, 0, 0, .08); }
+.a-web .c { display: flex; gap: 1.2cqmin; align-items: center; height: 6cqmin; padding-inline: 2.5cqmin; background: #f1f1f1; }
+.a-web .c i { width: 1.8cqmin; height: 1.8cqmin; border-radius: 50%; background: #cfcfcf; }
+.a-web .h { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 2cqmin; padding: 5cqmin; background: var(--bg2); color: var(--fg2); }
+.a-web .h b { font-size: 8cqmin; font-weight: 600; letter-spacing: -.04em; line-height: 1; }
+.a-web .h span { width: 40%; height: 2.4cqmin; border-radius: 2cqmin; background: currentColor; opacity: .35; }
+.a-web .g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqmin; padding: 3cqmin; }
+.a-web .g span { height: 10cqmin; border-radius: 1.6cqmin; background: #eee; }
+.art.is-anim .a-web .h.k { animation: art-hue 5s ease-in-out infinite alternate; }
+
+.a-icons { display: grid; grid-template-columns: repeat(3, 15cqmin); gap: 8cqmin; }
+.a-icons i { width: 15cqmin; height: 15cqmin; background: var(--fg); }
+.a-icons i:nth-child(3n + 2) { background: var(--ac); }
+.a-icons .s0 { border-radius: 50%; }
+.a-icons .s1 { border-radius: 26%; }
+.a-icons .s2 { clip-path: polygon(50% 4%, 96% 92%, 4% 92%); }
+.a-icons .s3 { background: none !important; border: 3.2cqmin solid var(--fg); border-radius: 50%; }
+.a-icons .s4 { clip-path: polygon(38% 0, 62% 0, 62% 38%, 100% 38%, 100% 62%, 62% 62%, 62% 100%, 38% 100%, 38% 62%, 0 62%, 0 38%, 38% 38%); }
+.a-icons .s5 { border-radius: 999px 999px 0 0; height: 7.5cqmin; margin-top: 7.5cqmin; }
+.a-icons .s6 { transform: rotate(45deg) scale(.78); border-radius: 12%; }
+.a-icons .s7 { border-radius: 999px; height: 8cqmin; margin-top: 3.5cqmin; }
+.a-icons .s8 { clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.art.is-anim .a-icons.k i { animation: art-bob 1.8s var(--ease-out-expo) infinite alternate; animation-play-state: inherit; }
+.art.is-anim .a-icons.k i:nth-child(2n) { animation-delay: .3s; }
+.art.is-anim .a-icons.k i:nth-child(3n) { animation-delay: .6s; }
+.art.is-anim .a-icons.k { animation: none; }
+
+.a-swag { display: grid; place-items: center; width: 62cqmin; height: 62cqmin; border-radius: 50%; background: var(--ac); color: var(--bg); transform: rotate(-12deg); }
+.a-swag::before { content: ""; position: absolute; inset: 4cqmin; border: .6cqmin dashed currentColor; border-radius: 50%; opacity: .6; }
+.a-swag { position: relative; }
+.a-swag span { font-size: 7cqmin; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; text-align: center; line-height: 1.05; max-width: 70%; }
+.art.is-anim .a-swag.k { animation: art-wobble 3s ease-in-out infinite alternate; }
+
+.a-blob { position: absolute; inset: 0; }
+/* The blur sits on a static inner layer, so it is drawn once and the drift only moves it
+   (a blur on the moving element itself was recomputed every frame). */
+.a-blob i { position: absolute; border-radius: 50%; }
+.a-blob i::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--c); filter: blur(6cqmin); }
+.a-blob i:nth-child(1) { width: 70cqmin; height: 70cqmin; left: -8cqw; top: -6cqh; --c: var(--ac); }
+.a-blob i:nth-child(2) { width: 60cqmin; height: 60cqmin; right: -10cqw; bottom: -8cqh; --c: var(--fg); opacity: .85; }
+.a-blob i:nth-child(3) { width: 36cqmin; height: 36cqmin; left: 40cqw; top: 40cqh; --c: #fff; opacity: .7; }
+.art.is-anim .a-blob.k i { animation: art-drift 6s ease-in-out infinite alternate; animation-play-state: inherit; }
+.art.is-anim .a-blob.k i:nth-child(2) { animation-direction: alternate-reverse; }
+.art.is-anim .a-blob.k { animation: none; }
+
+.a-phone { display: flex; flex-direction: column; gap: 3cqmin; width: 42cqmin; height: 84cqmin; padding: 7cqmin 3.5cqmin 4cqmin; border: 1.4cqmin solid #111; border-radius: 7cqmin; background: #fff; color: #111; }
+.a-phone b { font-size: 4.6cqmin; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+.a-phone .card { height: 24cqmin; border-radius: 3cqmin; background: var(--ac); }
+.a-phone .l { height: 2.2cqmin; width: 90%; border-radius: 2cqmin; background: rgba(0, 0, 0, .12); }
+.a-phone .l.s { width: 60%; }
+.a-phone .cta { margin-top: auto; height: 7cqmin; border-radius: 7cqmin; background: #111; }
+.art.is-anim .a-phone .card.k { animation: art-slide 2.8s var(--ease-out-expo) infinite alternate; }
+
+/* The loops run only while their card is on screen (.playing, set by the grid's
+   IntersectionObserver, or by the viewer for its own frame), and never behind the open
+   viewer or in a hidden tab. !important because each loop's animation shorthand above also
+   sets the play state, and would otherwise keep every loop running everywhere. */
+.art:not(.playing) .k, .art:not(.playing) .k *, .art:not(.playing) .k::after,
+:root.is-page-hidden .art .k, :root.is-page-hidden .art .k *, :root.is-page-hidden .art .k::after,
+:root.is-viewer-open .work-grid .art .k, :root.is-viewer-open .work-grid .art .k *, :root.is-viewer-open .work-grid .art .k::after { animation-play-state: paused !important; }
+
+@keyframes art-spin { to { transform: rotate(360deg); } }
+@keyframes art-pulse { from { transform: scale(.85); } to { transform: scale(1.12); } }
+@keyframes art-toggle { from { transform: translateX(0); } to { transform: translateX(4.6cqmin); } } /* was left .8 → 5.4cqmin */
+@keyframes art-hue { to { filter: hue-rotate(40deg); } }
+@keyframes art-bob { to { transform: translateY(-3cqmin); } }
+@keyframes art-wobble { from { transform: rotate(-16deg); } to { transform: rotate(8deg); } }
+@keyframes art-drift { to { transform: translate(12cqw, 10cqh); } }
+@keyframes art-slide { from { transform: translateX(-4cqmin); } to { transform: translateX(4cqmin); } }
+
+/* ---------- Project viewer ---------- */
+.work-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, .5fr);
+  width: 100%;
+  max-height: 100dvh;
+  background: var(--surface);
+}
+.work-modal[hidden] { display: none; }
+.wm-scroll { display: contents; }
+.work-modal--entering { animation: wm-bg-enter .45s var(--ease-out-expo) both; }
+.work-modal--entering .wm-info { transform-origin: 100% 0; animation: wm-info-enter .45s var(--ease-out-expo) both; }
+.work-modal--exiting { pointer-events: none; animation: wm-exit 50ms ease-in forwards; }
+@keyframes wm-bg-enter {
+  0% { background-color: rgba(255, 255, 255, .5); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  100% { background-color: #fff; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+}
+@keyframes wm-info-enter { from { transform: scale(.85); } to { transform: scale(1); } }
+@keyframes wm-exit { from { opacity: 1; } to { opacity: 0; } }
+
+.wm-media {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  align-self: stretch;
+  gap: 32px;
+  height: 100dvh;
+  min-height: 0;
+  padding: 24px 16px;
+}
+.wm-media-holder { flex: 1 1 0; display: flex; justify-content: center; align-items: center; align-self: stretch; width: 100%; min-height: 0; padding: 16px 0; }
+.wm-media-frame { position: relative; flex: none; isolation: isolate; overflow: hidden; max-width: 100%; max-height: 100%; border-radius: var(--r-card); }
+.project-media { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; min-height: 128px; }
+.project-media > p { color: var(--ink-body); font-size: 14px; line-height: 121.101%; text-align: center; }
+.project-media-nav { width: 100%; gap: 8px; padding: 0; background: none; }
+.project-media-nav .nav-wrapper { gap: 8px; width: 100%; }
+.project-media-nav .ruler-lines { flex-basis: 16px; height: 16px; min-height: 16px; }
+.project-media-nav .ruler-lines::after { height: 16px; }
+.project-media-nav .nav-content { gap: 16px; min-height: 56px; }
+.project-media-nav .nav-brand, .project-media-nav .nav-brand > span { display: grid; place-items: center; }
+.project-media-nav .nav-brand::before, .project-media-nav .active-container { display: none; }
+.media-item {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border: 1px solid rgba(185, 185, 185, .25);
+  border-radius: var(--r-marker);
+  background: var(--thumb);
+  pointer-events: none;
+  transform: scale(1);
+  transition: transform .16s, border-color .16s;
+}
+.media-item-active { border: 2px solid #dfdfdf; transform: scale(1.4); }
+
+.wm-info {
+  grid-area: 1 / 2;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: flex-end;
+  align-self: stretch;
+  gap: 32px;
+  padding: 88px 24px 24px;
+}
+.wm-info-header { display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; gap: 4px; }
+.wm-info-title { color: var(--ink); font-size: 24px; font-weight: 500; letter-spacing: -.48px; line-height: 121.101%; text-wrap: balance; }
+.wm-info-year { color: var(--ink-body); font-size: 14px; font-variant-numeric: tabular-nums; }
+.wm-info-categories { display: flex; flex-wrap: wrap; align-items: flex-start; align-self: stretch; gap: 4px; padding-top: 8px; }
+.wm-info-category { display: flex; align-items: center; gap: 4px; padding: 4px 8px; background: var(--glass); color: var(--ink); font-family: var(--font-plex); font-size: 14px; line-height: normal; }
+.wm-info-content { display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; gap: 8px; }
+.lg-text { color: var(--ink); font-size: 16px; font-weight: 500; line-height: 121.101%; }
+.body-text { color: var(--ink-body); font-size: 16px; font-weight: 400; line-height: 140%; max-width: 65ch; }
+
+.wm-close-button, .arrow-button, .invert-toggle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  aspect-ratio: 1;
+  border-radius: 177.778px;
+  background: var(--button-glass);
+  -webkit-backdrop-filter: blur(17.7778px);
+  backdrop-filter: blur(17.7778px);
+  transition: background-color .16s;
+}
+.wm-close-button { position: absolute; z-index: 3; top: 24px; right: 24px; border: .444px solid var(--hairline); }
+.wm-close-button svg path, .invert-toggle svg path { transition: fill .16s, stroke .16s; }
+.arrow-button:disabled { opacity: .4; cursor: default; }
+.wm-close-button:focus-visible, .arrow-button:focus-visible, .invert-toggle:focus-visible { outline: 3px solid #8db5ff; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .wm-close-button:hover, .arrow-button:not(:disabled):hover, .invert-toggle:hover { background: #333; }
+  .wm-close-button:hover svg path, .arrow-button:not(:disabled):hover svg path, .invert-toggle:hover svg path { fill: #fff; stroke: #fff; }
+}
+.wm-footer {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  width: 396px;
+  padding: 24px 16px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .7) 50%);
+}
+.wm-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  -webkit-mask-image: linear-gradient(transparent 0%, #000 100%);
+  mask-image: linear-gradient(transparent 0%, #000 100%);
+}
+.wm-footer > * { position: relative; z-index: 1; }
+
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(wm-media) { animation-duration: .82s; animation-timing-function: var(--ease-out-expo); }
+::view-transition-old(wm-media), ::view-transition-new(wm-media) { height: 100%; overflow: clip; mix-blend-mode: normal; }
+
+@media (width <= 800px) {
+  a, button { touch-action: manipulation; }
+  .work-modal {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    max-height: none;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .wm-scroll {
+    position: relative;
+    display: flex;
+    flex: auto;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding-top: 48px;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    overflow: hidden auto;
+    overscroll-behavior-y: none;
+  }
+  .wm-close-button { z-index: 10; top: calc(16px + env(safe-area-inset-top, 0px)); right: 16px; }
+  .wm-close-button::after { content: ""; position: absolute; inset: -6px; }
+  .wm-media { flex: 0 0 80dvh; width: 100%; height: 80dvh; min-height: 80dvh; }
+  .wm-info { width: 100%; padding: 24px; }
+  .work-modal--entering .wm-info { transform-origin: top; }
+  .wm-footer { position: fixed; z-index: 3; left: 0; right: 0; width: 100%; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ---------- About page ---------- */
+[hidden] { display: none !important; }
+.about-page { flex: 1 0 0; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; }
+.about-content { display: flex; align-items: flex-start; align-self: stretch; gap: 32px; }
+.ab-content { flex: 1 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.ab-content.flipped { align-items: flex-end; text-align: right; }
+.about-title { color: var(--ink); font-family: var(--font-inter); font-size: 20px; font-weight: 500; line-height: 121.101%; }
+.about-description { color: var(--ink); font-family: var(--font-inter); font-size: 16px; font-weight: 400; line-height: 140%; }
+.inline-link { color: var(--ink); text-decoration: underline; cursor: pointer; }
+a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.about-footer { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: stretch; align-self: stretch; margin-top: 80px; overflow-x: clip; }
+.about-footer-trail { position: absolute; inset: 0; z-index: 0; display: none; pointer-events: none; }
+.trail-item {
+  position: absolute;
+  z-index: 0;
+  width: min(4.45vw, 64px);
+  height: min(4.45vw, 64px);
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 50%;
+  will-change: transform;
+  transition: transform .75s cubic-bezier(.07, .5, .5, 1);
+}
+.about-footer-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; gap: 32px; width: 100%; }
+.social-links { flex: 1 0 0; display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px; }
+.social-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--glass);
+  color: var(--ink);
+  font-family: var(--font-plex);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: normal;
+}
+.social-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.big-logo { display: flex; justify-content: center; align-items: center; align-self: stretch; width: 100%; }
+.big-logo svg { display: block; width: 100%; height: auto; max-width: 100%; overflow: visible; }
+.big-logo text { fill: var(--ink); font-family: "Manufacturing Consent", "UnifrakturMaguntia", "Old English Text MT", serif; font-weight: 400; }
+@media (width >= 801px) {
+  .about-page { justify-content: flex-start; min-height: 0; }
+  .about-footer { flex: 1 1 0; min-height: 0; margin-top: 0; overflow: clip; }
+  .about-footer-content { z-index: auto; flex: auto; justify-content: flex-end; min-height: 0; position: static; }
+  .about-footer-trail { z-index: 1; }
+  .social-links { position: relative; z-index: 2; flex: none; }
+  .big-logo { position: relative; z-index: 0; }
+}
+@media (width >= 801px) and (any-hover: hover) { .about-footer-trail { display: block; } }
+@media (600px <= width <= 800px) { .about-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(min-content, 1fr); gap: 32px; } }
+/* Experience: dates live in a hover tooltip above each entry, and the entry lifts slightly. */
+.exp-entry {
+  position: relative;
+  display: inline-block;
+  outline: none;
+  transition: transform .65s var(--ease-spring), text-shadow .65s var(--ease-spring);
+}
+.exp-date {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  padding: 4px 8px;
+  border: .444px solid var(--hairline);
+  border-radius: var(--r-nav-marker);
+  background: var(--ink-raised);
+  box-shadow: var(--shadow-hover);
+  color: var(--surface);
+  font-family: var(--font-plex);
+  font-size: 14px;
+  line-height: normal;
+  text-shadow: none;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity .16s, transform .45s var(--ease-out-expo);
+}
+.exp-date::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: .444px solid var(--hairline);
+  border-bottom: .444px solid var(--hairline);
+  background: var(--ink-raised);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+/* Bio: "Czech Republic" reuses the same tooltip with a map inside. It stays inline so the
+   bio wraps exactly as before, and lifts with `top` because inline text can't be transformed. */
+.geo-trigger {
+  position: relative;
+  top: 0;
+  outline: none;
+  transition: top .65s var(--ease-spring), text-shadow .65s var(--ease-spring);
+}
+.geo-tip { left: calc(50% + var(--tip-shift, 0px)); padding: 8px; line-height: 0; }
+.geo-tip::after { left: calc(50% - var(--tip-shift, 0px)); }
+.geo-map { display: block; margin: 0 auto; fill: currentColor; }
+.geo-pin { fill: var(--pin); stroke: var(--ink-raised); stroke-width: 1; }
+/* Name: the same tooltip as a small image reel. It shows a fast loop of images while
+   hovered (hover devices only), and flips below the name when there's no room above. */
+.name-trigger {
+  position: relative;
+  top: 0;
+  transition: top .65s var(--ease-spring), text-shadow .65s var(--ease-spring);
+}
+.name-tip {
+  left: calc(50% + var(--tip-shift, 0px));
+  padding: 8px;
+  line-height: 0;
+  transition: opacity .16s, transform .45s var(--ease-out-expo), left var(--reel-morph, 90ms) var(--ease-pill);
+}
+.name-tip::after { left: calc(50% - var(--tip-shift, 0px)); }
+.name-tip.is-below { top: calc(100% + 8px); bottom: auto; transform: translate(-50%, -4px); }
+.name-tip.is-below::after { top: auto; bottom: 100%; transform: translate(-50%, 50%) rotate(225deg); }
+/* The frame takes each photo's own shape (sized from JS within REEL_MAX) and morphs between
+   sizes with the active pill's easing. Each photo keeps its own fitted size, centered, so it is
+   never cropped, stretched or rescaled when it is fully shown; while the frame morphs it acts as
+   a window onto the two photos. */
+.name-reel {
+  position: relative;
+  display: block;
+  width: 168px;
+  height: 224px;
+  overflow: hidden;
+  transition: width var(--reel-morph, 90ms) var(--ease-pill), height var(--reel-morph, 90ms) var(--ease-pill);
+}
+.name-reel img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  object-fit: contain;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+/* Crossfade: the incoming photo fades in on top while the outgoing one stays fully visible
+   underneath, so the frame never shows a blank or dimmed moment. The outgoing photo drops out
+   only once the incoming one is opaque and the frame has reached its new shape. */
+.name-reel img.is-prev { z-index: 1; opacity: 1; animation: reel-out var(--reel-morph, 90ms) step-end forwards; }
+@keyframes reel-out { to { opacity: 0; } } /* held fully opaque, even if its own fade was cut short, then gone */
+.name-reel img.is-on { z-index: 2; opacity: 1; transition: opacity var(--reel-morph, 90ms) linear; }
+/* The first photo of each hover is placed at its size straight away. */
+.name-tip.is-snap { transition: opacity .16s, transform .45s var(--ease-out-expo); }
+.name-tip.is-snap .name-reel, .name-tip.is-snap .name-reel img { transition: none; }
+.geo-coords { display: block; margin-top: 4px; color: var(--marker-active); font-size: 11px; line-height: normal; text-align: center; font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) {
+  .exp-entry:hover { z-index: 1; transform: translateY(-2px); text-shadow: var(--shadow-float-text); }
+  .geo-trigger:hover { z-index: 1; top: -2px; text-shadow: var(--shadow-float-text); }
+  .exp-entry:hover .exp-date, .geo-trigger:hover .exp-date { opacity: 1; transform: translate(-50%, 0); }
+  .name-trigger:hover { z-index: 1; top: -2px; text-shadow: var(--shadow-float-text); }
+  .name-trigger:hover .name-tip { opacity: 1; transform: translate(-50%, 0); }
+}
+.exp-entry:focus-visible { z-index: 1; transform: translateY(-2px); text-shadow: var(--shadow-float-text); }
+.geo-trigger:focus-visible { z-index: 1; top: -2px; text-shadow: var(--shadow-float-text); }
+.exp-entry:focus-visible .exp-date, .geo-trigger:focus-visible .exp-date { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .exp-entry, .exp-entry:hover, .exp-entry:focus-visible { transform: none; transition: none; }
+  .geo-trigger, .geo-trigger:hover, .geo-trigger:focus-visible { top: 0; transition: none; }
+  .name-trigger, .name-trigger:hover { top: 0; transition: none; }
+  .exp-date, .name-tip, .name-tip.is-below { transition: opacity .16s; transform: translate(-50%, 0); }
+  .name-reel, .name-reel img, .name-reel img.is-on, .name-reel img.is-prev { transition: none; }
+  .name-reel img.is-prev { opacity: 0; animation: none; }
+}
+.edu-lines { white-space: nowrap; }
+/* Desktop: equal column areas with equal gaps. Four across once each column
+   can hold Education's longest line; below that, an even 2x2 grid. */
+@media (width >= 1180px) {
+  .about-content { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+}
+@media (801px <= width < 1180px) {
+  .about-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+}
+@media (600px <= width <= 800px) {
+  .ab-content--experience { grid-column: 1 / -1; }
+  .ab-content--tools { grid-column: 2; }
+}
+@media (width <= 599px) { .about-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+
+/* ---------- Color inversion ---------- */
+/* The round icon button, top right, centered on the primary ruler. Absolute, so it
+   takes no space and scrolls away with the header. */
+.invert-toggle { position: absolute; z-index: 5; top: 12px; right: 32px; border: .444px solid var(--hairline); }
+@media (width <= 480px) { .invert-toggle { right: 16px; } }
+/* One filter on the root flips every UI color, literal values included. Artwork is
+   flipped back so it keeps its own colors, and the map pin keeps its red. */
+html[data-invert] { filter: invert(1); }
+html[data-invert] .art, html[data-invert] .about-footer-trail, html[data-invert] .name-reel { filter: invert(1); }
+html[data-invert] .geo-pin { fill: #1ac9d2; } /* --pin, pre-inverted */
+/* View-transition snapshots render outside the root filter, so the viewer's shared
+   media snapshot (already flipped back) is flipped once more to show the real colors. */
+html[data-invert]::view-transition-image-pair(wm-media) { filter: invert(1); }
+/* Switching crossfades the old colors into the new ones. */
+html.is-inverting::view-transition { pointer-events: none; } /* clicks go straight through the fade */
+html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-out both; }
+@keyframes invert-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .work-grid-card, .work-grid-card--in, .work-grid-card--static { opacity: 1; transform: none; animation: none; transition: none; }
+  .work-grid-card--static:hover, .work-grid-card--static:active { transform: none; }
+  .nav-viewport[data-ready="true"][data-ease="true"] .active-container,
+  .nav-item-marker, .active-menu-chevron > svg, .nav-item-active-chevron > svg { transition-duration: .01ms; }
+  .art .k, .art .k i, .art .k::after { animation: none !important; }
+  .work-modal--entering, .work-modal--entering .wm-info, .work-modal--exiting { animation: none; }
+  ::view-transition-group(wm-media) { animation-duration: .001ms; }
+}
+</style>
+<script>try { if (localStorage.getItem('invert') === '1') document.documentElement.setAttribute('data-invert', ''); } catch (e) { /* storage blocked: original colors */ }</script>
+
+<button class="invert-toggle" type="button" id="invert-toggle" aria-label="Invert colors" aria-pressed="false">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill-rule="evenodd" d="M8 2.333a5.667 5.667 0 1 0 0 11.334A5.667 5.667 0 0 0 8 2.333Zm0 1a4.667 4.667 0 1 1 0 9.334 4.667 4.667 0 0 1 0-9.334Z" fill="#767676" stroke="#767676" stroke-width=".667"/><path d="M8 3.333a4.667 4.667 0 0 1 0 9.334Z" fill="#767676" stroke="#767676" stroke-width=".667"/></svg>
+</button>
+<header class="nav" id="primary-nav">
+  <div class="nav-wrapper">
+    <div class="ruler-lines" aria-hidden="true"></div>
+    <div class="nav-viewport" data-ready="false" data-ease="false" data-menu-open="false">
+      <div class="active-container" aria-hidden="true"></div>
+      <div class="nav-scroller">
+        <nav class="nav-content" aria-label="Primary navigation">
+          <div class="nav-brand-item nav-brand-item--active"><a href="#about" class="nav-brand nav-brand--active" aria-current="page" data-label="About"><span>About</span></a></div>
+          <div class="nav-brand-item"><a href="#design" class="nav-brand" data-label="Design"><span>Design</span></a></div>
+          <div class="nav-brand-item"><a href="#archive" class="nav-brand" data-label="Archive"><span>Archive</span></a></div>
+        </nav>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="works-page" id="design-view" hidden>
+  <header class="nav nav--full-width nav--has-active-menu works-filter-nav" id="filter-nav">
+    <div class="nav-wrapper">
+      <div class="ruler-lines" aria-hidden="true"></div>
+      <div class="nav-viewport" data-ready="false" data-ease="false" data-menu-open="false">
+        <div class="active-container active-container--menu">
+          <button class="active-menu-trigger" type="button" id="menu-trigger" aria-expanded="false" aria-haspopup="menu">
+            <span class="active-menu-label" id="menu-label">All</span>
+            <span class="active-menu-chevron" aria-hidden="true" data-settled="true"></span>
+          </button>
+          <div class="active-menu-options" role="menu" aria-label="Order work">
+            <button class="active-menu-option" type="button" role="menuitemradio" aria-checked="true" data-order="random" id="order-random">
+              <span class="active-menu-option-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M12.25 4.667V1.75H9.333M12.25 1.75 2.333 11.667M9.333 12.25h2.917V9.333m0 2.917-3.5-3.5M2.333 2.333 5.25 5.25" stroke="#6A6C6A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span>Random</span>
+            </button>
+            <button class="active-menu-option" type="button" role="menuitemradio" aria-checked="false" data-order="latest" id="order-latest">
+              <span class="active-menu-option-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 3.5V7l2.333 1.167M12.833 7A5.833 5.833 0 1 1 1.167 7a5.833 5.833 0 0 1 11.666 0Z" stroke="#6A6C6A" stroke-width="1.167" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span>Latest</span>
+            </button>
+          </div>
+        </div>
+        <div class="nav-scroller">
+          <nav class="nav-content" aria-label="Filter work" id="filter-list"></nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="page works-content" id="works-results" aria-label="Work">
+    <div class="work-grid" id="work-grid"></div>
+  </section>
+</main>
+
+<main class="page about-page" id="about-view">
+  <div class="about-content">
+    <div class="ab-content">
+      <h2 class="about-title"><span class="name-trigger">Vítězslav Richtr<span class="exp-date name-tip" aria-hidden="true"><span class="name-reel" id="name-reel"></span></span></span></h2>
+      <p class="about-description">A <span class="geo-trigger" tabindex="0" aria-describedby="geo-tip-cz">Czech Republic<span class="exp-date geo-tip" role="tooltip" id="geo-tip-cz"><svg class="geo-map" viewBox="0 0 100 56.2" width="100" height="56" role="img" aria-label="Map of the Czech Republic"><!-- Natural Earth 1:50m admin-0 (world-atlas 2.0.2), ETRS89-LAEA projection --><path d="M100,28.9L99.6,28.9L98.8,29.4L97.7,29.6L96.6,29.7L95.7,30.4L95,31.5L94.2,32.3L93.8,33L93.6,33.6L90.7,35.8L90.4,36.5L90.2,37.6L90.2,39L90.1,40.2L89.7,41L88.1,41.7L87.7,42L87.5,42.7L86.6,43.8L85.6,44.8L83.8,46.1L81.7,46.6L78.9,46.5L77.2,46.3L76.5,46.8L75.5,48.3L74.6,50.8L74.3,52.6L73.9,52.1L73,50.3L72.2,50.1L71.2,50.1L70.4,49.8L68.6,48.9L67.7,48.7L66.8,48.7L65.8,49.4L65.2,50.2L63,50.4L60.5,50.2L56.8,48L56,48.1L55,48.2L53.5,47.8L50.4,46.4L49,46.1L48.1,46.4L47.4,46.8L46.8,46.9L46.4,46.4L45.3,45.8L44.2,45.8L43.9,46.2L43.8,49.8L43.5,51.1L42,51.2L41.5,51.8L40.4,53.6L40.2,55.2L38.2,55.1L37.2,54.8L36.3,55.1L35.4,56.1L32.7,56.2L30.6,55.8L29.6,53.8L28.5,53L27.3,52.3L26.9,52.2L26.1,51.1L24.8,49.8L22.7,48L21.1,48.2L20.4,47.7L20.1,47L19.5,45.9L18.7,45L17.7,44.8L16.4,43.8L14.5,41.5L12.9,40L11.4,40.1L10.4,39.3L9.3,38.2L8.5,37.2L7.3,34.6L6.5,33.2L5.8,32.3L5,31.6L4.8,31L5.6,29.6L5.9,28.8L6.3,28.3L6.5,27.7L6.4,27.3L5.6,26L4.5,25L2.9,24.1L1.9,22.9L1.4,21.7L1.3,21.1L0.6,20.3L0,19L0,18.3L0.1,18L0.6,18L1.2,18.5L2.1,19.5L2.8,20.9L3.2,20.4L3.9,18.8L5.3,17L6.6,16L7.8,15.9L8.9,15.5L9.7,15L11.2,15.1L12.3,15.4L12.6,15.2L13.1,14.3L13.3,13.5L15.7,13L16.4,11.4L16.9,11.4L17.4,11.1L17.9,10.5L18.4,10.3L18.7,10.6L19.3,10.7L19.8,10.3L20.5,8.5L20.9,8.3L22.9,7.9L25.7,6.7L27.1,5.7L28.5,5.2L30,4.2L32.3,3.2L32.4,2.9L31.3,2.1L30.9,1.5L30.6,0.9L30.9,0.3L31.4,0.1L32.1,0.3L34.2,0.6L34.7,0.9L35,1.8L35.6,2.5L36,2.6L35.9,4L36.6,4.5L37.5,4.8L38.1,4.7L38.6,4.1L38.7,3.7L39.9,3.6L41.1,2.9L41.2,2L41,0.3L41.1,0L43,0.4L45,1L45.4,2.7L46,3.5L46.6,4.3L47.2,4.6L48.2,4.5L50.9,5.4L52.1,5.5L53.5,6.1L54.6,6.7L55.4,6.8L55.9,7.6L56.4,8.1L57.2,7.6L60.2,6.7L61.4,7.4L62.2,8.2L62.4,8.4L62.1,9.2L61.9,9.8L61.6,10.2L60.6,10.6L60,11.4L59.6,12.1L60,12.8L60.9,13.2L61.6,13.2L61.8,13.7L64,15.7L65.9,18.4L66.5,18.9L67.1,18.9L67.7,18.4L68.4,17.4L69.3,16.7L70,16.2L71.3,15.3L71.3,14.8L70,13L69.2,11.5L69.3,11.2L70.8,11.3L73.4,11.9L77.5,14.3L78.1,14.2L79.5,13.9L80.9,13.3L81.5,12.7L81.8,12.9L82.2,14.4L81.9,15.2L80.2,16.3L80.3,16.6L80.9,17.1L81.7,17.4L82.7,18.3L83.5,19.4L84.2,19.8L84.8,20L86.3,19.2L86.7,18.7L86.9,18.3L87.2,18.4L87.8,18.9L88,19.2L89.6,19.7L90.6,20.3L91.2,20.6L91.8,20.2L94.3,20.6L95.1,21L95.4,21.8L95.3,22.4L95.9,23.7L99.4,26.6L99.9,28.2Z"/><!-- Litoměřice, 50.53688121535362 N 14.131217676625836 E, same projection --><circle class="geo-pin" cx="29.39" cy="11.65" r="2.5"/></svg><span class="geo-coords">50.53688121535362, 14.131217676625836</span></span></span>-based designer with over 6 years of experience across sports, esports, digital media, and YouTube thumbnails. Currently available for new projects and collaborations.</p>
+    </div>
+    <div class="ab-content flipped ab-content--education">
+      <h2 class="about-title">Education</h2>
+      <p class="about-description"><span class="edu-lines">Litegra — High School Diploma in<br>Graphic Design &amp; Packaging<br>(82-41-M/05)</span></p>
+    </div>
+    <div class="ab-content ab-content--experience">
+      <h2 class="about-title">Experience</h2>
+      <p class="about-description"><span class="exp-entry" tabindex="0" aria-describedby="exp-date-1">SINNERS Esports: Senior Graphic Designer <span class="exp-date" role="tooltip" id="exp-date-1">Apr. 2022 – present</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-2">GMG Hockey: Sports Graphic Designer <span class="exp-date" role="tooltip" id="exp-date-2">Apr. 2024 – Jul. 2025</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-3">Streamers Clash: Digital &amp; Social Media Designer <span class="exp-date" role="tooltip" id="exp-date-3">Feb. 2025</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-4">Fortuna: Social Media Designer <span class="exp-date" role="tooltip" id="exp-date-4">Apr. 2025 – Jun. 2025</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-5">Prague Lions: Sports Graphic Designer <span class="exp-date" role="tooltip" id="exp-date-5">Jul. 2025 – Aug. 2025</span></span></p>
+    </div>
+    <div class="ab-content flipped ab-content--tools">
+      <h2 class="about-title">Tools</h2>
+      <p class="about-description">Photoshop<br>Illustrator<br>After Effects<br>Premiere Pro<br>Figma<br>Blender<br>AI Tools</p>
+    </div>
+  </div>
+  <footer class="about-footer" id="about-footer">
+    <div class="about-footer-trail" aria-hidden="true" id="about-trail"></div>
+    <div class="about-footer-content">
+      <div class="social-links">
+        <a class="social-link" href="mailto:contact@chilldesign.net" title="contact@chilldesign.net">Mail</a>
+        <a class="social-link" href="https://www.linkedin.com/in/chillldesign/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="social-link" href="https://www.behance.net/chilldesign" target="_blank" rel="noopener noreferrer">Behance</a>
+        <a class="social-link" href="https://x.com/chillldesign" target="_blank" rel="noopener noreferrer">X</a>
+      </div>
+      <div class="big-logo">
+        <svg id="wordmark" viewBox="0 -205 1416 254" role="img" aria-label="Vítězslav Richtr"><text x="0" y="0" font-size="254">Vítězslav Richtr</text></svg>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<main class="works-page" id="archive-view" hidden>
+  <section class="page works-content" aria-label="Archive">
+    <div class="work-grid" id="archive-grid"></div>
+  </section>
+</main>
+
+<div class="work-modal" id="work-modal" role="dialog" aria-modal="true" aria-labelledby="wm-title" hidden>
+  <button class="wm-close-button" type="button" id="wm-close" aria-label="Close project">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 8.943 3.138 13.805l-.943-.943L7.057 8 2.195 3.138l.943-.943L8 7.057l4.862-4.862.943.943L8.943 8l4.862 4.862-.943.943L8 8.943Z" fill="#767676" stroke="#767676" stroke-width=".667"/></svg>
+  </button>
+  <div class="wm-scroll">
+    <div class="wm-media">
+      <div class="wm-media-holder" id="wm-holder"><div class="wm-media-frame" id="wm-frame"></div></div>
+      <div class="project-media">
+        <p>Project media</p>
+        <header class="nav nav--full-width project-media-nav" id="media-nav">
+          <div class="nav-wrapper">
+            <div class="ruler-lines" aria-hidden="true"></div>
+            <div class="nav-viewport" data-ready="false" data-ease="false" data-menu-open="false">
+              <div class="active-container" aria-hidden="true"></div>
+              <div class="nav-scroller"><nav class="nav-content" aria-label="Project media" id="media-list"></nav></div>
+            </div>
+          </div>
+        </header>
+      </div>
+    </div>
+    <div class="wm-info">
+      <div class="wm-info-header">
+        <h2 class="wm-info-title" id="wm-title"></h2>
+        <p class="wm-info-year" id="wm-year"></p>
+        <div class="wm-info-categories" id="wm-cats"></div>
+      </div>
+      <div class="wm-info-content">
+        <p class="lg-text">Project info</p>
+        <p class="body-text" id="wm-desc"></p>
+      </div>
+    </div>
+  </div>
+  <div class="wm-footer">
+    <button class="arrow-button" type="button" id="wm-prev" aria-label="Previous project">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.219 7.333h8.114v1.334H5.22l3.576 3.576-.943.943L2.667 8l5.185-5.186.943.943-3.576 3.576Z" fill="#303030"/></svg>
+    </button>
+    <button class="arrow-button" type="button" id="wm-next" aria-label="Next project">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10.781 7.333 7.205 3.757l.943-.943L13.333 8l-5.185 5.186-.943-.943 3.576-3.576H2.667V7.333h8.114Z" fill="#303030"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CHEVRON = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 5.492 11.254 9.746l.825-.825L7.417 4.259a.59.59 0 0 0-.834 0L1.921 8.921l.825.825L7 5.492Z" fill="#0E0F0C"/></svg>';
+
+  /* ---------- Content ---------- */
+  // Published CMS content is injected into the page at build time (#site-content, see
+  // scripts/build.mjs). Without it (the claude.ai preview, a local file) the placeholder demo
+  // below is used, so the page always works on its own.
+  const CONTENT = (() => { try { return JSON.parse(document.getElementById('site-content')?.textContent || 'null'); } catch (e) { return null; } })();
+
+  // Filter categories, in display order: generated from the CMS categories and subcategories,
+  // or the demo list. A project's subcategories are stored as "Category/Subcategory", so the
+  // same name under two categories (e.g. Gaming) never mixes.
+  const FILTERS = CONTENT ? [{ label: 'All' }, ...CONTENT.categories.map(c => ({ label: c.title, mark: c.badge, subs: c.subs.map(x => x.title), subIcons: Object.fromEntries(c.subs.filter(x => x.icon).map(x => [x.title, x.icon])) }))] : [
+    { label: 'All' },
+    { label: 'Case studies', mark: 'C' },
+    { label: 'Esports', mark: 'E', subs: ['Counter Strike 2', 'Valorant'] },
+    { label: 'Sports', mark: 'S', subs: ['Hockey', 'American Football', 'Football'] },
+    { label: 'Social Media', mark: 'M', subs: ['Gaming'] },
+    { label: 'Thumbnails', mark: 'T', subs: ['IRL', 'Gaming'] },
+    { label: 'Posters', mark: 'P', subs: ['Movies'] },
+    { label: '3D', mark: '3' },
+    { label: 'Stream Overlays', mark: 'O' },
+  ];
+  const MARK = Object.fromEntries(FILTERS.filter(f => f.label !== 'All').map(f => [f.label, f.mark || f.icon]));
+  // Only categories that exist in the filter bar get a badge or a chip.
+  const shownCats = cats => cats.filter(c => c in MARK);
+
+  // Placeholder projects (demo only). Category mix and media counts mirror the original's 129 cards.
+  const B = 'Brand', Z = 'Components', PO = 'Posters', A = 'Animated', K = 'Kite', W = 'Web', I = 'Icons & Illos', P = 'Product', S = 'Swag', X = 'Explorations', C = 'Case studies';
+  const DEMO_PROJECTS = [
+    ['Halden Coffee', [B], 2024, 6, 'Identity for a neighbourhood roaster: wordmark, bag system and café signage.'],
+    ['Orro Studio', [B], 2023, 5, 'Mark and stationery for an architecture practice that works mostly in timber.'],
+    ['Mira Clinic', [B], 2022, 4, 'A calm, low-contrast identity for a family dental clinic.'],
+    ['Tallow & Fern', [B], 2025, 5, 'Packaging and brand guidelines for a small-batch soap maker.'],
+    ['Nordhaus Records', [B], 2021, 4, 'Logo and sleeve system for an independent vinyl label.'],
+    ['Pebble Bank', [B], 2024, 4, 'Brand refresh for a savings app aimed at teenagers and their parents.'],
+    ['Sola Tea', [B], 2023, 4, 'Colour-coded identity for a loose-leaf tea shop, one hue per region.'],
+    ['Kit UI Library', [Z], 2024, 8, 'Core components for a product team: inputs, toggles, sheets and empty states.'],
+    ['Form Patterns', [Z], 2023, 7, 'A reference set of form layouts with validation and error states.'],
+    ['Type Nights', [PO], 2022, 7, 'Poster series for a monthly type-design meetup.'],
+    ['Open Studio Series', [PO], 2023, 6, 'Posters announcing a year of open studio evenings.'],
+    ['Kite Brand Motion', [B, A, K], 2025, 8, 'Motion language for Kite: logo reveals, transitions and loading states.'],
+    ['Loop Studies', [A], 2024, 8, 'Short looping animations made to test easing curves.'],
+    ['Field Notes Site', [W], 2023, 4, 'Marketing site for a notebook maker, built around product photography.'],
+    ['Atlas Docs', [W], 2022, 3, 'Documentation site with a quiet reading layout and a searchable index.'],
+    ['Glyph Set 02', [I], 2024, 7, 'A 24px icon family drawn on a two-pixel stroke grid.'],
+    ['Tidy Tasks', [P], 2023, 6, 'A to-do app for shared households, from onboarding to weekly review.'],
+    ['Kite Merch', [K, S], 2024, 4, 'Stickers, tote bags and pins for the Kite team offsite.'],
+    ['Weather Concepts', [P, X], 2025, 4, 'Concepts for a weather app that explains forecasts in plain words.'],
+    ['Studio Tote', [S], 2022, 3, 'Screen-printed tote bags for a design studio anniversary.'],
+    ['Shape Play', [I, X], 2025, 3, 'Explorations in building illustrations from nine basic shapes.'],
+    ['Pulse Identity', [B, A], 2024, 3, 'An animated identity for a live-music listings service.'],
+    ['Cinema Lumen', [B, PO], 2023, 2, 'Identity and film-season posters for a single-screen cinema.'],
+    ['Lumen Seasons', [PO, B], 2023, 2, 'Season posters that extend the Cinema Lumen identity.'],
+    ['Animated Icons', [I, A], 2024, 2, 'Micro-animations for navigation icons.'],
+    ['Motion Tokens', [A, Z], 2025, 2, 'Duration and easing tokens, shown as interactive component demos.'],
+    ['Kite Landing', [W, A, K], 2025, 2, 'Launch page for Kite with scroll-linked product animation.'],
+    ['Kite Onboarding', [P, K, C], 2025, 1, 'Case study: reducing drop-off in the first five minutes of onboarding.'],
+    ['Orchard Market', [B, C], 2024, 1, 'Case study: rebranding a farmers market without losing its regulars.'],
+    ['Kite Savings Concept', [K, P, X], 2024, 1, 'An exploration of goal-based savings inside the Kite app.'],
+    ['Ferro Rebrand', [B, A, C], 2025, 1, 'Case study: an animated rebrand for a bicycle repair co-op.'],
+    ['Pebble Bank UI', [B, Z], 2024, 1, 'Carrying the Pebble Bank brand into the app component set.'],
+    ['Mono Experiments', [B, X], 2025, 1, 'Single-colour logo experiments made between projects.'],
+  ];
+
+  const PALETTES = [
+    ['#1d3b2a', '#f1ede4', '#e8703a'], ['#f3efe7', '#1b1b1b', '#e4572e'], ['#2a4bd7', '#ffffff', '#ffd23f'],
+    ['#111111', '#f5f5f5', '#9be564'], ['#f7d9c4', '#3b1f14', '#d1495b'], ['#dfe7ef', '#18324a', '#3e7cb1'],
+    ['#ffcf56', '#1f1f1f', '#ef476f'], ['#e9e3f5', '#2d1e4f', '#7b5cd6'], ['#c8e0cf', '#12351f', '#2f8f4e'],
+    ['#f25c3c', '#fff6ec', '#1e1e1e'], ['#0f2230', '#e7f0f7', '#5ec2e8'], ['#efe9dd', '#29261f', '#b88b4a'],
+  ];
+  const KITE_PALETTE = ['#ffe45c', '#15213b', '#2f6bff'];
+
+  const KIND_BY_CAT = { [B]: 'brand', [PO]: 'poster', [Z]: 'ui', [W]: 'web', [I]: 'icons', [S]: 'swag', [X]: 'blob', [P]: 'phone', [C]: 'phone', [A]: 'blob', [K]: 'brand' };
+  const ASPECTS = {
+    brand: [1, 4 / 5, 5 / 4, 1], poster: [3 / 4, 2 / 3, 4 / 5], ui: [4 / 3, 1, 5 / 4], web: [16 / 10, 4 / 3],
+    icons: [1, 5 / 4], swag: [1, 4 / 5], blob: [1, 5 / 4, 4 / 5], phone: [4 / 5, 3 / 4, 1],
+  };
+
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  // Every card (one per project media) and every project, from the CMS or the demo.
+  const PROJECTS = [], MEDIA = [], ARCHIVE = [];
+  if (CONTENT) loadContent(CONTENT);
+  else DEMO_PROJECTS.forEach(([name, cats, year, count, desc, subs = []], pi) => {
+    const project = { id: pi, name, cats, year, desc, subs, media: [] };
+    // Placeholder artwork style; categories without a mapping fall back to the default style.
+    const kind = KIND_BY_CAT[cats.find(c => c !== K && c !== A) || cats[0]] || 'blob';
+    const pal = cats.includes(K) ? KITE_PALETTE : PALETTES[pi % PALETTES.length];
+    for (let i = 0; i < count; i++) {
+      const seed = pi * 7 + i * 3;
+      const list = ASPECTS[kind];
+      const anim = cats.includes(A) || (seed % 7 === 2);
+      const m = { project, index: i, kind, seed, aspect: list[(pi + i) % list.length], anim, pal: i % 3 === 2 && !cats.includes(K) ? PALETTES[(pi + i) % PALETTES.length] : pal, order: MEDIA.length };
+      project.media.push(m);
+      MEDIA.push(m);
+    }
+    project.lead = project.media[0];
+    PROJECTS.push(project);
+  });
+  if (!CONTENT) ARCHIVE.push(...MEDIA); // demo Archive: the same items as Design → All
+
+  // CMS content → the same shapes the demo uses. f is a media file record from the build:
+  // images {i: asset hash, w, h, x: extension, c: crisp}, videos {v: file hash, x, w, h, p: poster
+  // image}, g: 0 = not shown as a grid card (viewer only).
+  function toProject(p, id) {
+    const project = { id, key: p.id, slug: p.slug, name: p.title || '', cats: p.cats || [], subs: p.subs || [], year: p.year || '', desc: p.desc || '', chips: p.chips || [], kind: p.kind, latest: p.latest, media: [] };
+    (p.media || []).forEach((f, index) => project.media.push({ project, index, file: f, aspect: f.w / f.h, width: f.w, height: f.h, grid: f.g !== 0, order: 0 }));
+    project.lead = project.media[0];
+    return project;
+  }
+  function loadContent(C) {
+    let order = 0;
+    C.projects.forEach((p, i) => {
+      const project = toProject(p, i);
+      if (!project.media.length) return;
+      PROJECTS.push(project);
+      project.media.forEach(m => { m.order = order++; if (m.grid) MEDIA.push(m); });
+    });
+    // Archive: its own items in the order you arranged them, then Design projects marked
+    // "Also show in Archive".
+    let n = PROJECTS.length;
+    (C.archive || []).forEach(a => {
+      if (a.ref != null) { const pr = PROJECTS.find(x => x.key === a.ref); if (pr) ARCHIVE.push(...pr.media.filter(m => m.grid)); return; }
+      const project = toProject({ ...a, cats: [], subs: [], chips: [] }, n++);
+      project.media.forEach(m => { m.order = order++; });
+      ARCHIVE.push(...project.media);
+    });
+  }
+
+  const multiply = (a, b) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * parseInt(b.substr(i, 2), 16) / 255).toString(16).padStart(2, '0')).join('');
+  function artHTML(m) {
+    const [bg, fg, ac] = m.pal;
+    const word = m.project.name.split(' ')[0];
+    const v = m.seed % 4;
+    let inner;
+    switch (m.kind) {
+      case 'brand': inner = `<div class="a-brand v${v}"><span class="m k"><i></i><i></i></span><span class="w">${esc(word)}</span></div>`; break;
+      case 'poster': inner = `<div class="a-poster k"><span class="t">${esc(m.project.name)}</span><span class="n"><span>No. ${String(m.index + 1).padStart(2, '0')}</span><span>${m.project.year}</span></span></div>`; break;
+      case 'ui': inner = `<div class="a-ui"><div class="r"><b></b><em class="${v % 2 ? 'on' : ''}"></em></div><div class="r"><b></b><em class="on k"></em></div><div class="f"></div><div class="btn">Continue</div></div>`; break;
+      case 'web': inner = `<div class="a-web"><div class="c"><i></i><i></i><i></i></div><div class="h k"><b>${esc(word)}</b><span></span></div><div class="g"><span></span><span></span><span></span></div></div>`; break;
+      case 'icons': inner = `<div class="a-icons k">${Array.from({ length: 9 }, (_, j) => `<i class="s${(j + m.seed) % 9}"></i>`).join('')}</div>`; break;
+      case 'swag': inner = `<div class="a-swag k"><span>${esc(m.project.name)}</span></div>`; break;
+      case 'phone': inner = `<div class="a-phone"><b>${esc(word)}</b><span class="card k"></span><span class="l"></span><span class="l s"></span><span class="cta"></span></div>`; break;
+      default: inner = `<div class="a-blob k"><i></i><i></i><i></i></div>`;
+    }
+    const neutral = m.kind === 'ui' || m.kind === 'web';
+    let style = neutral
+      ? `--bg:#eceeef;--fg:${fg};--ac:${ac};--bg2:${bg};--fg2:${fg}`
+      : `--bg:${bg};--fg:${fg};--ac:${ac}`;
+    // Brand marks: the second shape's multiply blend, precomputed. v0's half-disc sits on the fg
+    // disc; v2's dot shows through the ring onto the card (or onto nothing inside a rotating mark).
+    if (m.kind === 'brand' && (v === 0 || v === 2)) style += `;--m2:${v === 0 ? multiply(fg, ac) : m.anim ? ac : multiply(bg, ac)}`;
+    return `<div class="art${m.anim ? ' is-anim' : ''}" style="${style}">${inner}</div>`;
+  }
+
+  /* ---------- Dial: a scroll-snap strip centred under a ruler needle ---------- */
+  class Dial {
+    constructor(root, { onSelect, pill = true, onInteract } = {}) {
+      this.root = root;
+      this.wrapper = root.querySelector('.nav-wrapper');
+      this.viewport = root.querySelector('.nav-viewport');
+      this.scroller = root.querySelector('.nav-scroller');
+      this.content = root.querySelector('.nav-content');
+      this.pill = pill ? root.querySelector('.active-container') : null;
+      this.onSelect = onSelect;
+      this.onInteract = onInteract; // user clicks an item, or drags/scrolls a new item under the needle
+      this.active = 0;
+      this.programmatic = false;
+      this.settleTimer = 0;
+      this.bindDrag();
+      this.scroller.addEventListener('scroll', () => this.onScroll(), { passive: true });
+      this.content.addEventListener('click', e => {
+        if (this.suppressClick) { e.preventDefault(); e.stopPropagation(); this.suppressClick = false; return; }
+        const item = e.target.closest('.nav-brand-item');
+        if (!item) return;
+        this.onInteract?.();
+        const i = this.items.indexOf(item);
+        if (e.target.closest('a')) e.preventDefault();
+        if (i === this.active) { this.onActiveClick?.(i); return; }
+        this.select(i, { smooth: true, notify: true });
+      });
+    }
+    // Items and their measurements are cached: scroll events only read scrollLeft. The cache
+    // refreshes when the item list is replaced (the viewer's media strip) and on every layout().
+    get items() {
+      if (!this._items?.length || !this._items[0].isConnected) { this._items = [...this.content.querySelectorAll('.nav-brand-item')]; this._geo = null; }
+      return this._items;
+    }
+    measure() {
+      const items = this.items;
+      this._geo = { half: this.scroller.clientWidth / 2, centers: items.map(el => el.offsetLeft + el.offsetWidth / 2), widths: items.map(el => el.offsetWidth) };
+      return this._geo;
+    }
+    get geo() { this.items; return this._geo || this.measure(); }
+    layout() {
+      const items = this.items;
+      if (!items.length || !this.scroller.clientWidth) return;
+      const half = this.scroller.clientWidth / 2;
+      this.content.style.paddingLeft = `${half - items[0].offsetWidth / 2}px`;
+      this.content.style.paddingRight = `${half - items[items.length - 1].offsetWidth / 2}px`;
+      this.measure();
+      this.viewport.dataset.ready = 'true';
+      this.lastTick = this.active;
+      this.pillWidth = null;
+      this.setPill(this.active);
+      this.scrollTo(this.active, false);
+    }
+    center(i) { return this.geo.centers[i]; }
+    scrollTo(i, smooth) {
+      const left = this.center(i) - this.geo.half;
+      if (Math.abs(this.scroller.scrollLeft - left) < 1) { this.settle(); return; }
+      this.programmatic = true;
+      this.setSettled(false);
+      this.scroller.scrollTo({ left, behavior: smooth && !REDUCED ? 'smooth' : 'instant' });
+    }
+    setPill(i) {
+      if (!this.pill) return;
+      const w = this.geo.widths[i] + 20;
+      if (w !== this.pillWidth) { this.pillWidth = w; this.pill.style.width = `${w}px`; }
+    }
+    setSettled(on) {
+      if (on === this.settled) return;
+      this.settled = on;
+      this.root.querySelectorAll('.nav-item-active-chevron').forEach(c => { c.dataset.settled = String(on); });
+    }
+    mark(i) {
+      this.items.forEach((el, j) => {
+        const on = j === i;
+        el.classList.toggle('nav-brand-item--active', on);
+        const btn = el.querySelector('.nav-brand');
+        btn.classList.toggle('nav-brand--active', on);
+        if (btn.tagName === 'A') { on ? btn.setAttribute('aria-current', 'page') : btn.removeAttribute('aria-current'); }
+        else btn.setAttribute('aria-pressed', String(on));
+      });
+    }
+    select(i, { smooth = true, notify = false } = {}) {
+      this.viewport.dataset.ease = 'true';
+      const changed = i !== this.active;
+      this.active = i;
+      this.lastTick = i;
+      this.mark(i);
+      this.setPill(i);
+      this.scrollTo(i, smooth);
+      if (changed && notify) this.onSelect?.(i);
+    }
+    nearest() {
+      const { half, centers } = this.geo, mid = this.scroller.scrollLeft + half;
+      let best = 0, dist = Infinity;
+      centers.forEach((c, i) => { const d = Math.abs(c - mid); if (d < dist) { dist = d; best = i; } });
+      return best;
+    }
+    onScroll() {
+      if (!this.programmatic) {
+        const n = this.nearest();
+        this.viewport.dataset.ease = 'true';
+        this.setPill(n);
+        this.setSettled(false);
+        // The user is moving the slider: click each time a new item reaches the needle.
+        if (n !== this.lastTick) { this.lastTick = n; this.onInteract?.(); }
+      }
+      clearTimeout(this.settleTimer);
+      this.settleTimer = setTimeout(() => this.settle(), 140);
+    }
+    settle() {
+      if (this.dragging) return;
+      const wasProgrammatic = this.programmatic;
+      this.programmatic = false;
+      if (!wasProgrammatic) {
+        const n = this.nearest();
+        if (n !== this.active) { this.select(n, { smooth: true, notify: true }); return; }
+        this.setPill(n);
+      }
+      this.setSettled(true);
+    }
+    bindDrag() {
+      let startX = 0, startLeft = 0, moved = false;
+      // Links and images start the browser's own drag-and-drop, which cancels the pointer; keep the slider draggable.
+      this.wrapper.addEventListener('dragstart', e => e.preventDefault());
+      // Window listeners exist only for the length of a drag, not on every pointer move page-wide.
+      const onMove = e => {
+        const dx = e.clientX - startX;
+        if (!moved && Math.abs(dx) > 4) { moved = true; this.wrapper.dataset.dragging = ''; this.programmatic = false; }
+        if (moved) this.scroller.scrollLeft = startLeft - dx;
+      };
+      const onUp = () => {
+        removeEventListener('pointermove', onMove);
+        removeEventListener('pointerup', onUp);
+        if (!this.dragging) return;
+        this.dragging = false;
+        if (moved) {
+          this.suppressClick = true;
+          setTimeout(() => { this.suppressClick = false; }, 0);
+          delete this.wrapper.dataset.dragging;
+          this.settle();
+        }
+      };
+      this.wrapper.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        this.dragging = true; moved = false;
+        startX = e.clientX; startLeft = this.scroller.scrollLeft;
+        addEventListener('pointermove', onMove);
+        addEventListener('pointerup', onUp);
+      });
+    }
+  }
+
+  /* ---------- Filter nav ---------- */
+  const filterList = document.getElementById('filter-list');
+  filterList.innerHTML = FILTERS.map((f, i) => {
+    const marker = f.mark ? `<div class="nav-item-marker" aria-hidden="true">${f.mark}</div>` : f.icon ? `<div class="nav-item-marker" aria-hidden="true">${f.icon}</div>` : '';
+    const extra = i === 0 ? ' aria-haspopup="menu" aria-expanded="false"' : '';
+    return `<div class="nav-brand-item${marker ? ' nav-brand-item--marked' : ''}${i === 0 ? ' nav-brand-item--active' : ''}">${marker}<button class="nav-brand${i === 0 ? ' nav-brand--active' : ''}" type="button" id="filter-${i}" aria-pressed="${i === 0}" aria-label="${esc(f.label)}" data-label="${esc(f.label)}"${extra}><span>${esc(f.label)}</span></button><span class="nav-item-active-chevron" aria-hidden="true" data-settled="${i === 0}">${CHEVRON}</span></div>`;
+  }).join('');
+  document.querySelector('#filter-nav .active-menu-chevron').innerHTML = CHEVRON;
+
+  const state = { filter: 'All', sub: null, order: 'random', list: [] };
+  const primary = new Dial(document.getElementById('primary-nav'), { onSelect: i => showView(PRIMARY_VIEWS[i]), onInteract: () => playClick() });
+  primary.active = 0;
+  const PRIMARY_VIEWS = ['about', 'design', 'archive'];
+  const filterDial = new Dial(document.getElementById('filter-nav'), {
+    onInteract: () => playClick(),
+    onSelect: i => { closeMenu(); state.filter = FILTERS[i].label; state.sub = null; document.getElementById('menu-label').textContent = state.filter; renderGrid(); },
+  });
+
+  /* ---------- Order menu ---------- */
+  const filterViewport = document.querySelector('#filter-nav .nav-viewport');
+  const menu = document.querySelector('#filter-nav .active-container--menu');
+  const trigger = document.getElementById('menu-trigger');
+  // Subcategory icons: 14px line icons drawn like the Random/Latest ones (same grey, round caps/joins).
+  // Counter Strike 2 and Valorant use their official logo silhouettes, traced and filled in the same grey.
+  const SUB_ICONS = {
+    'Hockey': '<path d="M1.75 4.8c0-1.2 2.35-2.2 5.25-2.2s5.25 1 5.25 2.2-2.35 2.2-5.25 2.2-5.25-1-5.25-2.2Z"/><path d="M1.75 4.8V9c0 1.2 2.35 2.2 5.25 2.2s5.25-1 5.25-2.2V4.8"/>',
+    'American Football': '<path d="M2.6 11.4C2 7.3 7.3 2 11.4 2.6 12 6.7 6.7 12 2.6 11.4Z"/><path d="M5.3 8.7l3.4-3.4M5.9 6.9l1.2 1.2M7 5.8l1.2 1.2"/>',
+    'Football': '<circle cx="7" cy="7" r="5.25"/><path d="M7 5.1 8.8 6.4 8.1 8.5H5.9L5.2 6.4 7 5.1Z"/><path d="M7 5.1V1.8M8.8 6.4l3.2-1M8.1 8.5l2 2.8M5.9 8.5l-2 2.8M5.2 6.4 2 5.4"/>',
+    'Counter Strike 2': '<path fill="#6A6C6A" stroke="none" fill-rule="evenodd" d="M0.52 13.91C0.48 13.84 0.49 13.80 0.67 13.49C0.88 13.12 0.93 12.93 0.85 12.78C0.80 12.66 0.77 12.74 1.30 11.62C2.08 9.95 2.13 9.87 2.53 9.56L2.74 9.40L2.78 9.14C2.81 8.99 2.86 8.54 2.90 8.14L2.96 7.40L3.10 7.39C3.27 7.37 3.27 7.38 3.47 6.85C3.61 6.48 3.66 6.39 3.77 6.30C3.87 6.22 3.92 6.13 4.00 5.91C4.13 5.55 4.13 5.57 3.90 5.43L3.71 5.30L3.91 4.74C4.02 4.42 4.14 4.07 4.18 3.96L4.25 3.76L4.45 3.76L4.65 3.76L4.91 3.20C5.43 2.11 5.78 1.75 6.33 1.75C6.55 1.75 6.56 1.74 6.62 1.64C6.68 1.53 6.68 1.53 6.52 1.43C6.43 1.37 6.41 0.77 6.50 0.58C6.77 0.03 7.47 -0.13 8.14 0.21C8.40 0.34 8.69 0.66 8.73 0.86C8.74 0.92 8.78 0.97 8.83 0.99C8.92 1.02 8.93 1.07 8.88 1.25C8.86 1.32 8.83 1.43 8.81 1.51C8.78 1.64 8.77 1.65 8.65 1.65C8.54 1.65 8.52 1.66 8.52 1.71C8.52 1.78 8.54 1.78 10.45 1.78L12.39 1.78L12.48 1.66C12.59 1.52 12.63 1.54 12.63 1.75L12.63 1.91L13.08 1.91L13.52 1.91L13.52 2.01L13.52 2.11L13.08 2.11L12.63 2.11L12.63 2.32L12.63 2.54L11.51 2.54L10.39 2.54L10.37 2.63C10.31 2.91 10.29 2.99 10.24 3.08C10.19 3.18 10.19 3.21 10.27 3.55C10.39 4.04 10.41 4.00 10.04 4.08C9.54 4.20 9.53 4.20 9.49 4.01C9.44 3.79 9.43 3.79 9.29 4.13C9.14 4.50 9.11 4.53 8.89 4.61C8.61 4.71 8.51 4.70 8.17 4.51L7.88 4.34L7.75 4.48L7.62 4.61L7.71 4.73L7.80 4.84L7.45 5.49L7.11 6.14L6.98 6.15L6.86 6.16L6.88 6.52C6.90 6.79 6.92 6.88 6.97 6.93C7.03 7.01 7.78 8.30 8.10 8.89C8.29 9.26 8.30 9.27 8.30 9.53L8.30 9.80L7.73 11.13C7.16 12.47 7.16 12.47 6.96 12.67L6.76 12.87L6.86 13.02C7.00 13.22 7.00 13.22 7.42 13.34C7.68 13.42 7.79 13.47 7.79 13.50C7.80 13.61 7.78 13.66 7.70 13.74C7.55 13.90 7.28 13.93 6.28 13.93L5.42 13.93L5.42 13.84C5.42 13.72 5.51 13.15 5.53 13.11C5.58 13.04 5.83 12.06 5.96 11.44L6.11 10.77L6.41 10.24C6.57 9.95 6.70 9.70 6.70 9.69C6.70 9.67 6.64 9.62 6.56 9.58C6.40 9.49 6.17 9.20 5.69 8.49C5.32 7.92 5.32 7.92 5.21 7.95C5.15 7.97 5.04 8.18 4.60 9.15C4.31 9.80 4.03 10.38 3.98 10.44C3.93 10.51 3.43 11.09 2.88 11.74L1.88 12.92L1.84 13.39C1.79 14.05 1.85 14.00 1.14 14.00L0.55 14.00L0.52 13.91Z"/>',
+    'Valorant': '<path fill="#6A6C6A" stroke="none" fill-rule="evenodd" d="M4.67 12.72C4.60 12.68 0.06 7.04 0.02 6.93C0.01 6.90 0.00 5.80 0.00 4.08C0.00 1.07 -0.01 1.20 0.11 1.26C0.15 1.27 9.25 12.63 9.25 12.66C9.25 12.67 9.24 12.69 9.22 12.71C9.20 12.76 9.15 12.76 6.97 12.76C4.97 12.76 4.74 12.75 4.67 12.72ZM7.90 8.85C7.89 8.84 7.88 8.81 7.88 8.78C7.88 8.73 13.82 1.29 13.89 1.26C14.01 1.20 14.00 1.07 14.00 4.09C14.00 6.56 14.00 6.89 13.97 6.95C13.91 7.07 12.54 8.76 12.46 8.81L12.39 8.86L10.15 8.86C8.92 8.86 7.90 8.85 7.90 8.85Z"/>',
+    'Gaming': '<path d="M4.3 4.3h5.4a2.6 2.6 0 0 1 2.5 2l.6 2.9a1.4 1.4 0 0 1-2.4 1.2L9.2 9H4.8l-1.2 1.4a1.4 1.4 0 0 1-2.4-1.2l.6-2.9a2.6 2.6 0 0 1 2.5-2Z"/><path d="M4.4 5.9v1.8M3.5 6.8h1.8"/><path d="M9.3 6.4h.01M10.5 7.4h.01"/>',
+    'IRL': '<circle cx="7" cy="4.2" r="2.2"/><path d="M2.9 12.2c0-2.3 1.8-4.1 4.1-4.1s4.1 1.8 4.1 4.1"/>',
+    'Movies': '<path d="M1.9 6.2h10.2v5.2a.8.8 0 0 1-.8.8H2.7a.8.8 0 0 1-.8-.8V6.2Z"/><path d="M1.9 6.2 1.5 4a.7.7 0 0 1 .6-.8l8.8-1.5a.7.7 0 0 1 .8.6l.3 1.7-10.1 2.2"/><path d="M4.4 3.1l1.3 2.1M7.5 2.6l1.3 2.1"/>',
+  };
+  const subIcon = sub => {
+    const url = FILTERS.find(f => f.label === state.filter)?.subIcons?.[sub];
+    if (url) return `<img src="${esc(url)}" width="14" height="14" alt="" draggable="false">`;
+    return `<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><g stroke="#6A6C6A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${SUB_ICONS[sub] || ''}</g></svg>`;
+  };
+  const menuOptions = menu.querySelector('.active-menu-options');
+  function buildSubOptions() {
+    menuOptions.querySelectorAll('[data-sub]').forEach(o => o.remove());
+    const subs = FILTERS.find(f => f.label === state.filter)?.subs || [];
+    const first = document.getElementById('order-random');
+    subs.forEach(sub => {
+      const opt = document.createElement('button');
+      opt.className = 'active-menu-option';
+      opt.type = 'button';
+      opt.setAttribute('role', 'menuitemradio');
+      opt.setAttribute('aria-checked', String(state.sub === sub));
+      opt.dataset.sub = sub;
+      opt.innerHTML = `<span class="active-menu-option-icon" aria-hidden="true">${subIcon(sub)}</span><span>${esc(sub)}</span>`;
+      menuOptions.insertBefore(opt, first);
+    });
+  }
+  function openMenu() {
+    buildSubOptions();
+    menu.classList.add('active-container--menu-open');
+    filterViewport.dataset.menuOpen = 'true';
+    trigger.setAttribute('aria-expanded', 'true');
+    menu.querySelector('[aria-checked="true"]').focus({ preventScroll: true });
+  }
+  function closeMenu(focus) {
+    if (!menu.classList.contains('active-container--menu-open')) return;
+    menu.classList.remove('active-container--menu-open');
+    filterViewport.dataset.menuOpen = 'false';
+    trigger.setAttribute('aria-expanded', 'false');
+    filterDial.setPill(filterDial.active);
+    if (focus) filterDial.items[filterDial.active].querySelector('.nav-brand').focus({ preventScroll: true });
+  }
+  filterDial.onActiveClick = () => openMenu();
+  trigger.addEventListener('click', () => closeMenu(true));
+  menuOptions.addEventListener('click', e => {
+    const opt = e.target.closest('[data-sub]');
+    if (!opt) return;
+    state.sub = state.sub === opt.dataset.sub ? null : opt.dataset.sub;
+    closeMenu(true);
+    renderGrid();
+  });
+  menu.querySelectorAll('[data-order]').forEach(opt => opt.addEventListener('click', () => {
+    menu.querySelectorAll('[data-order]').forEach(o => o.setAttribute('aria-checked', String(o === opt)));
+    state.order = opt.dataset.order;
+    closeMenu(true);
+    renderGrid();
+  }));
+  document.addEventListener('pointerdown', e => { if (!menu.contains(e.target)) closeMenu(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(true); });
+
+  /* ---------- Click sound ---------- */
+  // Plays the supplied click (embedded unchanged) on real user actions only: clicking About /
+  // Design / Archive, a filter or a dropdown button, and moving a navigation slider by hand
+  // (see Dial's onInteract). Hovering and pointer movement never play it. The clip is decoded
+  // at load; audio output starts on the visitor's first click, tap or key press, as browsers require.
+  const CLICK_MP3 = 'SUQzAwAAAAAALlRZRVIAAAAFAAAAMjAyNlRFTkMAAAAVAAAATEFNRSBpbiBGTCBTdHVkaW8gMjH/+uBscZQAAAirgrhlMeACAAANIKAAAT1t9xK5vgAAAAA0gwAAAIQAAAAAQG8OZmfwCACA6F8AAPC+CY7lwAQBhyQQyIKfZ2w5DoaycIxTmm5D4ByByJEDIMQ7xNzjHIAaAaBggBAHxEiFjjUwhAmB8gOgVitIOLmhcismVisiaY0+h6jsn2eAyTMZzqNsQ9zbFZMny3mWuB6zLXBoIQuyDkvXg1Y/14nB0L5ByXrwasf7cWw6G0t5c10LeWNuORQNZbzLbidmXCQxUSnOdcI51HIrIkqfUdiDmXCQxkby3lzc2Nn3TMN+r1erIkr9/Z5Mp1YySv4+GBkhoYqJVe/kTjJKhiolV7+ROKCChjJK/jyKxWVVjJm98PHmqU/+KUpf+mvn0fx8UpmHHwr4+HkTL9/hXx8PImX7PHjoQAAAAJJGHEBjqAZ2sPqKgQGMDPBg3hdNkDzZeYAKCmgQAHSQhnsqaoQGa6pjYUEwdOGmE0oMTXKHM2qgHAsu8YiGhQWjEJCNdu0xqYTGKAMXKQxMADJBGMhDQMFhr1/nK2uZ/H5sgvmvTYchPwOfQ8eTNhkMlBAwKAzMAwHQ6YXPxsZMmvBwYCK5vISGCzIYeHZCeAwHGIxIYfAbXlVQcDzCYJViMYiQxkWjDxBMaHACg0IWQBAIwDjBoiMVlAw0ATHoqSsT9MFgtIMxSITCYDgYlAZMhDIQ6MjiAwYIh0cGQRMYnCRgEBmExkYlMBggNgUDGGQgY5FIKE7sGNRGJBdrhiMMgoLyowMMjDI+MehICDAxmJDD4QMCAwwaLjD4OUfQ6GCxRDMAAkHO2nsisYZB4OA73mBQGAgOr9CWWXT7gsv+FwAYJABg0KJMl9DBISLOpMAUHGAAKGAlgqQwsBmVNOiVSOS+NQ8n2yRaa10FIZcctY2lOWgTooi8CRAjAwMA4CBKigUAJgIAqcJUgQBoAYiXtAABdphL/UmdNFq9qrS5Y029e8ipEhGaQwpgySB2kNMU3iT8IpvPSIA110f/////4EAqlTrhQBoZKXIyoCi7TM0bi2zV1pFwkfokj0XK9LnmBgXWhqleAAAAAAFXKa8/7qGEw3mGSUmDhvGNIeGVB/mGIvmdCYmQCfGPYXmPjDGnYgBQCy7Rw06ZvsNGkkSbMG5jwcmaICbQO5kYWpWmRFyavcBmsLBgPMZMEAJY16qAhhmlJefi+Jxd1GryoYKHYkYB4EGHR0YzBUXX0X0MFggwSAQAES0ijiDBhcCBgdMGCcwYDzERbM9HkyoVzLBBMZBkwYGTFw5RlMIBFeiyjCIOBARWwYeH5i4GiMEBcNhAlMLAUwOBjCgtMZCkw0FSoGjBgfMjEkxcMTIgxMIBEw0DQCFjBoUMYigEA0w8GxIGiED/+uJsKPd2gP63gj7Xd4AAAAANIOAAATgGCOlO71FIAAA0gAAABMYVBgBAQKAZhQDigDBwKEYOMTh4wmGjEoQAIGBoDMEAEwQDTBIGMBgBVcwMBzCQTMCAMBAUiAqaZdJlrGQECUEoOArdlYkZk4aNLYtkAgEgCLlKxMynHdcJh0PR2kjMVdBAMgGAwCZ04y7qZhr/MybG11W1OVE1AK117nCtMpXKnSzmBZxoiNxZJUSRS1noSFQCq+UWdALgIGgAeBRMBktlptncZiRfqbgNirTFYBQAtgKwA+zWH6jhf5u0aW/qmyrS+3u/3HOxcmt3rGeqC9KdYV9fukwvU+VDdnKafzvYVaCkzt0ONyms2AL1wU42iQsHZUfHQOBwtIYmLwtmHwAGMI5GGxym0BWnAlrmcQUm4MnGmJSGGxamKCGBneGmRdmaCfgI0RIpzgHkzgnMSNQg9CoEYKaGtlxkYcY+JGFDpkRWZArm6DZpJQLKJiEidIlmcDoiHDEwoDDo8AoRFgcAx8BRQdBTIB0xFONTDjEFk0YIBQEJC5jBiY4ynHJpqRCCkUyEyMXPAxMEiIsCZiYWChsOGGKgwMZ0EIgBjlJnJIsABBkGrjhjBQCmSKBUjwMxEaY26BEYDgTKChAzMadAJIwhoaBGKMCAQYsGSgguFFh4MHEyJzYcVMkUFg6MJfcBBwsJThT7UoByVYZASATqOKmady2VSygeAoSkDHbRTxcRprql9FNpEDAjzI0LsYuNAZKl6qpAalTP0Qku7TwoGuKpWivVcZ+mWp+OC8kFSKOoCGHl6i8zCG3dqGU6ofaOyJYHlA+jBbECrsbnLF1PO3kPT6136bHFnWXLF2svy4NPK4ObktGKOw6ivZpfzXHvlawjd1GUMWSS9rModhbjI11t++8D1WVwy3sOuWul0XLhqgaw5LK4tJG5367fu1DcreJrVAueo9VMQU1FMy45OS41VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVWEXNLLN9IkTB0Slz/iMBBgW70pecwhhIu04V8NPbzvt05IgQBgVuNEADHRDrsAw+YUMDQipk/UzBoiKnQc4OHAMUNECk1QQsBzSRjfuxhaZnsZM+b+sY66ZxAXGHgRlwZwVAiMiXgAADYmDPAAb0NOVNeqHqZn0JMmEg5oy5ijQoELsmACAUURASwON0RCDxiQZhj5sAJkipbwCkzNszjGjBmTUgwo+MYhBT0+VhF0YiABeEDYirN1wyzAe8UiH0CYshkPG6GPbA2hE8YQHV2yFsjMAT5XMB2FoGmMAqFlGCmQEJwI1hSUyjTGPIqx6RvwV4YJylywo//ribBg/fAD9PIM8a3rL+AAADSAAAAE2gg7dTWsTwAAANIAAAAQykEAJABVMsqzVVpIOFxEgBkJVpEag4ydW4QIruAgSfDX6AMYdRmy4UMEImPLHh5mTD0lY8yNs7IFZxQGDIdeFYdnSeS022iSrKzrQemO9yV8OKXsVXC+zPIb6nMx1HGPtDZG9zvoD1hl4JjrFbOsJE26M+jDNqB+oCf+UutTyGtlnGr1mWP3KJmW2bMvpJDKpiLvRK594JiRxK7G47FKZ4Iejc7GbVzOJz0NSzUPSlZUm5JXGkhABAwlXKVJflAUX+MCAL3GMQmcFpI4pyrQBx5IQ2dAWStSTuMSGGgxc0BBSzpll5p0w0bMYHHQgQLMsrNYNMm+NySQaMaMQliQUwJADGkTi8SYTYCzyXTgyFsIAEmSMmeRmPIGnUES8zz86VM3h0xyM4E03AEyCk0gsQkChGYg6Z4iDgJckCBTAgkJ5lCoWDDyIzjUDUTBhnvMIrNojCCqUxiwQoTM8LAqY2rIyg0wQkyAExb46842qQ2Mo7+Q3rYzyMzxszRUswZcwRCmWt2WHMSsOPON+aY+FRhmSg8OAgsmGGMRmiLgYKDpf1SKmSs5kWAjNSlrci7yazcgKQ0qMA0uVKlLpWtECBLioSXnLUq8LLLjUBZgAQIbK2lqTAFDWMRZLUyFLQoJiyxZItskU40ElzTMlHLiE4wgLbJhQe7KlJZ5TlYVdqpXFWiXJas5MchTAUJLJAKQFGTGWFL+o+v4DRAJTJnCcZnwFEup/oersBQkp0zcO1LVWYS+Ws8L9VZhhzzOy5L+yF9ZyXper1cKLtZcWnay11/ZyefWKyqo/0ifV3aSNRp2odxVMQU1FMy45OS41VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/64mwEWgAP+jWEIBMYZfAAAA0gAAABAAABpAAAACAAADSAAAAEBVqi/yRqsy+2YMzZ4xtRpN5WdVRdanCulhWZNjg2PP615UqPSCElAWBjg0CCS6qi52UNLZgp2slRpebOG/bVyn1jlS9CmmqDIJRUBIMkEQgSlVmUdW0m6h8WBlUgyYlKKARXTMVEulwo/auxRvl0pfIgofIvpKp/KJsIYWxhR9OxP9N1NpbbIGtuw+7wMZUVTsUzT4RqLwlzhwKLidyibCmErBJaocioMsEHSFUaDCX6li/3MkcxAUExCLwmHn1gqP0NNFXeZyrcoarMrOqixho7dHjbI1VTpR1RVRxaa6FPrVYczFsj4PHAENxinqTdAmSoSGw2w2xkxqTISRyFI1A8NY4DuUB2EkrFNDOF6I+MToulJCQ8vTcq00nWG5ZEoORUJo0jQPZIP1i9hDSpk6x+J6szP1XMpkNiCrx6JQSgsF4SFhHyYgpqKZlxyclxqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqTEFNRTMuOTkuNaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+uJs+10AD/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABExBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkxBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//ribPtdAA/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/64mz7XQAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuOTkuNaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqTEFNRTMuOTkuNaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+uJs+10AD/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABExBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkxBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//ribPtdAA/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/64mz7XQAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuOTkuNaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqTEFNRTMuOTkuNaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+uBso14AD/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABExBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+uJs+10AD/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABExBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkxBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//ribPtdAA/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/64mz7XQAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuOTkuNaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqTEFNRTMuOTkuNaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+uJs+10AD/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABExBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkxBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//ribPtdAA/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/64mz7XQAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuOTkuNaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqTEFNRTMuOTkuNaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+uJs+10AD/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABExBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkxBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//ribPtdAA/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/64mz7XQAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuOTkuNaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqTEFNRTMuOTkuNaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+uBso14AD/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABExBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+uJs+10AD/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABExBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkxBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//ribPtdAA/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/64mz7XQAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuOTkuNaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqTEFNRTMuOTkuNaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+uJs+10AD/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABExBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkxBTUUzLjk5LjWqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq';
+  const CLICK_VOLUME = 1; // the file is already quiet (peak about -36 dBFS)
+  let audioCtx = null, clickBuffer = null, clickVoice = null;
+  try {
+    const bytes = Uint8Array.from(atob(CLICK_MP3), c => c.charCodeAt(0));
+    new OfflineAudioContext(2, 1, 44100).decodeAudioData(bytes.buffer).then(buf => { clickBuffer = buf; }, () => {});
+  } catch (e) { /* no Web Audio: stay silent */ }
+  function unlockAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx?.state === 'suspended') audioCtx.resume().catch(() => {});
+  }
+  addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+  addEventListener('keydown', unlockAudio, { capture: true });
+  function playClick() {
+    if (!audioCtx || !clickBuffer) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    try { clickVoice?.stop(); } catch (e) { /* already ended */ } // restart, never overlap
+    const voice = audioCtx.createBufferSource();
+    const gain = audioCtx.createGain();
+    voice.buffer = clickBuffer;
+    gain.gain.value = CLICK_VOLUME;
+    voice.connect(gain).connect(audioCtx.destination);
+    voice.start();
+    clickVoice = voice;
+  }
+  // Every button in the open filter dropdown: subcategories, Random, Latest and the header.
+  menu.addEventListener('click', e => { if (e.target.closest('button')) playClick(); });
+
+  /* ---------- Color inversion ---------- */
+  const invertToggle = document.getElementById('invert-toggle');
+  const isInverted = () => document.documentElement.hasAttribute('data-invert');
+  function setInverted(on) {
+    document.documentElement.toggleAttribute('data-invert', on);
+    invertToggle.setAttribute('aria-pressed', String(on));
+    try { if (on) localStorage.setItem('invert', '1'); else localStorage.removeItem('invert'); } catch (e) { /* not remembered */ }
+  }
+  let invertFade = null;
+  invertToggle.setAttribute('aria-pressed', String(isInverted()));
+  invertToggle.addEventListener('click', () => {
+    const on = !isInverted();
+    if (!document.startViewTransition || REDUCED) return setInverted(on);
+    document.documentElement.classList.add('is-inverting');
+    const t = invertFade = document.startViewTransition(() => setInverted(on));
+    t.finished.finally(() => { if (invertFade === t) document.documentElement.classList.remove('is-inverting'); });
+  });
+
+  /* ---------- Grid ---------- */
+  const grid = document.getElementById('work-grid');
+  let shuffled = null;
+  function orderedMedia() {
+    // Latest: newest first (the CMS pre-computes the order from each project's date).
+    const newest = m => m.project.latest ?? -m.project.year;
+    if (state.order === 'latest') return [...MEDIA].sort((a, b) => newest(a) - newest(b) || a.order - b.order);
+    if (!shuffled) {
+      shuffled = [...MEDIA];
+      for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
+    }
+    return shuffled;
+  }
+  const colsFor = () => (innerWidth <= 800 ? 2 : 4);
+
+  function layoutGrid(g = grid) {
+    if (!g.clientWidth) return;
+    const cols = colsFor();
+    g.style.setProperty('--cols', cols);
+    const gap = parseFloat(getComputedStyle(g).columnGap) || 0;
+    const colW = (g.clientWidth - gap * (cols - 1)) / cols;
+    const heights = new Array(cols).fill(0);
+    [...g.children].forEach(shell => {
+      const m = shell._media;
+      let c = 0;
+      for (let k = 1; k < cols; k++) if (heights[k] < heights[c] - 1) c = k;
+      const span = Math.round(colW / m.aspect + gap);
+      shell.style.gridColumn = String(c + 1);
+      shell.style.gridRow = `${heights[c] + 1} / span ${span}`;
+      shell._col = c;
+      heights[c] += span;
+    });
+  }
+
+  // Card markup shared by the Design and Archive grids. Each card is built once per grid and
+  // kept: switching filters or order re-inserts the existing cards (one DOM write) instead of
+  // re-parsing the whole grid, and resets them so they play their entrance again.
+  const cardHTML = (m, idPrefix) => `
+      <div class="work-grid-card-shell">
+        <div class="work-grid-card" role="button" tabindex="0" id="${idPrefix}-${m.project.id}-${m.index}" aria-label="${esc(m.project.name)}" style="--a:${m.aspect}">
+          <div class="grid-content">${mediaHTML(m)}
+            <div class="markers" aria-label="Categories">${shownCats(m.project.cats).map(c => `<div class="marker-item" title="${esc(c)}" aria-label="${esc(c)}">${MARK[c]}</div>`).join('')}</div>
+          </div>
+        </div>
+      </div>`;
+  function fillGrid(g, list, idPrefix) {
+    g._cards ??= new Map();
+    const fresh = list.filter(m => !g._cards.has(m));
+    if (fresh.length) {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = fresh.map(m => cardHTML(m, idPrefix)).join('');
+      [...tpl.content.children].forEach((shell, i) => { shell._media = fresh[i]; g._cards.set(fresh[i], shell); });
+    }
+    const frag = document.createDocumentFragment();
+    for (const m of list) {
+      const shell = g._cards.get(m), card = shell.firstElementChild;
+      if (card.dataset.entered) {
+        delete card.dataset.entered;
+        card.classList.remove('work-grid-card--in', 'work-grid-card--static');
+        ['--card-x', '--card-y', '--card-dur', '--card-delay'].forEach(k => card.style.removeProperty(k));
+        setPlaying(card, false);
+      }
+      frag.appendChild(shell);
+    }
+    g.replaceChildren(frag);
+    g._built = true;
+    layoutGrid(g);
+    observeCards(g);
+  }
+  // Design builds its cards the first time it is shown; until then only the list is kept.
+  function renderGrid() {
+    state.list = orderedMedia().filter(m => (state.filter === 'All' || m.project.cats.includes(state.filter)) && (!state.sub || m.project.subs.includes(`${state.filter}/${state.sub}`)));
+    if (grid._built || !designView.hidden) fillGrid(grid, state.list, 'card');
+  }
+  /* ---------- Media files (CMS) ---------- */
+  // Originals stay untouched in the CMS; every size below is cut from them on request by the
+  // image CDN (through media.chilldesign.net, which caches them) and never above the original's
+  // width. The browser downloads only the width it needs. auto=format serves AVIF, else WebP,
+  // else the original format. GIFs keep their animation (no format change); SVGs are served as is.
+  let MEDIA_CFG = CONTENT?.media || null;
+  const GRID_W = [320, 480, 640, 960, 1280], VIEW_W = [960, 1280, 1920, 2560, 3200];
+  const GRID_SIZES = '(max-width: 800px) 50vw, (max-width: 1504px) 25vw, 360px';
+  const assetPath = (kind, name) => `${MEDIA_CFG.host}/${kind}/${MEDIA_CFG.projectId}/${MEDIA_CFG.dataset}/${name}`;
+  function imgURL(f, w, q, lossless = false) {
+    const url = assetPath('images', `${f.i}-${f.w}x${f.h}.${f.x}`);
+    if (f.x === 'svg') return url;
+    const fmt = f.x === 'gif' ? '' : lossless ? '&fm=png' : `&auto=format&q=${f.c ? Math.max(q, 92) : q}`; // "Crisp" images: gentler compression
+    return `${url}?w=${Math.min(w, f.w)}${fmt}&fit=max`;
+  }
+  const srcsetFor = (f, list, q, lossless) => {
+    const ws = list.filter(w => w < f.w); ws.push(Math.min(f.w, list[list.length - 1]));
+    return [...new Set(ws)].map(w => `${imgURL(f, w, q, lossless)} ${w}w`).join(', ');
+  };
+  const videoURL = f => assetPath('files', `${f.v}.${f.x}`);
+  function fileHTML(m, { thumb, viewer, sizes, low }) {
+    const f = m.file, w = m.width, h = m.height, alt = esc(m.project.name);
+    if (f.v && !thumb) {
+      const poster = f.p ? ` poster="${imgURL(f.p, viewer ? 1920 : 960, 80)}"` : '';
+      return `<video class="media-file" src="${videoURL(f)}"${poster} width="${w}" height="${h}" muted loop playsinline preload="none" disablepictureinpicture></video>`;
+    }
+    const img = f.v ? f.p : f; // a video's thumbnail is its poster
+    if (!img) return '<span class="media-file"></span>';
+    if (thumb) return `<img class="media-file" src="${imgURL(img, 120, 70)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false">`;
+    if (viewer) {
+      // The grid-size image (already cached) sits under the large one, so the viewer never shows
+      // an empty frame while the large version loads. "Crisp" images are lossless here.
+      const under = low ? `<img class="media-file" src="${esc(low)}" alt="" aria-hidden="true" width="${w}" height="${h}" draggable="false">` : '';
+      return `${under}<img class="media-file" srcset="${srcsetFor(img, VIEW_W, 90, !!img.c)}" sizes="${sizes || '100vw'}" src="${imgURL(img, 1280, 90)}" alt="${alt}" width="${w}" height="${h}" decoding="async" fetchpriority="high" draggable="false">`;
+    }
+    return `<img class="media-file" srcset="${srcsetFor(img, GRID_W, 80)}" sizes="${GRID_SIZES}" src="${imgURL(img, 640, 80)}" alt="${alt}" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false">`;
+  }
+  // Media on a card or in the viewer: a CMS file, or the placeholder art (demo). Either way the
+  // shape is reserved up front, images load lazily and decode off the main thread, and videos
+  // load nothing until they play.
+  function mediaHTML(m, opts = {}) {
+    if (m.file) return fileHTML(m, opts);
+    const { thumb = false } = opts;
+    const w = m.width || 1000, h = m.height || Math.round(1000 / m.aspect);
+    if (m.video && !thumb) return `<video class="media-file" src="${esc(m.video)}"${m.poster ? ` poster="${esc(m.poster)}"` : ''} width="${w}" height="${h}" muted loop playsinline preload="none" disablepictureinpicture></video>`;
+    if (m.src || m.poster) return `<img class="media-file" src="${esc(thumb && m.thumb ? m.thumb : m.src || m.poster)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false">`;
+    return artHTML(m);
+  }
+  // Start/stop a card's (or the viewer's) motion: placeholder loops and videos alike.
+  function setPlaying(el, on) {
+    el.querySelector('.art')?.classList.toggle('playing', on);
+    const v = el.querySelector('video');
+    if (v) { v.dataset.want = on ? '1' : ''; syncVideo(v); }
+  }
+  // A video plays only if it is on screen (want), the tab is visible and the viewer isn't covering it.
+  function syncVideo(v) {
+    const root = document.documentElement.classList;
+    const run = v.dataset.want && !root.contains('is-page-hidden') && !(v.closest('.work-grid') && root.contains('is-viewer-open'));
+    if (run) v.play().catch(() => {}); else v.pause();
+  }
+  const syncVideos = () => document.querySelectorAll('video').forEach(syncVideo);
+
+  function observeCards(g = grid) {
+    g._io?.disconnect();
+    const cols = colsFor();
+    const cards = [...g.querySelectorAll('.work-grid-card')];
+    if (REDUCED || !('IntersectionObserver' in window)) { cards.forEach(c => c.classList.add('work-grid-card--static')); return; }
+    let batch = 0, batchTimer = 0;
+    const io = g._io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const card = entry.target.firstElementChild;
+        setPlaying(card, entry.isIntersecting);
+        // A card scrolled away mid-entrance finishes at once, so no entrance runs off screen.
+        if (!entry.isIntersecting) { card.classList.replace('work-grid-card--in', 'work-grid-card--static'); return; }
+        if (card.dataset.entered) return;
+        card.dataset.entered = '1';
+        const col = entry.target._col || 0;
+        const spread = cols === 4 ? 233.333 : 120;
+        card.style.setProperty('--card-x', `${(col - (cols - 1) / 2) * spread}px`);
+        card.style.setProperty('--card-y', '300px');
+        card.style.setProperty('--card-dur', `${1.5 + col * .2 + (batch % 3) * .1}s`);
+        card.style.setProperty('--card-delay', `${.15 + batch * .06}s`);
+        batch++;
+        card.classList.add('work-grid-card--in');
+      });
+      clearTimeout(batchTimer);
+      batchTimer = setTimeout(() => { batch = 0; }, 200);
+    }, { rootMargin: '0px 0px -40px 0px' });
+    cards.forEach(c => io.observe(c.parentElement));
+    // One listener per grid (not one per card): a finished entrance drops its layer promotion.
+    if (!g._onEnd) g.addEventListener('animationend', g._onEnd = e => {
+      if (e.animationName === 'card-slide-in') e.target.classList.replace('work-grid-card--in', 'work-grid-card--static');
+    });
+  }
+
+  // Archive: its own dataset, shown as a plain grid (no filters or ordering).
+  // Temporary content: the same items as Design → All, in data order, until the
+  // real archive / experimental work replaces this list.
+  const archiveGrid = document.getElementById('archive-grid'); // built the first time Archive is shown
+
+  // Opening a card: the viewer steps through the list of the grid it came from.
+  const listFor = g => (g === archiveGrid ? ARCHIVE : state.list);
+  [grid, archiveGrid].forEach(g => {
+    g.addEventListener('click', e => {
+      const card = e.target.closest('.work-grid-card');
+      if (card) openModal(card.parentElement._media, card, listFor(g));
+    });
+    g.addEventListener('keydown', e => {
+      const card = e.target.closest('.work-grid-card');
+      if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModal(card.parentElement._media, card, listFor(g)); }
+    });
+  });
+
+  /* ---------- Project viewer ---------- */
+  const modal = document.getElementById('work-modal');
+  const frame = document.getElementById('wm-frame');
+  const holder = document.getElementById('wm-holder');
+  const mediaList = document.getElementById('media-list');
+  const mediaDial = new Dial(document.getElementById('media-nav'), { pill: false, onSelect: i => showMedia(current.project.media[i]) });
+  let current = null, sourceCard = null, viewerList = [];
+
+  let frameW = 0;
+  function fitFrame() {
+    if (!current) return;
+    const w = holder.clientWidth, h = holder.clientHeight - 32;
+    let fw = w, fh = w / current.aspect;
+    if (fh > h) { fh = h; fw = h * current.aspect; }
+    frame.style.width = `${fw}px`;
+    frame.style.height = `${fh}px`;
+    frameW = Math.round(fw);
+    frame.querySelector('img[sizes]')?.setAttribute('sizes', `${frameW}px`); // the exact displayed width
+  }
+  function showMedia(m, low) {
+    current = m;
+    fitFrame();
+    frame.innerHTML = mediaHTML(m, { viewer: true, sizes: frameW ? `${frameW}px` : '100vw', low });
+    setPlaying(frame, true);
+    fitFrame();
+    mediaList.querySelectorAll('.media-item').forEach((el, i) => el.classList.toggle('media-item-active', i === m.index));
+  }
+  function fillModal(m, low) {
+    const p = m.project;
+    document.getElementById('wm-title').textContent = p.name;
+    document.getElementById('wm-year').textContent = p.year;
+    // Chips: the project's own (Case studies, categories, subcategories) from the CMS.
+    document.getElementById('wm-cats').innerHTML = (p.chips || shownCats(p.cats)).map(c => `<span class="wm-info-category">${esc(c)}</span>`).join('');
+    document.getElementById('wm-desc').textContent = p.desc;
+    document.querySelector('.wm-info-content').hidden = !p.desc; // untitled Archive items: no empty "Project info"
+    mediaList.innerHTML = p.media.map((pm, i) => `<div class="nav-brand-item"><button class="nav-brand" type="button" aria-pressed="false" aria-label="${esc(p.name)} media ${i + 1}" data-label=""><span><span class="media-item">${mediaHTML(pm, { thumb: true })}</span></span></button></div>`).join('');
+    const projects = uniqueProjects();
+    const idx = projects.indexOf(p);
+    document.getElementById('wm-prev').disabled = idx <= 0;
+    document.getElementById('wm-next').disabled = idx >= projects.length - 1;
+    mediaDial.active = m.index;
+    showMedia(m, low);
+  }
+  function uniqueProjects() { return [...new Set(viewerList.map(m => m.project))]; }
+
+  function openModal(m, card, list = state.list) {
+    sourceCard = card;
+    viewerList = list;
+    const low = card?.querySelector('img.media-file')?.currentSrc || '';
+    const reveal = () => {
+      modal.hidden = false;
+      document.body.classList.add('is-locked');
+      document.documentElement.classList.add('is-viewer-open'); // the grid behind is covered: pause its motion
+      syncVideos();
+      fillModal(m, low);
+      requestAnimationFrame(() => mediaDial.layout());
+      modal.classList.remove('work-modal--exiting');
+      modal.classList.add('work-modal--entering');
+    };
+    const media = card?.querySelector('.grid-content');
+    if (document.startViewTransition && !REDUCED && media) {
+      media.style.viewTransitionName = 'wm-media';
+      const t = document.startViewTransition(() => { media.style.viewTransitionName = ''; reveal(); frame.style.viewTransitionName = 'wm-media'; });
+      t.finished.finally(() => { frame.style.viewTransitionName = ''; });
+    } else reveal();
+    setTimeout(() => document.getElementById('wm-close').focus({ preventScroll: true }), 50);
+  }
+  function closeModal() {
+    if (modal.hidden) return;
+    const finish = () => {
+      modal.hidden = true;
+      modal.classList.remove('work-modal--entering', 'work-modal--exiting');
+      document.body.classList.remove('is-locked');
+      document.documentElement.classList.remove('is-viewer-open');
+      setPlaying(frame, false);
+      syncVideos();
+      current = null;
+      sourceCard?.focus({ preventScroll: true });
+    };
+    if (REDUCED) { finish(); return; }
+    modal.classList.remove('work-modal--entering');
+    modal.classList.add('work-modal--exiting');
+    setTimeout(finish, 60);
+  }
+  modal.addEventListener('animationend', e => { if (e.target === modal) modal.classList.remove('work-modal--entering'); });
+  document.getElementById('wm-close').addEventListener('click', closeModal);
+  function step(dir) {
+    const projects = uniqueProjects();
+    const next = projects[projects.indexOf(current.project) + dir];
+    if (!next) return;
+    fillModal(next.lead);
+    requestAnimationFrame(() => mediaDial.layout());
+  }
+  document.getElementById('wm-prev').addEventListener('click', () => step(-1));
+  document.getElementById('wm-next').addEventListener('click', () => step(1));
+  document.addEventListener('keydown', e => {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') closeModal();
+    else if (e.key === 'ArrowRight') step(1);
+    else if (e.key === 'ArrowLeft') step(-1);
+  });
+
+  /* ---------- Views: About / Design / Archive ---------- */
+  const designView = document.getElementById('design-view');
+  const aboutView = document.getElementById('about-view');
+  const archiveView = document.getElementById('archive-view');
+  let view = 'about';
+  function showView(name, { updateHash = true } = {}) {
+    if (!name || name === view) return;
+    view = name;
+    closeMenu();
+    designView.hidden = name !== 'design';
+    aboutView.hidden = name !== 'about';
+    archiveView.hidden = name !== 'archive';
+    if (updateHash) { try { history.replaceState(null, '', `#${name}`); } catch (e) { /* sandboxed */ } }
+    scrollTo(0, 0);
+    if (name === 'design') { filterDial.layout(); if (grid._built) layoutGrid(); else fillGrid(grid, state.list, 'card'); }
+    else if (name === 'archive') { if (archiveGrid._built) layoutGrid(archiveGrid); else fillGrid(archiveGrid, ARCHIVE, 'archive-card'); }
+    else fitWordmark();
+  }
+  function goPrimary(name) {
+    const i = PRIMARY_VIEWS.indexOf(name);
+    if (primary.active !== i) primary.select(i, { smooth: true });
+    showView(name);
+  }
+
+  // Case-study and filter links jump into the Design view.
+  aboutView.addEventListener('click', e => {
+    const link = e.target.closest('a[data-project], a[data-filter], a[data-view]');
+    if (!link) return;
+    e.preventDefault();
+    goPrimary('design');
+    if (link.dataset.filter) {
+      const fi = FILTERS.findIndex(f => f.label === link.dataset.filter);
+      if (fi >= 0) filterDial.select(fi, { smooth: false, notify: true });
+    } else if (link.dataset.project) {
+      const project = PROJECTS.find(pr => pr.name === link.dataset.project);
+      if (project) openModal(project.lead, null);
+    }
+  });
+
+  // Wordmark: fit the viewBox to the glyphs' ink so the name spans the full width.
+  const wordmark = document.getElementById('wordmark');
+  function fitWordmark() {
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = '254px "Manufacturing Consent"';
+    const m = ctx.measureText(wordmark.textContent.trim());
+    const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    if (w > 0 && h > 0) wordmark.setAttribute('viewBox', `${-m.actualBoundingBoxLeft} ${-m.actualBoundingBoxAscent} ${w} ${h}`);
+  }
+  (document.fonts?.load ? document.fonts.load('254px "Manufacturing Consent"') : Promise.resolve()).then(fitWordmark, fitWordmark);
+
+  // Map tooltip: keep it inside the viewport; the arrow keeps pointing at the phrase.
+  const geoTrigger = document.querySelector('.geo-trigger');
+  const geoTip = geoTrigger.querySelector('.geo-tip');
+  function placeGeoTip() {
+    geoTip.style.setProperty('--tip-shift', '0px');
+    const r = geoTip.getBoundingClientRect(), margin = 8;
+    const shift = r.left < margin ? margin - r.left : r.right > innerWidth - margin ? innerWidth - margin - r.right : 0;
+    geoTip.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
+  }
+  geoTrigger.addEventListener('pointerenter', placeGeoTip);
+  geoTrigger.addEventListener('focus', placeGeoTip);
+
+  // Name reel: a fast loop of photos in the name's tooltip while it's hovered.
+  const IMAGE_INTERVAL = 251; // ms each image stays up; the slideshow speed (was 228)
+  const IMAGE_FADE = 90; // ms crossfade and frame morph; capped so it always settles before the next photo
+  // The reel's photos, in playing order. Add, remove or reorder lines here; nothing else
+  // needs to change. Web versions are made by tools/build-name-reel.py from assets/name-reel/.
+  const NAME_REEL = [
+    'img/name-reel/01.webp',
+    'img/name-reel/02.webp',
+    'img/name-reel/03.webp',
+    'img/name-reel/04.webp',
+    'img/name-reel/05.webp',
+  ];
+  const nameTrigger = document.querySelector('.name-trigger');
+  const nameTip = nameTrigger.querySelector('.name-tip');
+  const REEL_MAX = { width: 224, height: 224 }; // largest the photo area gets (px); each photo keeps its shape inside
+  const nameReel = document.getElementById('name-reel');
+  // Crossfade and frame morph share IMAGE_FADE (at most 3/4 of the interval, so each settles before the next photo).
+  nameTip.style.setProperty('--reel-morph', `${Math.round(Math.min(IMAGE_FADE, IMAGE_INTERVAL * .75))}ms`);
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)');
+  let reelImgs = [], reelTimer = 0, reelIndex = -1;
+  // Photos load only on a mouse device, once the pointer first moves on About (or onto the
+  // name). Each joins the loop only after it has decoded, so no frame ever shows loading.
+  function loadReel() {
+    if (reelImgs.length) return;
+    reelImgs = NAME_REEL.map(src => {
+      const img = new Image();
+      img.alt = ''; img.draggable = false; img.decoding = 'async';
+      img.src = src;
+      img.decode().then(() => {
+        // Its fitted size within REEL_MAX, worked out and set once.
+        const scale = Math.min(REEL_MAX.width / img.naturalWidth, REEL_MAX.height / img.naturalHeight);
+        img.width = Math.round(img.naturalWidth * scale);
+        img.height = Math.round(img.naturalHeight * scale);
+        img.dataset.ready = '';
+        if (reelIndex < 0 && nameTrigger.matches(':hover')) nextReelImage(); // first photo, if hovering already
+      }, () => img.remove());
+      nameReel.appendChild(img);
+      return img;
+    });
+  }
+  // Listens on About only, and only until the first mouse move there.
+  const aboutEl = document.getElementById('about-view');
+  function warmReel(e) {
+    if (e.pointerType !== 'mouse' || !canHover.matches) return;
+    aboutEl.removeEventListener('pointermove', warmReel);
+    loadReel();
+  }
+  aboutEl.addEventListener('pointermove', warmReel, { passive: true });
+  function nextReelImage() {
+    for (let step = 1; step <= reelImgs.length; step++) {
+      const i = (reelIndex + step) % reelImgs.length;
+      if (!('ready' in reelImgs[i].dataset)) continue;
+      const prev = reelImgs[reelIndex];
+      reelImgs.forEach(img => { if (img !== prev) img.classList.remove('is-prev'); });
+      if (prev && prev !== reelImgs[i]) prev.classList.replace('is-on', 'is-prev');
+      reelImgs[i].classList.remove('is-prev');
+      reelImgs[i].classList.add('is-on');
+      reelIndex = i;
+      sizeReel(reelImgs[i]);
+      return;
+    }
+  }
+  // Morph the frame to the photo's fitted size, and keep the resized bubble inside the viewport
+  // (the same clamp as the map tooltip, worked out from the target width). Writes only: the
+  // measurements are taken once per hover, so switching photos never forces a layout.
+  let tipEdge = { x: 0, y: 0 }, tipCenter = 0;
+  function sizeReel(img) {
+    const w = img.width, h = img.height, half = (w + tipEdge.x) / 2, margin = 8;
+    nameReel.style.width = `${w}px`;
+    nameReel.style.height = `${h}px`;
+    const shift = tipCenter - half < margin ? margin - (tipCenter - half) : tipCenter + half > innerWidth - margin ? innerWidth - margin - (tipCenter + half) : 0;
+    nameTip.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
+  }
+  // Stopping keeps the current image, so the bubble fades out with it rather than empty.
+  function stopReel() { clearInterval(reelTimer); reelTimer = 0; }
+  function startReel() {
+    stopReel();
+    loadReel();
+    reelImgs.forEach(img => img.classList.remove('is-on', 'is-prev'));
+    // Flip below the name when the tallest possible bubble has no room above it.
+    const cs = getComputedStyle(nameTip), px = k => parseFloat(cs[k]) || 0;
+    tipEdge = { x: px('paddingLeft') + px('paddingRight') + px('borderLeftWidth') + px('borderRightWidth'), y: px('paddingTop') + px('paddingBottom') + px('borderTopWidth') + px('borderBottomWidth') };
+    const t = nameTrigger.getBoundingClientRect();
+    tipCenter = t.left + t.width / 2;
+    nameTip.classList.toggle('is-below', t.top - 8 - 2 - (REEL_MAX.height + tipEdge.y) < 8); // 8px gap, 2px lift, 8px margin
+    nameTip.classList.add('is-snap');
+    reelIndex = -1;
+    nextReelImage();
+    requestAnimationFrame(() => requestAnimationFrame(() => nameTip.classList.remove('is-snap')));
+    if (REDUCED) return; // reduced motion: one still image, no flashing
+    reelTimer = setInterval(() => {
+      if (!nameTrigger.matches(':hover')) return stopReel(); // left without a pointerleave (view switched)
+      nextReelImage();
+    }, IMAGE_INTERVAL);
+  }
+  nameTrigger.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && canHover.matches) startReel(); });
+  nameTrigger.addEventListener('pointerleave', stopReel);
+
+  // Illustration trail: stickers drop along the cursor path over the footer, then shrink away.
+  const TRAIL_COLORS = [
+    ['#dcc4fb', '#8a2be2'], ['#fff34d', '#6b4a00'], ['#ffbfe3', '#ff2e9a'], ['#8fd3ff', '#0a5cff'], ['#bdf3b5', '#12a012'],
+  ];
+  const GLYPHS = [
+    '<circle cx="32" cy="32" r="12"/><path d="M20 32h24M32 20c-5 4-5 20 0 24M32 20c5 4 5 20 0 24"/>',
+    '<path d="M32 43c-9-6-13-10-13-15a6 6 0 0 1 13-3 6 6 0 0 1 13 3c0 5-4 9-13 15Z"/>',
+    '<path d="M20 24c4-2 8-2 12 1v17c-4-3-8-3-12-1V24Zm24 0c-4-2-8-2-12 1v17c4-3 8-3 12-1V24Z"/>',
+    '<path d="m32 19 3.8 8.4 9.2.9-6.9 6.1 2 9-8.1-4.7-8.1 4.7 2-9-6.9-6.1 9.2-.9L32 19Z"/>',
+    '<circle cx="32" cy="32" r="4"/><circle cx="32" cy="23" r="5"/><circle cx="32" cy="41" r="5"/><circle cx="23" cy="32" r="5"/><circle cx="41" cy="32" r="5"/>',
+    '<path d="M36 20v18a5 5 0 1 1-3-4.6V20h9"/>',
+    '<path d="M35 18 24 34h8l-3 12 11-16h-8l3-12Z"/>',
+    '<path d="M22 42c0-13 9-21 21-22 0 12-8 21-21 22Zm0 0 12-12"/>',
+    '<circle cx="32" cy="32" r="12"/><path d="M27 30h.01M37 30h.01M27 36c3 3 7 3 10 0"/>',
+    '<path d="M32 18c1 9 5 13 14 14-9 1-13 5-14 14-1-9-5-13-14-14 9-1 13-5 14-14Z"/>',
+  ];
+  const STICKERS = GLYPHS.map((g, i) => {
+    const [bg, ink] = TRAIL_COLORS[i % TRAIL_COLORS.length];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${bg}"/><g fill="none" stroke="${ink}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${g}</g></svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  });
+  const footer = document.getElementById('about-footer');
+  const trail = document.getElementById('about-trail');
+  let last = null, stickerIndex = 0, origin = null;
+  const trailOn = matchMedia('(width >= 801px) and (any-hover: hover)'); // same query that shows the trail in CSS
+  // The footer's page position is read once per visit, not on every pointer move.
+  footer.addEventListener('pointerenter', () => { const r = footer.getBoundingClientRect(); origin = { x: r.left + scrollX, y: r.top + scrollY }; });
+  footer.addEventListener('pointermove', e => {
+    if (REDUCED || e.pointerType !== 'mouse' || !trailOn.matches || !origin) return;
+    const x = e.pageX - origin.x, y = e.pageY - origin.y;
+    if (last && Math.hypot(x - last.x, y - last.y) < 30) return;
+    last = { x, y };
+    const img = new Image();
+    img.className = 'trail-item';
+    img.alt = '';
+    img.src = STICKERS[stickerIndex++ % STICKERS.length];
+    const rot = (Math.random() * 50 - 25).toFixed(2);
+    img.style.left = `${x}px`;
+    img.style.top = `${y}px`;
+    img.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(0)`;
+    trail.appendChild(img);
+    requestAnimationFrame(() => requestAnimationFrame(() => { img.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(1)`; }));
+    setTimeout(() => { img.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(0)`; }, 900);
+    setTimeout(() => img.remove(), 1700);
+  });
+  footer.addEventListener('pointerleave', () => { last = null; origin = null; });
+
+  /* ---------- Preview (admin) ---------- */
+  // Opened inside the admin's Preview tab (?preview): the admin sends the draft it is editing
+  // and the page shows it in the real viewer, before anything is published.
+  if (new URLSearchParams(location.search).has('preview')) {
+    const allowed = o => !CONTENT?.adminOrigins || CONTENT.adminOrigins.includes(o) || /^https:\/\/[a-z0-9-]+\.sanity\.studio$/.test(o) || /^http:\/\/localhost(:\d+)?$/.test(o);
+    addEventListener('message', e => {
+      const d = e.data;
+      if (!d || d.type !== 'chill-preview' || !d.project || !allowed(e.origin)) return;
+      if (d.media) MEDIA_CFG = d.media;
+      const project = toProject(d.project, 1e6);
+      if (!project.media.length) return;
+      const at = modal.hidden ? 0 : Math.min(current?.index || 0, project.media.length - 1);
+      if (modal.hidden) openModal(project.media[0], null, project.media);
+      else { viewerList = project.media; fillModal(project.media[at]); requestAnimationFrame(() => mediaDial.layout()); }
+    });
+    parent.postMessage({ type: 'chill-preview-ready' }, '*');
+  }
+
+  /* ---------- Hidden tab / window in the background ---------- */
+  // Nothing loops while the tab is hidden, or while the window has lost focus to another app
+  // or tab (e.g. a video playing next to it), so the page never competes for the GPU when
+  // nobody is looking. Placeholder loops pause via the root class, videos pause, the name
+  // reel's timer stops. Everything resumes on return, on focus or as soon as the pointer
+  // moves over the page again.
+  let pageIdle = false;
+  function setPageIdle(idle) {
+    if (idle === pageIdle) return;
+    pageIdle = idle;
+    document.documentElement.classList.toggle('is-page-hidden', idle);
+    syncVideos();
+    if (idle) stopReel();
+    else if (nameTrigger.matches(':hover') && canHover.matches) startReel();
+  }
+  document.addEventListener('visibilitychange', () => setPageIdle(document.hidden));
+  addEventListener('blur', () => setPageIdle(true));
+  addEventListener('focus', () => setPageIdle(document.hidden));
+  // Pointer back over the page: wake once (the listener does nothing while awake).
+  document.addEventListener('pointermove', () => { if (pageIdle && !document.hidden) setPageIdle(false); }, { passive: true });
+
+  /* ---------- Boot ---------- */
+  function relayout() { primary.layout(); filterDial.layout(); layoutGrid(); layoutGrid(archiveGrid); if (!modal.hidden) { mediaDial.layout(); fitFrame(); } }
+  let resizeTimer = 0;
+  addEventListener('resize', () => {
+    [primary, filterDial, mediaDial].forEach(d => { d._geo = null; }); // sizes changed: re-measure on next use
+    clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 80);
+  });
+  renderGrid();
+  if (location.hash === '#design') { primary.active = 1; primary.mark(1); showView('design', { updateHash: false }); }
+  else if (location.hash === '#archive') { primary.active = 2; primary.mark(2); showView('archive', { updateHash: false }); }
+  primary.layout();
+  filterDial.layout();
+  (document.fonts?.ready || Promise.resolve()).then(() => { primary.layout(); filterDial.layout(); });
+})();
+</script>

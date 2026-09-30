@@ -1,0 +1,16 @@
+{
+  "name": "chilldesign-admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build dist --yes"
+  },
+  "dependencies": {
+    "@sanity/orderable-document-list": "^2.0.25",
+    "react": "^19.2.2",
+    "react-dom": "^19.2.2",
+    "sanity": "^6.17.0",
+    "styled-components": "^6.1.15"
+  }
+}

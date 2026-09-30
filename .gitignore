@@ -1,0 +1,12 @@
+node_modules/
+# Third-party assets captured from the source site (fonts, raw CSS, DOM snapshot)
+analysis/**/assets/
+analysis/**/css/
+analysis/**/page.html
+# About-page capture holds personal details from the reference site; keep it local
+analysis/about/
+# Build output (the site and the admin are built by Cloudflare Pages)
+dist/
+studio/dist/
+studio/node_modules/
+studio/.sanity/
