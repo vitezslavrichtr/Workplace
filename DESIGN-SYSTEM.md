@@ -91,7 +91,7 @@ The primary nav wrapper is a fixed **720px** strip, centered and clipped by
 
 | Radius | Use |
 | --- | --- |
-| 24px | Cards, grid content, modal media frame (`corner-shape: superellipse(1.2)` where supported) |
+| 24px | Cards, grid content, modal media frame (standard `border-radius`; the original's `corner-shape: superellipse(1.2)` was dropped for scrolling performance, under 1px of difference at the corner apex) |
 | 16px | Open filter menu |
 | 8px | Card markers, modal thumbnails |
 | 5px | Nav markers |
@@ -227,8 +227,9 @@ to move and never competes with other tabs.
 - **Compositor-only motion.** Animate `transform` and `opacity` only. No `left`/`top`/size
   keyframes, no live `mix-blend-mode` on moving shapes (precompute the colour), and blur a
   static inner layer rather than the moving element.
-- **Entrance.** Cards fly in with plain round corners and switch to the superellipse on landing
-  (a superellipse clip on a moving layer needs a mask redrawn every frame). A card scrolled away
+- **Corners.** Standard `border-radius` only; no `corner-shape`. A superellipse clip around
+  animated or composited content needs a mask redrawn every frame.
+- **Entrance.** A card scrolled away
   mid-entrance finishes at once. One delegated `animationend` listener per grid.
 - **Grids.** Built the first time their view opens. Cards are created once and re-inserted on
   filter or order changes. Off-screen card content is skipped (`content-visibility: auto` on
