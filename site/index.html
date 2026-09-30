@@ -781,12 +781,28 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   top: 0;
   transition: top .65s var(--ease-spring), text-shadow .65s var(--ease-spring);
 }
-.name-tip { left: calc(50% + var(--tip-shift, 0px)); padding: 8px; line-height: 0; }
+.name-tip {
+  left: calc(50% + var(--tip-shift, 0px));
+  padding: 8px;
+  line-height: 0;
+  transition: opacity .16s, transform .45s var(--ease-out-expo), left var(--reel-resize, 90ms) var(--ease-out-expo);
+}
 .name-tip::after { left: calc(50% - var(--tip-shift, 0px)); }
 .name-tip.is-below { top: calc(100% + 8px); bottom: auto; transform: translate(-50%, -4px); }
 .name-tip.is-below::after { top: auto; bottom: 100%; transform: translate(-50%, 50%) rotate(225deg); }
-/* Fixed 3:4 frame; each photo is fitted whole (never cropped or stretched), centered. */
-.name-reel { position: relative; display: block; width: 168px; aspect-ratio: 3 / 4; overflow: hidden; }
+/* The frame takes each photo's own shape (sized from JS within REEL_MAX) and eases between
+   sizes; the photo is always shown whole, never cropped or stretched. */
+.name-reel {
+  position: relative;
+  display: block;
+  width: 168px;
+  height: 224px;
+  overflow: hidden;
+  transition: width var(--reel-resize, 90ms) var(--ease-out-expo), height var(--reel-resize, 90ms) var(--ease-out-expo);
+}
+/* The first photo of each hover is placed at its size straight away. */
+.name-tip.is-snap { transition: opacity .16s, transform .45s var(--ease-out-expo); }
+.name-tip.is-snap .name-reel { transition: none; }
 .name-reel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
 /* The outgoing photo stays under the incoming one only for the fade, since their shapes differ. */
 .name-reel img.is-prev { z-index: 1; opacity: 0; transition: opacity 0s linear var(--reel-fade, 20ms); }
@@ -806,7 +822,8 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   .exp-entry, .exp-entry:hover, .exp-entry:focus-visible { transform: none; transition: none; }
   .geo-trigger, .geo-trigger:hover, .geo-trigger:focus-visible { top: 0; transition: none; }
   .name-trigger, .name-trigger:hover { top: 0; transition: none; }
-  .exp-date, .name-tip.is-below { transition: opacity .16s; transform: translate(-50%, 0); }
+  .exp-date, .name-tip, .name-tip.is-below { transition: opacity .16s; transform: translate(-50%, 0); }
+  .name-reel { transition: none; }
 }
 .edu-lines { white-space: nowrap; }
 /* Desktop: equal column areas with equal gaps. Four across once each column
@@ -1643,8 +1660,10 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   ];
   const nameTrigger = document.querySelector('.name-trigger');
   const nameTip = nameTrigger.querySelector('.name-tip');
+  const REEL_MAX = { width: 224, height: 224 }; // largest the photo area gets (px); each photo keeps its shape inside
   const nameReel = document.getElementById('name-reel');
   nameReel.style.setProperty('--reel-fade', `${Math.round(Math.min(40, IMAGE_INTERVAL / 6))}ms`); // ~1 frame: softens the cut without blending
+  nameTip.style.setProperty('--reel-resize', `${Math.round(Math.min(200, IMAGE_INTERVAL * .75))}ms`); // settles before the next photo
   const canHover = matchMedia('(hover: hover) and (pointer: fine)');
   let reelImgs = [], reelTimer = 0, reelIndex = -1;
   // Photos load only on a mouse device, once the pointer first moves on About (or onto the
@@ -1675,8 +1694,21 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
       if (!('ready' in reelImgs[i].dataset)) continue;
       reelImgs.forEach((img, k) => { img.classList.toggle('is-prev', img.classList.contains('is-on') && k !== i); img.classList.toggle('is-on', k === i); });
       reelIndex = i;
+      sizeReel(reelImgs[i]);
       return;
     }
+  }
+  // Fit the frame to the photo within REEL_MAX, and keep the resized bubble inside the viewport
+  // (the same clamp as the map tooltip, worked out from the target width).
+  let tipEdge = { x: 0, y: 0 };
+  function sizeReel(img) {
+    const scale = Math.min(REEL_MAX.width / img.naturalWidth, REEL_MAX.height / img.naturalHeight);
+    const w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
+    nameReel.style.width = `${w}px`;
+    nameReel.style.height = `${h}px`;
+    const t = nameTrigger.getBoundingClientRect(), half = (w + tipEdge.x) / 2, margin = 8, cx = t.left + t.width / 2;
+    const shift = cx - half < margin ? margin - (cx - half) : cx + half > innerWidth - margin ? innerWidth - margin - (cx + half) : 0;
+    nameTip.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
   }
   // Stopping keeps the current image, so the bubble fades out with it rather than empty.
   function stopReel() { clearInterval(reelTimer); reelTimer = 0; }
@@ -1684,15 +1716,15 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     stopReel();
     loadReel();
     reelImgs.forEach(img => img.classList.remove('is-on', 'is-prev'));
-    // Same clamp as the map tooltip, plus a flip below the name when the top has no room.
-    nameTip.classList.remove('is-below');
-    nameTip.style.setProperty('--tip-shift', '0px');
-    const r = nameTip.getBoundingClientRect(), margin = 8;
-    const shift = r.left < margin ? margin - r.left : r.right > innerWidth - margin ? innerWidth - margin - r.right : 0;
-    nameTip.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
-    nameTip.classList.toggle('is-below', r.top - 6 < margin); // -6: its settled spot (4px rise, 2px lift)
+    // Flip below the name when the tallest possible bubble has no room above it.
+    const cs = getComputedStyle(nameTip), px = k => parseFloat(cs[k]) || 0;
+    tipEdge = { x: px('paddingLeft') + px('paddingRight') + px('borderLeftWidth') + px('borderRightWidth'), y: px('paddingTop') + px('paddingBottom') + px('borderTopWidth') + px('borderBottomWidth') };
+    const t = nameTrigger.getBoundingClientRect();
+    nameTip.classList.toggle('is-below', t.top - 8 - 2 - (REEL_MAX.height + tipEdge.y) < 8); // 8px gap, 2px lift, 8px margin
+    nameTip.classList.add('is-snap');
     reelIndex = -1;
     nextReelImage();
+    requestAnimationFrame(() => requestAnimationFrame(() => nameTip.classList.remove('is-snap')));
     if (REDUCED) return; // reduced motion: one still image, no flashing
     reelTimer = setInterval(() => {
       if (!nameTrigger.matches(':hover')) return stopReel(); // left without a pointerleave (view switched)
