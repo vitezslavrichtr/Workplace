@@ -7,12 +7,13 @@
 //   3. GIFs → looping MP4 + poster, videos → size + poster (once each; needs SANITY_WRITE_TOKEN)
 //   4. inject the content into the page and write dist/
 //
-// Without SANITY_PROJECT_ID (and no --fixture) it builds the page with its placeholder demo.
+// With --demo, or while the admin has no projects and no Archive items yet, it builds the page
+// with its placeholder demo.
 //
 // Environment (set once in Cloudflare Pages → Settings → Variables):
-//   SANITY_PROJECT_ID   required for real content
+//   SANITY_PROJECT_ID   default orlf0i45 (the chilldesign Sanity project)
 //   SANITY_DATASET      default "production"
-//   SANITY_WRITE_TOKEN  optional; lets the build convert GIFs and read video sizes
+//   SANITY_WRITE_TOKEN  secret; lets the build convert GIFs and read video sizes
 //   MEDIA_HOST          default https://media.chilldesign.net  (the image cache Worker)
 //   ADMIN_ORIGIN        default https://admin.chilldesign.net  (allowed to show Preview)
 //   SITE_URL            default https://chilldesign.net
@@ -29,8 +30,9 @@ const args = process.argv.slice(2);
 const arg = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const OUT = path.resolve(ROOT, arg('--out') || 'dist');
 const FIXTURE = arg('--fixture');
+const DEMO = args.includes('--demo');
 const env = process.env;
-const PID = env.SANITY_PROJECT_ID, DS = env.SANITY_DATASET || 'production';
+const PID = DEMO ? '' : env.SANITY_PROJECT_ID || 'orlf0i45', DS = env.SANITY_DATASET || 'production';
 const API = '2025-02-19';
 const TOKEN = env.SANITY_WRITE_TOKEN;
 const MEDIA_HOST = (env.MEDIA_HOST || 'https://media.chilldesign.net').replace(/\/$/, '');
@@ -201,7 +203,8 @@ async function main() {
     if (result.errors.length) fail(result.errors);
     content = result.content;
     log(`${content.projects.length} projects, ${content.categories.length} categories, ${content.archive.length} archive items`);
-  } else log('no SANITY_PROJECT_ID: building the placeholder demo');
+    if (!content.projects.length && !content.archive.length) { content = null; log('nothing published yet: building the placeholder demo'); }
+  } else log('--demo: building the placeholder demo');
 
   await fs.rm(OUT, { recursive: true, force: true });
   await fs.mkdir(OUT, { recursive: true });

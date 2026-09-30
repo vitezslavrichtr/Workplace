@@ -5,4 +5,4 @@ compatibility_date = "2025-09-01"
 routes = [{ pattern = "media.chilldesign.net", custom_domain = true }]
 
 [vars]
-SANITY_PROJECT_ID = "REPLACE_WITH_PROJECT_ID"
+SANITY_PROJECT_ID = "orlf0i45"

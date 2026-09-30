@@ -5,9 +5,9 @@ import { structure, defaultDocumentNode } from './structure.js';
 import { setupTool } from './tools/setup.jsx';
 import { tagActions } from './actions/tagActions.jsx';
 
-// Set once in Cloudflare Pages (admin project) → Settings → Variables:
-//   SANITY_STUDIO_PROJECT_ID, and optionally SANITY_STUDIO_DATASET, SANITY_STUDIO_SITE_URL.
-const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'set-sanity-studio-project-id';
+// Optional overrides (Cloudflare Pages, admin project → Settings → Variables and Secrets):
+//   SANITY_STUDIO_PROJECT_ID, SANITY_STUDIO_DATASET, SANITY_STUDIO_SITE_URL.
+const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'orlf0i45';
 const dataset = process.env.SANITY_STUDIO_DATASET || 'production';
 const SYSTEM = ['archive', 'derivedMedia'];
 

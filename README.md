@@ -36,9 +36,10 @@ media.chilldesign.net (worker/)       images/videos: sized and converted by Sani
 
 ```sh
 npm install
-npm run build                                                          # demo (no Sanity project)
-SANITY_PROJECT_ID=x node scripts/build.mjs --fixture fixtures/sample-content.json   # sample content
-cd studio && npm install && SANITY_STUDIO_PROJECT_ID=<id> npm run dev   # the admin on localhost:3333
+npm run build                                               # live content from Sanity (orlf0i45)
+npm run build -- --demo                                     # placeholder demo
+npm run build -- --fixture fixtures/sample-content.json     # sample content
+cd studio && npm install && npm run dev                     # the admin on localhost:3333
 ```
 
 ## Design capture

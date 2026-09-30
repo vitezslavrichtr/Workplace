@@ -5,8 +5,8 @@
 // original) and stores it at the edge; every later visitor gets the cached copy. That keeps
 // visitor traffic off Sanity's free-plan bandwidth and makes image URLs your own domain.
 //
-// Settings (Cloudflare → Workers → media-proxy → Settings → Variables):
-//   SANITY_PROJECT_ID  your Sanity project id (only that project's files are served)
+// Only files of the chilldesign Sanity project (orlf0i45) are served; the Worker variable
+// SANITY_PROJECT_ID overrides it.
 const YEAR = 31536000;
 
 export default {
@@ -14,7 +14,7 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
     const url = new URL(request.url);
     const m = /^\/(images|files)\/([a-z0-9]+)\/([a-z0-9_-]+)\/[A-Za-z0-9._-]+$/.exec(url.pathname);
-    if (!m || (env.SANITY_PROJECT_ID && m[2] !== env.SANITY_PROJECT_ID)) return new Response('Not found', { status: 404 });
+    if (!m || m[2] !== (env.SANITY_PROJECT_ID || 'orlf0i45')) return new Response('Not found', { status: 404 });
     const upstream = new URL(`https://cdn.sanity.io${url.pathname}${url.search}`);
 
     // Videos: stream through Cloudflare's cache (supports seeking / range requests).
