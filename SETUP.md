@@ -43,69 +43,78 @@ Still to do:
    emails you when it's active. You can do steps 3–5 meanwhile; only the custom domains wait
    for it.
 
-## 3. The website (Cloudflare Pages), 10 minutes
+## 3. The website, 10 minutes
 
-1. Cloudflare → **Workers & Pages** → **Create application** → **Pages** → **Connect to Git**.
-   Sign in with GitHub, allow access to the **Workplace** repository (**Install & Authorize**),
-   select **Workplace** → **Begin setup**.
-2. **Set up builds and deployments**:
-   - Project name: `chilldesign`
-   - Production branch: `main`
-   - Framework preset: **None**
+All three parts (website, admin, image cache) are Cloudflare **Workers** connected to your GitHub
+repository. Don't use "Continue to Pages" (the legacy workflow).
+
+1. Cloudflare → **Workers & Pages** → **Create application** → **Continue with GitHub**. Sign in
+   as **vitezslavrichtr**; when GitHub asks where to install Cloudflare's app, pick
+   **vitezslavrichtr** → **Only select repositories** → **Workplace** → **Install & Authorize**.
+2. Select **vitezslavrichtr/Workplace**.
+3. **Set up your application**:
+   - Project name: `chilldesign` (exactly this)
    - Build command: `npm run build`
-   - Build output directory: `dist`
-   - Root directory: leave empty
-3. Open **Environment variables (advanced)** → **Add variable**.
-4. **The token goes here, and only here:**
+   - Deploy command: `npx wrangler deploy` (already filled in)
+   - Preview command: leave as it is
+   - **Deploy**. The first build takes about a minute. Until you publish work in the admin, the
+     site shows the current placeholder portfolio.
+4. **The token goes here, and only here:** open the `chilldesign` Worker → **Settings** →
+   **Build** → **Variables and secrets** → **Add**:
+   - Type: **Secret** (if there's an **Encrypt** button instead, click it)
    - Variable name: `SANITY_WRITE_TOKEN`
    - Value: paste the `site build` token from step 1.2
-   - Click **Encrypt**, so it's stored as a secret and can't be viewed again.
-5. **Save and Deploy**. The first build takes about a minute. Until you publish work in the admin,
-   the site shows the current placeholder portfolio.
-6. Project → **Custom domains** → **Set up a domain** → `chilldesign.net` → **Continue** →
-   **Activate domain**. Repeat for `www.chilldesign.net`.
-7. Project → **Settings** → **Builds**:
-   - **Deploy hooks** → **Add deploy hook**: name `Publish`, branch `main` → **Save**. Copy the
-     URL (**Deploy hook URL**, for step 6). Treat it like a password.
-   - **Build watch paths** → Exclude paths: `backup/*` → **Save** (the nightly backup
+   - **Save**. It's stored encrypted, used only while building, never by the live site.
+5. Still in **Settings** → **Build**: open the build history (or **Deployments**) → the latest
+   build → **Retry build**, so the next build uses the token.
+6. Still in the `chilldesign` Worker → **Settings**:
+   - **Domains & Routes** → **Add** → **Custom domain** → `chilldesign.net` → **Add domain**.
+     Repeat for `www.chilldesign.net`. (This needs step 2 to be active. If Cloudflare says a DNS
+     record already exists for that name, delete only that **A**/**AAAA**/**CNAME** record in
+     **DNS** → **Records**, never the **MX** or **TXT** ones, then try again.)
+   - **Build** → **Deploy Hooks**: name `Publish`, branch `main` → **Create**. Copy the URL
+     (**Deploy hook URL**, for step 6). Treat it like a password.
+   - **Build** → **Build watch paths** → Exclude paths: `backup/*` → **Save** (the nightly backup
      shouldn't rebuild the site).
-8. Cloudflare → **Notifications** → **Add** → **Pages**, then the deployment-failure alert →
-   your email. If a publish ever can't go live, you get an email saying what to fix.
+7. Cloudflare → **Notifications** → **Add** → the Workers Builds failure alert → your email. If a
+   publish ever can't go live, you get an email saying what to fix.
 
-**Forgot the token in 3.4?** Project → **Settings** → **Variables and Secrets** → **Add** →
-type **Secret**, name `SANITY_WRITE_TOKEN`, paste the value → **Save**. Then **Deployments** →
-the latest one → **Retry deployment**.
+## 4. The admin, 5 minutes
 
-## 4. The admin (a second Pages project), 5 minutes
-
-1. **Workers & Pages** → **Create application** → **Pages** → **Connect to Git** → **Workplace**
-   → **Begin setup**.
-2. **Set up builds and deployments**:
-   - Project name: `chilldesign-admin`
-   - Production branch: `main`
-   - Framework preset: **None**
+1. **Workers & Pages** → **Create application** → **Continue with GitHub** →
+   **vitezslavrichtr/Workplace**.
+2. **Set up your application**:
+   - Project name: `chilldesign-admin` (exactly this)
    - Build command: `npm run build`
-   - Build output directory: `dist`
-   - **Root directory (advanced)** → Path: `studio`
-   - No environment variables. The token is **not** needed here.
-3. **Save and Deploy**, then **Custom domains** → **Set up a domain** →
-   `admin.chilldesign.net`.
+   - Deploy command: `npx wrangler deploy`
+   - If the form has **Advanced settings** → **Path** (root directory), enter `studio`.
+   - No variables. The token is **not** needed here.
+3. **Deploy**. If you couldn't enter the path in step 2: **Settings** → **Build** → **Build
+   configuration** → edit → **Root directory**: `studio` → **Save**, then retry the latest
+   build (the first build deployed the wrong folder; the retry replaces it).
+4. **Settings** → **Domains & Routes** → **Add** → **Custom domain** → `admin.chilldesign.net`.
 
-## 5. The image cache (a Cloudflare Worker), 5 minutes
+## 5. The image cache, 5 minutes
 
-1. **Workers & Pages** → **Create application** → **Workers** → start from **Hello World** →
-   name it `media-proxy` → **Deploy**.
-2. **Edit code** → replace everything with the contents of `worker/media-proxy.js` from this
-   repository → **Deploy**. No variables needed.
-3. **Settings** → **Domains & Routes** → **Add** → **Custom domain** → `media.chilldesign.net`
-   → **Add domain**.
+1. **Workers & Pages** → **Create application** → **Continue with GitHub** →
+   **vitezslavrichtr/Workplace**.
+2. **Set up your application**:
+   - Project name: `media-proxy` (exactly this)
+   - Build command: leave empty
+   - Deploy command: `npx wrangler deploy`
+   - If the form has **Advanced settings** → **Path** (root directory), enter `worker`.
+   - No variables.
+3. **Deploy**. If you couldn't enter the path in step 2: **Settings** → **Build** → **Build
+   configuration** → edit → **Root directory**: `worker` → **Save**, then retry the latest
+   build.
+4. **Settings** → **Domains & Routes** → **Add** → **Custom domain** → `media.chilldesign.net`.
 
 ## 6. Publish = rebuild, 2 minutes
 
 **sanity.io/manage** → chilldesign → **API** → **Webhooks** → **Create webhook**:
 
 - Name: `Publish`
-- URL: your **Deploy hook URL** from step 3.7
+- URL: your **Deploy hook URL** from step 3.6
 - Dataset: `production`
 - Trigger on: **Create**, **Update**, **Delete** (leave drafts and versions off)
 - Filter: `!(_type in ["derivedMedia", "sanity.imageAsset", "sanity.fileAsset"])`
@@ -129,14 +138,12 @@ structure is saved to `backup/content.json` in the repository.
 
 ### If something doesn't work
 
-- **The site didn't update after Publish.** Cloudflare → the `chilldesign` project →
-  **Deployments** shows the latest build. A failed build lists exactly what to fix
+- **The site didn't update after Publish.** Cloudflare → the `chilldesign` Worker → its
+  builds list shows the latest build. A failed build lists exactly what to fix
   (e.g. "add a cover image"). The previous version stays online meanwhile.
-- **GIFs stay GIFs / videos show as 16:9.** The token is missing or wrong: step 3.4, or the
-  "Forgot the token" note under step 3.
-- **Images don't load.** Check step 5 (the Worker's custom domain).
+- **GIFs stay GIFs / videos show as 16:9.** The token is missing or wrong: step 3.4.
+- **Images don't load.** Check step 5 (the `media-proxy` Worker's custom domain).
 - **The admin says "CORS" or can't log in.** Check the CORS origin in step 1.
 - **The Preview tab is empty.** It needs chilldesign.net to be live (step 3.6).
 - **A token was exposed.** sanity.io/manage → **API** → **Tokens** → delete it, create a new one,
-  and replace the value in Cloudflare (the "Forgot the token" steps, using **Edit** on the
-  existing secret).
+  and replace the value in Cloudflare (step 3.4, using **Edit** on the existing secret).

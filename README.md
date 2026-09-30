@@ -28,6 +28,7 @@ media.chilldesign.net (worker/)       images/videos: sized and converted by Sani
 | `scripts/build.mjs` | `npm run build` → `dist/`. `--fixture <file>` builds from a local JSON export instead of Sanity. |
 | `studio/` | The Sanity admin: content model (`schemas/`), menu (`structure.js`), Setup tool, tag Merge/Delete, Preview, tag "Used in". |
 | `worker/media-proxy.js` | Cloudflare Worker for `media.chilldesign.net`. |
+| `wrangler.jsonc`, `studio/wrangler.jsonc`, `worker/wrangler.jsonc` | How Cloudflare deploys the site (`chilldesign`), the admin (`chilldesign-admin`) and the image cache (`media-proxy`). |
 | `fixtures/sample-content.json` | Sample content shaped like Sanity's output (every category, a case study with every block, GIF, video, Archive). |
 | `.github/workflows/content-backup.yml` | Nightly backup of all published content into `backup/content.json`. |
 | `assets/`, `tools/build-name-reel.py` | Name-reel photo originals and their web versions. |
