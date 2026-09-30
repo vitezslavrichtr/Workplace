@@ -1663,7 +1663,8 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   geoTrigger.addEventListener('focus', placeGeoTip);
 
   // Name reel: a fast loop of photos in the name's tooltip while it's hovered.
-  const IMAGE_INTERVAL = 120; // ms each image stays up; the only speed setting
+  const IMAGE_INTERVAL = 150; // ms each image stays up; the slideshow speed (was 120)
+  const IMAGE_FADE = 90; // ms crossfade and frame morph; capped so it always settles before the next photo
   // The reel's photos, in playing order. Add, remove or reorder lines here; nothing else
   // needs to change. Web versions are made by tools/build-name-reel.py from assets/name-reel/.
   const NAME_REEL = [
@@ -1677,8 +1678,8 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   const nameTip = nameTrigger.querySelector('.name-tip');
   const REEL_MAX = { width: 224, height: 224 }; // largest the photo area gets (px); each photo keeps its shape inside
   const nameReel = document.getElementById('name-reel');
-  // Crossfade and frame morph share one duration, 3/4 of the interval, so each settles before the next photo.
-  nameTip.style.setProperty('--reel-morph', `${Math.round(IMAGE_INTERVAL * .75)}ms`);
+  // Crossfade and frame morph share IMAGE_FADE (at most 3/4 of the interval, so each settles before the next photo).
+  nameTip.style.setProperty('--reel-morph', `${Math.round(Math.min(IMAGE_FADE, IMAGE_INTERVAL * .75))}ms`);
   const canHover = matchMedia('(hover: hover) and (pointer: fine)');
   let reelImgs = [], reelTimer = 0, reelIndex = -1;
   // Photos load only on a mouse device, once the pointer first moves on About (or onto the
