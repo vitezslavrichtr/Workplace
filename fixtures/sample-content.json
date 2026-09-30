@@ -1,0 +1,1170 @@
+[
+ {
+  "_id": "cat-case-studies",
+  "_type": "category",
+  "title": "Case studies",
+  "badge": "C",
+  "orderRank": "0|0000:",
+  "isCaseStudies": true
+ },
+ {
+  "_id": "cat-esports",
+  "_type": "category",
+  "title": "Esports",
+  "badge": "E",
+  "orderRank": "0|0001:"
+ },
+ {
+  "_id": "cat-sports",
+  "_type": "category",
+  "title": "Sports",
+  "badge": "S",
+  "orderRank": "0|0002:"
+ },
+ {
+  "_id": "cat-social",
+  "_type": "category",
+  "title": "Social Media",
+  "badge": "M",
+  "orderRank": "0|0003:"
+ },
+ {
+  "_id": "cat-thumbs",
+  "_type": "category",
+  "title": "Thumbnails",
+  "badge": "T",
+  "orderRank": "0|0004:"
+ },
+ {
+  "_id": "cat-posters",
+  "_type": "category",
+  "title": "Posters",
+  "badge": "P",
+  "orderRank": "0|0005:"
+ },
+ {
+  "_id": "cat-3d",
+  "_type": "category",
+  "title": "3D",
+  "badge": "3",
+  "orderRank": "0|0006:"
+ },
+ {
+  "_id": "cat-overlays",
+  "_type": "category",
+  "title": "Stream Overlays",
+  "badge": "O",
+  "orderRank": "0|0007:"
+ },
+ {
+  "_id": "sub-esports-counter-strike-2",
+  "_type": "subcategory",
+  "title": "Counter Strike 2",
+  "category": {
+   "_type": "reference",
+   "_ref": "cat-esports"
+  },
+  "orderRank": "0|0000:"
+ },
+ {
+  "_id": "sub-esports-valorant",
+  "_type": "subcategory",
+  "title": "Valorant",
+  "category": {
+   "_type": "reference",
+   "_ref": "cat-esports"
+  },
+  "orderRank": "0|0001:"
+ },
+ {
+  "_id": "sub-sports-hockey",
+  "_type": "subcategory",
+  "title": "Hockey",
+  "category": {
+   "_type": "reference",
+   "_ref": "cat-sports"
+  },
+  "orderRank": "0|0002:"
+ },
+ {
+  "_id": "sub-sports-american-football",
+  "_type": "subcategory",
+  "title": "American Football",
+  "category": {
+   "_type": "reference",
+   "_ref": "cat-sports"
+  },
+  "orderRank": "0|0003:"
+ },
+ {
+  "_id": "sub-sports-football",
+  "_type": "subcategory",
+  "title": "Football",
+  "category": {
+   "_type": "reference",
+   "_ref": "cat-sports"
+  },
+  "orderRank": "0|0004:"
+ },
+ {
+  "_id": "sub-social-gaming",
+  "_type": "subcategory",
+  "title": "Gaming",
+  "category": {
+   "_type": "reference",
+   "_ref": "cat-social"
+  },
+  "orderRank": "0|0005:"
+ },
+ {
+  "_id": "sub-thumbs-irl",
+  "_type": "subcategory",
+  "title": "IRL",
+  "category": {
+   "_type": "reference",
+   "_ref": "cat-thumbs"
+  },
+  "orderRank": "0|0006:"
+ },
+ {
+  "_id": "sub-thumbs-gaming",
+  "_type": "subcategory",
+  "title": "Gaming",
+  "category": {
+   "_type": "reference",
+   "_ref": "cat-thumbs"
+  },
+  "orderRank": "0|0007:"
+ },
+ {
+  "_id": "sub-posters-movies",
+  "_type": "subcategory",
+  "title": "Movies",
+  "category": {
+   "_type": "reference",
+   "_ref": "cat-posters"
+  },
+  "orderRank": "0|0008:"
+ },
+ {
+  "_id": "tag-hockey",
+  "_type": "tag",
+  "title": "Hockey"
+ },
+ {
+  "_id": "tag-matchday",
+  "_type": "tag",
+  "title": "Matchday"
+ },
+ {
+  "_id": "tag-player-graphics",
+  "_type": "tag",
+  "title": "Player Graphics"
+ },
+ {
+  "_id": "tag-jersey",
+  "_type": "tag",
+  "title": "Jersey"
+ },
+ {
+  "_id": "tag-branding",
+  "_type": "tag",
+  "title": "Branding"
+ },
+ {
+  "_id": "tag-campaign",
+  "_type": "tag",
+  "title": "Campaign"
+ },
+ {
+  "_id": "tag-social",
+  "_type": "tag",
+  "title": "Social"
+ },
+ {
+  "_id": "tag-motion",
+  "_type": "tag",
+  "title": "Motion"
+ },
+ {
+  "_id": "tag-3d",
+  "_type": "tag",
+  "title": "3D"
+ },
+ {
+  "_id": "tag-experimental",
+  "_type": "tag",
+  "title": "Experimental"
+ },
+ {
+  "_id": "p-gmg-matchday",
+  "_type": "project",
+  "kind": "project",
+  "title": "GMG Hockey — Matchday",
+  "date": "2025-06-01",
+  "categories": [
+   {
+    "_type": "reference",
+    "_ref": "cat-sports",
+    "_key": "043146fbbf11"
+   }
+  ],
+  "subcategories": [
+   {
+    "_type": "reference",
+    "_ref": "sub-sports-hockey",
+    "_key": "ebf407835310"
+   }
+  ],
+  "tags": [
+   {
+    "_type": "reference",
+    "_ref": "tag-Hockey",
+    "_key": "8046e08bec53"
+   },
+   {
+    "_type": "reference",
+    "_ref": "tag-Matchday",
+    "_key": "f45b52b87de3"
+   },
+   {
+    "_type": "reference",
+    "_ref": "tag-Player Graphics",
+    "_key": "b12d9e76cc64"
+   }
+  ],
+  "description": "Matchday graphics system for GMG Hockey: line-ups, results and player spotlights.",
+  "media": [
+   {
+    "_type": "image",
+    "_key": "c36fbc41ff52",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-54ff737af8898b5802950bfb33d4e7643ca93a7a-2000x1500-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "8c92f6d40a71",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-760ab6b4d5ae2ca4b84be44cca94e058a55845fc-1600x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "50d5f6a051b8",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-14ac9c061e500d93d8fc22a0d3f18bff77dc05a8-2000x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "12927048d7d9",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-4b696a21627ceeb355c72e09ed690cd3f8b98e83-2400x1350-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "eee6ad1c3306",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-21d4feca4c6f0199beced4124c79df5b7be8b9ab-1500x2000-png"
+    }
+   }
+  ],
+  "orderRank": "0|0000:"
+ },
+ {
+  "_id": "p-gmg-jersey",
+  "_type": "project",
+  "kind": "project",
+  "title": "GMG Hockey — Jersey Reveal",
+  "date": "2025-03-01",
+  "categories": [
+   {
+    "_type": "reference",
+    "_ref": "cat-sports",
+    "_key": "043146fbbf11"
+   },
+   {
+    "_type": "reference",
+    "_ref": "cat-social",
+    "_key": "89974bce538f"
+   }
+  ],
+  "subcategories": [
+   {
+    "_type": "reference",
+    "_ref": "sub-sports-hockey",
+    "_key": "ebf407835310"
+   },
+   {
+    "_type": "reference",
+    "_ref": "sub-social-gaming",
+    "_key": "bc6b76c80ca3"
+   }
+  ],
+  "tags": [
+   {
+    "_type": "reference",
+    "_ref": "tag-Hockey",
+    "_key": "8046e08bec53"
+   },
+   {
+    "_type": "reference",
+    "_ref": "tag-Jersey",
+    "_key": "3fea68da8dd0"
+   }
+  ],
+  "description": "Jersey reveal campaign across social channels.",
+  "media": [
+   {
+    "_type": "image",
+    "_key": "1f6924593988",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-240ab28d0207b0f22c7cccef73746c80761e61f8-1080x1350-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "291141ec039e",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-6fd946d47fa64d9e5b259a7457d2dff26578358a-3000x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "500464bb2d3c",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-3d8a5e975e9eea2d6a6c79eaf7e9aaa12f2074d7-2000x1500-png"
+    }
+   }
+  ],
+  "orderRank": "0|0001:"
+ },
+ {
+  "_id": "p-lions",
+  "_type": "project",
+  "kind": "project",
+  "title": "Prague Lions — Season Graphics",
+  "date": "2025-08-01",
+  "categories": [
+   {
+    "_type": "reference",
+    "_ref": "cat-sports",
+    "_key": "043146fbbf11"
+   }
+  ],
+  "subcategories": [
+   {
+    "_type": "reference",
+    "_ref": "sub-sports-american-football",
+    "_key": "0e7786c99a8d"
+   }
+  ],
+  "tags": [
+   {
+    "_type": "reference",
+    "_ref": "tag-Campaign",
+    "_key": "f4e522ea2b4f"
+   }
+  ],
+  "description": "Season graphics for the Prague Lions American football team.",
+  "media": [
+   {
+    "_type": "image",
+    "_key": "da0d0c4f36fc",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-fe52eca3922823eca0403af9817a1ed5ca02cbbe-2000x1500-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "e7e0a871b2ea",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-e8c71d6bc54c1ffbb3953bbd12dabc560bbd9a68-1600x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "44b88fae5136",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-f40f6758ecdc9df851ead2766cbe927f24bd4323-2000x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "4e2e264a0d86",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-e541f8d636b7ff14fef04ff4348b4cfc200ac5ab-2400x1350-png"
+    }
+   }
+  ],
+  "orderRank": "0|0002:"
+ },
+ {
+  "_id": "p-sinners-cs2",
+  "_type": "project",
+  "kind": "project",
+  "title": "SINNERS — CS2 Roster",
+  "date": "2024-11-01",
+  "categories": [
+   {
+    "_type": "reference",
+    "_ref": "cat-esports",
+    "_key": "e676d49d22ec"
+   }
+  ],
+  "subcategories": [
+   {
+    "_type": "reference",
+    "_ref": "sub-esports-counter-strike-2",
+    "_key": "4b0f6261ad70"
+   }
+  ],
+  "tags": [
+   {
+    "_type": "reference",
+    "_ref": "tag-Player Graphics",
+    "_key": "b12d9e76cc64"
+   }
+  ],
+  "description": "Roster announcement graphics for the SINNERS CS2 team.",
+  "media": [
+   {
+    "_type": "image",
+    "_key": "badda4c78756",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-3ea7a65324b6508d8b2d73d86d75498bc41b1204-3000x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "c8663254f416",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-379cfe2527f6d71de5b4fdf49d6c1621a88fad10-2000x1500-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "9898416acc21",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-6216d824ddadc444b1deccffe5bf69270c2f3bfa-1600x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "e25a623807a9",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-6330c76f55de9a884d56895ce32e7a9ae629693d-2000x2000-png"
+    }
+   }
+  ],
+  "orderRank": "0|0003:"
+ },
+ {
+  "_id": "p-sinners-val",
+  "_type": "project",
+  "kind": "project",
+  "title": "SINNERS — Valorant Matchday",
+  "date": "2024-09-01",
+  "categories": [
+   {
+    "_type": "reference",
+    "_ref": "cat-esports",
+    "_key": "e676d49d22ec"
+   },
+   {
+    "_type": "reference",
+    "_ref": "cat-social",
+    "_key": "89974bce538f"
+   }
+  ],
+  "subcategories": [
+   {
+    "_type": "reference",
+    "_ref": "sub-esports-valorant",
+    "_key": "bfe36de85389"
+   }
+  ],
+  "tags": [
+   {
+    "_type": "reference",
+    "_ref": "tag-Matchday",
+    "_key": "f45b52b87de3"
+   }
+  ],
+  "description": "Valorant matchday templates.",
+  "media": [
+   {
+    "_type": "image",
+    "_key": "d85b75006223",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-157e688c1671b8d95728d89b161cca5f34484d1d-3000x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "5063e54535dd",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-dbc7fef45d30e48e5cc01e25350c3992d80abaf7-2000x1500-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "863d9c8a69a7",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-05f76f43605d5710fde6e1bf3f25586d37b4b87d-1600x2000-png"
+    }
+   }
+  ],
+  "orderRank": "0|0004:"
+ },
+ {
+  "_id": "p-thumbs-irl",
+  "_type": "project",
+  "kind": "project",
+  "title": "IRL Thumbnails",
+  "date": "2025-02-01",
+  "categories": [
+   {
+    "_type": "reference",
+    "_ref": "cat-thumbs",
+    "_key": "433a15c74a32"
+   }
+  ],
+  "subcategories": [
+   {
+    "_type": "reference",
+    "_ref": "sub-thumbs-irl",
+    "_key": "ed830aaca6ad"
+   }
+  ],
+  "tags": [
+   {
+    "_type": "reference",
+    "_ref": "tag-Social",
+    "_key": "b26a2b154a4d"
+   }
+  ],
+  "description": "YouTube thumbnails for IRL creators.",
+  "media": [
+   {
+    "_type": "image",
+    "_key": "b7b928dedf81",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-0a3c331f9a38a5c75ce52d568149c577338960bc-1080x1350-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "84503cb803e5",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-ef88cc23311cb97196e5dd312c5c1d9b0f1a2c6f-3000x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "850c6aaf9841",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-f701238a346edda238f56d5a6e794fab91fae76a-2000x1500-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "34ac7ef80afe",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-0ee64ed2f68a8bcfd0da5e058bf2ef000e1fdfd2-1600x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "48e7f653d672",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-c317639491471a43a12d70f197d14b9e951a7284-2000x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "6b1629457892",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-99f6060e61aee3c2f4325bac5811512303d62497-2400x1350-png"
+    }
+   }
+  ],
+  "orderRank": "0|0005:"
+ },
+ {
+  "_id": "p-thumbs-gaming",
+  "_type": "project",
+  "kind": "project",
+  "title": "Gaming Thumbnails",
+  "date": "2025-01-01",
+  "categories": [
+   {
+    "_type": "reference",
+    "_ref": "cat-thumbs",
+    "_key": "433a15c74a32"
+   }
+  ],
+  "subcategories": [
+   {
+    "_type": "reference",
+    "_ref": "sub-thumbs-gaming",
+    "_key": "19de9a51b1c2"
+   }
+  ],
+  "tags": [],
+  "description": "Gaming thumbnails.",
+  "media": [
+   {
+    "_type": "image",
+    "_key": "20381d3ce844",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-28255ac2dbc294bf8556d222f3efcfe7b6174981-1600x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "06eb4f530fb2",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-182f569680ae456e71a0588976ced41e1300107e-2000x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "2db6256d80b8",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-5da4f99ee20eb9bedd8b980076da199b1c770c93-2400x1350-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "78aa937eb495",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-a3c4cfdfc5ccf93758e4131518be4a954f07cbfa-1500x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "3c35976a346c",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-a8b6ca94e7fbc37de77bf993bd38d6a02f5138a3-1080x1350-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "2fcc1d3185ff",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-8ea7a019853fe2b935bba73ee7762e2b93f5b1d5-3000x2000-png"
+    }
+   }
+  ],
+  "orderRank": "0|0006:"
+ },
+ {
+  "_id": "p-movie-posters",
+  "_type": "project",
+  "kind": "project",
+  "title": "Movie Posters",
+  "date": "2023-10-01",
+  "categories": [
+   {
+    "_type": "reference",
+    "_ref": "cat-posters",
+    "_key": "00b0729fe3b3"
+   }
+  ],
+  "subcategories": [
+   {
+    "_type": "reference",
+    "_ref": "sub-posters-movies",
+    "_key": "4925ce63bb09"
+   }
+  ],
+  "tags": [
+   {
+    "_type": "reference",
+    "_ref": "tag-Experimental",
+    "_key": "6d97fcedc86e"
+   }
+  ],
+  "description": "Alternative movie posters.",
+  "media": [
+   {
+    "_type": "image",
+    "_key": "b5103baac0fb",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-9e73537064463eb162e0f250a0a9705b4e74b7a5-1600x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "9f6d04f71155",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-a643a91a5043a73df97bd6384085c7afe381ef1a-2000x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "1eb1187b85df",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-409a16a5cd1ded44bb14956c2ff15381f881b1e5-2400x1350-png"
+    }
+   }
+  ],
+  "orderRank": "0|0007:"
+ },
+ {
+  "_id": "p-3d",
+  "_type": "project",
+  "kind": "project",
+  "title": "3D Renders",
+  "date": "2024-05-01",
+  "categories": [
+   {
+    "_type": "reference",
+    "_ref": "cat-3d",
+    "_key": "cbaaad7f3891"
+   }
+  ],
+  "subcategories": [],
+  "tags": [
+   {
+    "_type": "reference",
+    "_ref": "tag-3D",
+    "_key": "5748072c0801"
+   },
+   {
+    "_type": "reference",
+    "_ref": "tag-Motion",
+    "_key": "8e436d998ab1"
+   }
+  ],
+  "description": "Blender product renders.",
+  "media": [
+   {
+    "_type": "image",
+    "_key": "e20b124056f5",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-bebac0d432ea595ec83363dc4ca2452c6f51ad67-1500x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "b341b2b19fea",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-4460989b279ce3eedcb96ebe22427514a19d1ac5-1080x1350-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "22458dea25e9",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-ece6e12f8a5087850f4c78325865edf13686fd5c-3000x2000-png"
+    }
+   }
+  ],
+  "orderRank": "0|0008:"
+ },
+ {
+  "_id": "p-overlay",
+  "_type": "project",
+  "kind": "project",
+  "title": "Streamers Clash — Overlay",
+  "date": "2025-02-01",
+  "categories": [
+   {
+    "_type": "reference",
+    "_ref": "cat-overlays",
+    "_key": "44d260787a26"
+   }
+  ],
+  "subcategories": [],
+  "tags": [
+   {
+    "_type": "reference",
+    "_ref": "tag-Motion",
+    "_key": "8e436d998ab1"
+   }
+  ],
+  "description": "Broadcast overlay package.",
+  "media": [
+   {
+    "_type": "image",
+    "_key": "63960636a6a0",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-8ad2b7095a57a30a58e59c1c1904192ed2e3fbb5-2000x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "2061a824b755",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-824968e84452b85e5b1711190bcd4447bed2d3e1-2400x1350-png"
+    }
+   }
+  ],
+  "orderRank": "0|0009:",
+  "alsoInArchive": true
+ },
+ {
+  "_id": "p-gif",
+  "_type": "project",
+  "kind": "project",
+  "title": "Fortuna — Animated Social",
+  "date": "2025-05-01",
+  "categories": [
+   {
+    "_type": "reference",
+    "_ref": "cat-social",
+    "_key": "89974bce538f"
+   }
+  ],
+  "subcategories": [
+   {
+    "_type": "reference",
+    "_ref": "sub-social-gaming",
+    "_key": "bc6b76c80ca3"
+   }
+  ],
+  "tags": [
+   {
+    "_type": "reference",
+    "_ref": "tag-Motion",
+    "_key": "8e436d998ab1"
+   }
+  ],
+  "description": "Animated social posts.",
+  "media": [
+   {
+    "_type": "image",
+    "_key": "cdc01ee1a770",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-7f2a1cdb497cbe7c345c0f9bbbe4c814f92e053a-1080x1350-png"
+    },
+    "crisp": true
+   },
+   {
+    "_type": "image",
+    "_key": "66c8ee976896",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-897bb34c8546269929257541462690a4f8e4a49d-3000x2000-png"
+    },
+    "hideInGrid": true
+   },
+   {
+    "_type": "image",
+    "_key": "293afc333850",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-dcd717ff7dc543304dd0f09e6144a0c2d43e3f69-1080x1080-gif"
+    }
+   },
+   {
+    "_type": "mediaVideo",
+    "_key": "2af31e24f1e3",
+    "asset": {
+     "_type": "reference",
+     "_ref": "file-73431cecbe554a9ee621ed544795dd56a97d4422-mp4"
+    }
+   }
+  ],
+  "orderRank": "0|0010:"
+ },
+ {
+  "_id": "p-cs-gmg",
+  "_type": "project",
+  "kind": "caseStudy",
+  "title": "GMG Hockey — Season Identity",
+  "date": "2025-07-01",
+  "categories": [
+   {
+    "_type": "reference",
+    "_ref": "cat-sports",
+    "_key": "043146fbbf11"
+   }
+  ],
+  "subcategories": [
+   {
+    "_type": "reference",
+    "_ref": "sub-sports-hockey",
+    "_key": "ebf407835310"
+   }
+  ],
+  "tags": [
+   {
+    "_type": "reference",
+    "_ref": "tag-hockey",
+    "_key": "680cff714476"
+   },
+   {
+    "_type": "reference",
+    "_ref": "tag-branding",
+    "_key": "3cd8c40481ee"
+   }
+  ],
+  "description": "A season-long identity for GMG Hockey.",
+  "intro": "How a small hockey club got a matchday identity that works across print, social and the arena screen.",
+  "client": "GMG Hockey",
+  "role": "Lead designer",
+  "tools": "Photoshop, Illustrator, After Effects",
+  "cover": {
+   "_type": "image",
+   "_key": "0810e8e3941d",
+   "asset": {
+    "_type": "reference",
+    "_ref": "image-56d354c83c7a35639ea1327bed9d2d291561b71b-2400x1350-png"
+   }
+  },
+  "orderRank": "0|9999:",
+  "content": [
+   {
+    "_type": "csHeading",
+    "_key": "h1",
+    "text": "The brief"
+   },
+   {
+    "_type": "csText",
+    "_key": "t1",
+    "text": [
+     {
+      "_type": "block",
+      "_key": "b1",
+      "style": "normal",
+      "children": [
+       {
+        "_type": "span",
+        "_key": "s1",
+        "text": "A club that plays every weekend needs graphics that are ",
+        "marks": []
+       },
+       {
+        "_type": "span",
+        "_key": "s2",
+        "text": "fast to make",
+        "marks": [
+         "strong"
+        ]
+       },
+       {
+        "_type": "span",
+        "_key": "s3",
+        "text": ".",
+        "marks": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "_type": "csImage",
+    "_key": "i1",
+    "image": {
+     "_type": "image",
+     "_key": "d19b8ddbcf9c",
+     "asset": {
+      "_type": "reference",
+      "_ref": "image-d300792671780fe014cd226bccd36a999db394d0-3000x2000-png"
+     }
+    },
+    "width": "full",
+    "caption": "Matchday poster system"
+   },
+   {
+    "_type": "csGallery",
+    "_key": "g1",
+    "columns": 3,
+    "images": [
+     {
+      "_type": "image",
+      "_key": "e7902a8adff5",
+      "asset": {
+       "_type": "reference",
+       "_ref": "image-4648fef6c78c35e7fcbd600ad03752b5f03207c9-1600x2000-png"
+      }
+     },
+     {
+      "_type": "image",
+      "_key": "318ef27b3828",
+      "asset": {
+       "_type": "reference",
+       "_ref": "image-ab2ce9b27f4a733dc4bfa300ee80e6ef1cf65c08-1600x2000-png"
+      }
+     },
+     {
+      "_type": "image",
+      "_key": "3e2d0eaa0812",
+      "asset": {
+       "_type": "reference",
+       "_ref": "image-b428c5a3c56558a01995416bb5e672c994cc7e09-1600x2000-png"
+      }
+     }
+    ]
+   },
+   {
+    "_type": "csAnimation",
+    "_key": "a1",
+    "animation": {
+     "_type": "image",
+     "_key": "88ad7e2bb151",
+     "asset": {
+      "_type": "reference",
+      "_ref": "image-4675403307bb6fa2286d5fe5e29acfd6b32d5a53-1200x1200-gif"
+     }
+    }
+   },
+   {
+    "_type": "csQuote",
+    "_key": "q1",
+    "text": "The graphics finally look like a real league.",
+    "attribution": "Club manager"
+   },
+   {
+    "_type": "csDivider",
+    "_key": "d1"
+   },
+   {
+    "_type": "csVideo",
+    "_key": "v1",
+    "file": {
+     "_type": "file",
+     "asset": {
+      "_type": "reference",
+      "_ref": "file-70a74db97b69607f44d1375ac0915d287b5944bd-mp4"
+     }
+    }
+   },
+   {
+    "_type": "csImage",
+    "_key": "i2",
+    "image": {
+     "_type": "image",
+     "_key": "4c8a8878cd35",
+     "asset": {
+      "_type": "reference",
+      "_ref": "image-5e33486ae391de02ced4620570eda31e4f9efeac-2000x1500-png"
+     }
+    },
+    "width": "inset",
+    "caption": ""
+   }
+  ]
+ },
+ {
+  "_id": "derived-x",
+  "_type": "derivedMedia",
+  "source": "image-4675403307bb6fa2286d5fe5e29acfd6b32d5a53-1200x1200-gif",
+  "video": {
+   "_type": "file",
+   "asset": {
+    "_type": "reference",
+    "_ref": "file-e6050ecd8a1492f13da1c8ea0015a2e81b71873e-mp4"
+   }
+  },
+  "poster": {
+   "_type": "image",
+   "asset": {
+    "_type": "reference",
+    "_ref": "image-79856c2e00379857ca1c0c1d92a127fe6f2b54be-1200x1200-png"
+   }
+  },
+  "width": 1200,
+  "height": 1200
+ },
+ {
+  "_id": "derived-y",
+  "_type": "derivedMedia",
+  "source": "file-73431cecbe554a9ee621ed544795dd56a97d4422-mp4",
+  "poster": {
+   "_type": "image",
+   "asset": {
+    "_type": "reference",
+    "_ref": "image-dd74b331d05d67b195430a7fbcb8c7160e6fe2aa-1920x1080-png"
+   }
+  },
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "_id": "archive",
+  "_type": "archive",
+  "items": [
+   {
+    "_type": "image",
+    "_key": "77c977d4f35e",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-99a69cc314e190a3cd5b5a74bdb727cb4a229ea3-2000x2000-png"
+    },
+    "title": "Type test"
+   },
+   {
+    "_type": "image",
+    "_key": "f08f4618379f",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-48b06ceb91989a570edd1a58809e49c57a27795d-1600x2000-png"
+    }
+   },
+   {
+    "_type": "image",
+    "_key": "3d6476d0f870",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-74e09db162b221deb8efe0ec18310d8d99a74997-2400x1350-png"
+    },
+    "title": "Poster exploration",
+    "date": "2024-02-01"
+   },
+   {
+    "_type": "image",
+    "_key": "377887cbdb11",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-d5c915f62ac6a39c83bfbf6019f33372e8176335-1500x2000-png"
+    }
+   }
+  ]
+ }
+]

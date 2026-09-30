@@ -1036,9 +1036,16 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const CHEVRON = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 5.492 11.254 9.746l.825-.825L7.417 4.259a.59.59 0 0 0-.834 0L1.921 8.921l.825.825L7 5.492Z" fill="#0E0F0C"/></svg>';
 
-  // Filter categories, in display order. Projects are filtered by these exact labels;
-  // a project's optional subcategory list (6th field) narrows a main filter, e.g. Sports → Hockey.
-  const FILTERS = [
+  /* ---------- Content ---------- */
+  // Published CMS content is injected into the page at build time (#site-content, see
+  // scripts/build.mjs). Without it (the claude.ai preview, a local file) the placeholder demo
+  // below is used, so the page always works on its own.
+  const CONTENT = (() => { try { return JSON.parse(document.getElementById('site-content')?.textContent || 'null'); } catch (e) { return null; } })();
+
+  // Filter categories, in display order: generated from the CMS categories and subcategories,
+  // or the demo list. A project's subcategories are stored as "Category/Subcategory", so the
+  // same name under two categories (e.g. Gaming) never mixes.
+  const FILTERS = CONTENT ? [{ label: 'All' }, ...CONTENT.categories.map(c => ({ label: c.title, mark: c.badge, subs: c.subs.map(x => x.title), subIcons: Object.fromEntries(c.subs.filter(x => x.icon).map(x => [x.title, x.icon])) }))] : [
     { label: 'All' },
     { label: 'Case studies', mark: 'C' },
     { label: 'Esports', mark: 'E', subs: ['Counter Strike 2', 'Valorant'] },
@@ -1053,9 +1060,9 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   // Only categories that exist in the filter bar get a badge or a chip.
   const shownCats = cats => cats.filter(c => c in MARK);
 
-  // Placeholder projects. Category mix and media counts mirror the original's 129 cards.
+  // Placeholder projects (demo only). Category mix and media counts mirror the original's 129 cards.
   const B = 'Brand', Z = 'Components', PO = 'Posters', A = 'Animated', K = 'Kite', W = 'Web', I = 'Icons & Illos', P = 'Product', S = 'Swag', X = 'Explorations', C = 'Case studies';
-  const PROJECTS = [
+  const DEMO_PROJECTS = [
     ['Halden Coffee', [B], 2024, 6, 'Identity for a neighbourhood roaster: wordmark, bag system and café signage.'],
     ['Orro Studio', [B], 2023, 5, 'Mark and stationery for an architecture practice that works mostly in timber.'],
     ['Mira Clinic', [B], 2022, 4, 'A calm, low-contrast identity for a family dental clinic.'],
@@ -1107,9 +1114,10 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
 
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  // Build every card (one per project media), deterministic per project.
-  const MEDIA = [];
-  PROJECTS.forEach(([name, cats, year, count, desc, subs = []], pi) => {
+  // Every card (one per project media) and every project, from the CMS or the demo.
+  const PROJECTS = [], MEDIA = [], ARCHIVE = [];
+  if (CONTENT) loadContent(CONTENT);
+  else DEMO_PROJECTS.forEach(([name, cats, year, count, desc, subs = []], pi) => {
     const project = { id: pi, name, cats, year, desc, subs, media: [] };
     // Placeholder artwork style; categories without a mapping fall back to the default style.
     const kind = KIND_BY_CAT[cats.find(c => c !== K && c !== A) || cats[0]] || 'blob';
@@ -1123,8 +1131,37 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
       MEDIA.push(m);
     }
     project.lead = project.media[0];
-    PROJECTS[pi] = project;
+    PROJECTS.push(project);
   });
+  if (!CONTENT) ARCHIVE.push(...MEDIA); // demo Archive: the same items as Design → All
+
+  // CMS content → the same shapes the demo uses. f is a media file record from the build:
+  // images {i: asset hash, w, h, x: extension, c: crisp}, videos {v: file hash, x, w, h, p: poster
+  // image}, g: 0 = not shown as a grid card (viewer only).
+  function toProject(p, id) {
+    const project = { id, key: p.id, slug: p.slug, name: p.title || '', cats: p.cats || [], subs: p.subs || [], year: p.year || '', desc: p.desc || '', chips: p.chips || [], kind: p.kind, latest: p.latest, media: [] };
+    (p.media || []).forEach((f, index) => project.media.push({ project, index, file: f, aspect: f.w / f.h, width: f.w, height: f.h, grid: f.g !== 0, order: 0 }));
+    project.lead = project.media[0];
+    return project;
+  }
+  function loadContent(C) {
+    let order = 0;
+    C.projects.forEach((p, i) => {
+      const project = toProject(p, i);
+      if (!project.media.length) return;
+      PROJECTS.push(project);
+      project.media.forEach(m => { m.order = order++; if (m.grid) MEDIA.push(m); });
+    });
+    // Archive: its own items in the order you arranged them, then Design projects marked
+    // "Also show in Archive".
+    let n = PROJECTS.length;
+    (C.archive || []).forEach(a => {
+      if (a.ref != null) { const pr = PROJECTS.find(x => x.key === a.ref); if (pr) ARCHIVE.push(...pr.media.filter(m => m.grid)); return; }
+      const project = toProject({ ...a, cats: [], subs: [], chips: [] }, n++);
+      project.media.forEach(m => { m.order = order++; });
+      ARCHIVE.push(...project.media);
+    });
+  }
 
   const multiply = (a, b) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * parseInt(b.substr(i, 2), 16) / 255).toString(16).padStart(2, '0')).join('');
   function artHTML(m) {
@@ -1337,7 +1374,11 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     'IRL': '<circle cx="7" cy="4.2" r="2.2"/><path d="M2.9 12.2c0-2.3 1.8-4.1 4.1-4.1s4.1 1.8 4.1 4.1"/>',
     'Movies': '<path d="M1.9 6.2h10.2v5.2a.8.8 0 0 1-.8.8H2.7a.8.8 0 0 1-.8-.8V6.2Z"/><path d="M1.9 6.2 1.5 4a.7.7 0 0 1 .6-.8l8.8-1.5a.7.7 0 0 1 .8.6l.3 1.7-10.1 2.2"/><path d="M4.4 3.1l1.3 2.1M7.5 2.6l1.3 2.1"/>',
   };
-  const subIcon = sub => `<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><g stroke="#6A6C6A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${SUB_ICONS[sub] || ''}</g></svg>`;
+  const subIcon = sub => {
+    const url = FILTERS.find(f => f.label === state.filter)?.subIcons?.[sub];
+    if (url) return `<img src="${esc(url)}" width="14" height="14" alt="" draggable="false">`;
+    return `<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><g stroke="#6A6C6A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${SUB_ICONS[sub] || ''}</g></svg>`;
+  };
   const menuOptions = menu.querySelector('.active-menu-options');
   function buildSubOptions() {
     menuOptions.querySelectorAll('[data-sub]').forEach(o => o.remove());
@@ -1445,7 +1486,9 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   const grid = document.getElementById('work-grid');
   let shuffled = null;
   function orderedMedia() {
-    if (state.order === 'latest') return [...MEDIA].sort((a, b) => b.project.year - a.project.year || a.order - b.order);
+    // Latest: newest first (the CMS pre-computes the order from each project's date).
+    const newest = m => m.project.latest ?? -m.project.year;
+    if (state.order === 'latest') return [...MEDIA].sort((a, b) => newest(a) - newest(b) || a.order - b.order);
     if (!shuffled) {
       shuffled = [...MEDIA];
       for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
@@ -1510,13 +1553,52 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   }
   // Design builds its cards the first time it is shown; until then only the list is kept.
   function renderGrid() {
-    state.list = orderedMedia().filter(m => (state.filter === 'All' || m.project.cats.includes(state.filter)) && (!state.sub || m.project.subs.includes(state.sub)));
+    state.list = orderedMedia().filter(m => (state.filter === 'All' || m.project.cats.includes(state.filter)) && (!state.sub || m.project.subs.includes(`${state.filter}/${state.sub}`)));
     if (grid._built || !designView.hidden) fillGrid(grid, state.list, 'card');
   }
-  // Media on a card or in the viewer: placeholder art now. Real files later: an image gets
-  // src (+ width/height), a video gets video (+ poster); both reserve their shape up front,
-  // images load lazily and decode off the main thread, videos load nothing until they play.
-  function mediaHTML(m, { thumb = false } = {}) {
+  /* ---------- Media files (CMS) ---------- */
+  // Originals stay untouched in the CMS; every size below is cut from them on request by the
+  // image CDN (through media.chilldesign.net, which caches them) and never above the original's
+  // width. The browser downloads only the width it needs. auto=format serves AVIF, else WebP,
+  // else the original format. GIFs keep their animation (no format change); SVGs are served as is.
+  let MEDIA_CFG = CONTENT?.media || null;
+  const GRID_W = [320, 480, 640, 960, 1280], VIEW_W = [960, 1280, 1920, 2560, 3200];
+  const GRID_SIZES = '(max-width: 800px) 50vw, (max-width: 1504px) 25vw, 360px';
+  const assetPath = (kind, name) => `${MEDIA_CFG.host}/${kind}/${MEDIA_CFG.projectId}/${MEDIA_CFG.dataset}/${name}`;
+  function imgURL(f, w, q, lossless = false) {
+    const url = assetPath('images', `${f.i}-${f.w}x${f.h}.${f.x}`);
+    if (f.x === 'svg') return url;
+    const fmt = f.x === 'gif' ? '' : lossless ? '&fm=png' : `&auto=format&q=${f.c ? Math.max(q, 92) : q}`; // "Crisp" images: gentler compression
+    return `${url}?w=${Math.min(w, f.w)}${fmt}&fit=max`;
+  }
+  const srcsetFor = (f, list, q, lossless) => {
+    const ws = list.filter(w => w < f.w); ws.push(Math.min(f.w, list[list.length - 1]));
+    return [...new Set(ws)].map(w => `${imgURL(f, w, q, lossless)} ${w}w`).join(', ');
+  };
+  const videoURL = f => assetPath('files', `${f.v}.${f.x}`);
+  function fileHTML(m, { thumb, viewer, sizes, low }) {
+    const f = m.file, w = m.width, h = m.height, alt = esc(m.project.name);
+    if (f.v && !thumb) {
+      const poster = f.p ? ` poster="${imgURL(f.p, viewer ? 1920 : 960, 80)}"` : '';
+      return `<video class="media-file" src="${videoURL(f)}"${poster} width="${w}" height="${h}" muted loop playsinline preload="none" disablepictureinpicture></video>`;
+    }
+    const img = f.v ? f.p : f; // a video's thumbnail is its poster
+    if (!img) return '<span class="media-file"></span>';
+    if (thumb) return `<img class="media-file" src="${imgURL(img, 120, 70)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false">`;
+    if (viewer) {
+      // The grid-size image (already cached) sits under the large one, so the viewer never shows
+      // an empty frame while the large version loads. "Crisp" images are lossless here.
+      const under = low ? `<img class="media-file" src="${esc(low)}" alt="" aria-hidden="true" width="${w}" height="${h}" draggable="false">` : '';
+      return `${under}<img class="media-file" srcset="${srcsetFor(img, VIEW_W, 90, !!img.c)}" sizes="${sizes || '100vw'}" src="${imgURL(img, 1280, 90)}" alt="${alt}" width="${w}" height="${h}" decoding="async" fetchpriority="high" draggable="false">`;
+    }
+    return `<img class="media-file" srcset="${srcsetFor(img, GRID_W, 80)}" sizes="${GRID_SIZES}" src="${imgURL(img, 640, 80)}" alt="${alt}" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false">`;
+  }
+  // Media on a card or in the viewer: a CMS file, or the placeholder art (demo). Either way the
+  // shape is reserved up front, images load lazily and decode off the main thread, and videos
+  // load nothing until they play.
+  function mediaHTML(m, opts = {}) {
+    if (m.file) return fileHTML(m, opts);
+    const { thumb = false } = opts;
     const w = m.width || 1000, h = m.height || Math.round(1000 / m.aspect);
     if (m.video && !thumb) return `<video class="media-file" src="${esc(m.video)}"${m.poster ? ` poster="${esc(m.poster)}"` : ''} width="${w}" height="${h}" muted loop playsinline preload="none" disablepictureinpicture></video>`;
     if (m.src || m.poster) return `<img class="media-file" src="${esc(thumb && m.thumb ? m.thumb : m.src || m.poster)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false">`;
@@ -1572,7 +1654,6 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   // Archive: its own dataset, shown as a plain grid (no filters or ordering).
   // Temporary content: the same items as Design → All, in data order, until the
   // real archive / experimental work replaces this list.
-  const ARCHIVE = [...MEDIA];
   const archiveGrid = document.getElementById('archive-grid'); // built the first time Archive is shown
 
   // Opening a card: the viewer steps through the list of the grid it came from.
@@ -1596,6 +1677,7 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   const mediaDial = new Dial(document.getElementById('media-nav'), { pill: false, onSelect: i => showMedia(current.project.media[i]) });
   let current = null, sourceCard = null, viewerList = [];
 
+  let frameW = 0;
   function fitFrame() {
     if (!current) return;
     const w = holder.clientWidth, h = holder.clientHeight - 32;
@@ -1603,39 +1685,45 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     if (fh > h) { fh = h; fw = h * current.aspect; }
     frame.style.width = `${fw}px`;
     frame.style.height = `${fh}px`;
+    frameW = Math.round(fw);
+    frame.querySelector('img[sizes]')?.setAttribute('sizes', `${frameW}px`); // the exact displayed width
   }
-  function showMedia(m) {
+  function showMedia(m, low) {
     current = m;
-    frame.innerHTML = mediaHTML(m);
+    fitFrame();
+    frame.innerHTML = mediaHTML(m, { viewer: true, sizes: frameW ? `${frameW}px` : '100vw', low });
     setPlaying(frame, true);
     fitFrame();
     mediaList.querySelectorAll('.media-item').forEach((el, i) => el.classList.toggle('media-item-active', i === m.index));
   }
-  function fillModal(m) {
+  function fillModal(m, low) {
     const p = m.project;
     document.getElementById('wm-title').textContent = p.name;
     document.getElementById('wm-year').textContent = p.year;
-    document.getElementById('wm-cats').innerHTML = shownCats(p.cats).map(c => `<span class="wm-info-category">${esc(c)}</span>`).join('');
+    // Chips: the project's own (Case studies, categories, subcategories) from the CMS.
+    document.getElementById('wm-cats').innerHTML = (p.chips || shownCats(p.cats)).map(c => `<span class="wm-info-category">${esc(c)}</span>`).join('');
     document.getElementById('wm-desc').textContent = p.desc;
+    document.querySelector('.wm-info-content').hidden = !p.desc; // untitled Archive items: no empty "Project info"
     mediaList.innerHTML = p.media.map((pm, i) => `<div class="nav-brand-item"><button class="nav-brand" type="button" aria-pressed="false" aria-label="${esc(p.name)} media ${i + 1}" data-label=""><span><span class="media-item">${mediaHTML(pm, { thumb: true })}</span></span></button></div>`).join('');
     const projects = uniqueProjects();
     const idx = projects.indexOf(p);
     document.getElementById('wm-prev').disabled = idx <= 0;
     document.getElementById('wm-next').disabled = idx >= projects.length - 1;
     mediaDial.active = m.index;
-    showMedia(m);
+    showMedia(m, low);
   }
   function uniqueProjects() { return [...new Set(viewerList.map(m => m.project))]; }
 
   function openModal(m, card, list = state.list) {
     sourceCard = card;
     viewerList = list;
+    const low = card?.querySelector('img.media-file')?.currentSrc || '';
     const reveal = () => {
       modal.hidden = false;
       document.body.classList.add('is-locked');
       document.documentElement.classList.add('is-viewer-open'); // the grid behind is covered: pause its motion
       syncVideos();
-      fillModal(m);
+      fillModal(m, low);
       requestAnimationFrame(() => mediaDial.layout());
       modal.classList.remove('work-modal--exiting');
       modal.classList.add('work-modal--entering');
@@ -1890,6 +1978,24 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     setTimeout(() => img.remove(), 1700);
   });
   footer.addEventListener('pointerleave', () => { last = null; origin = null; });
+
+  /* ---------- Preview (admin) ---------- */
+  // Opened inside the admin's Preview tab (?preview): the admin sends the draft it is editing
+  // and the page shows it in the real viewer, before anything is published.
+  if (new URLSearchParams(location.search).has('preview')) {
+    const allowed = o => !CONTENT?.adminOrigins || CONTENT.adminOrigins.includes(o) || /^https:\/\/[a-z0-9-]+\.sanity\.studio$/.test(o) || /^http:\/\/localhost(:\d+)?$/.test(o);
+    addEventListener('message', e => {
+      const d = e.data;
+      if (!d || d.type !== 'chill-preview' || !d.project || !allowed(e.origin)) return;
+      if (d.media) MEDIA_CFG = d.media;
+      const project = toProject(d.project, 1e6);
+      if (!project.media.length) return;
+      const at = modal.hidden ? 0 : Math.min(current?.index || 0, project.media.length - 1);
+      if (modal.hidden) openModal(project.media[0], null, project.media);
+      else { viewerList = project.media; fillModal(project.media[at]); requestAnimationFrame(() => mediaDial.layout()); }
+    });
+    parent.postMessage({ type: 'chill-preview-ready' }, '*');
+  }
 
   /* ---------- Hidden tab / window in the background ---------- */
   // Nothing loops while the tab is hidden, or while the window has lost focus to another app

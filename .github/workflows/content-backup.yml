@@ -1,0 +1,31 @@
+# Nightly backup of all published portfolio content (text, structure, file references) into
+# backup/content.json in this repository. Set the repository variable SANITY_PROJECT_ID
+# (GitHub → Settings → Secrets and variables → Actions → Variables) to turn it on.
+name: Content backup
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export published content
+        env:
+          PID: ${{ vars.SANITY_PROJECT_ID }}
+          DS: ${{ vars.SANITY_DATASET || 'production' }}
+        run: |
+          if [ -z "$PID" ]; then echo "SANITY_PROJECT_ID is not set yet, nothing to back up."; exit 0; fi
+          mkdir -p backup
+          curl -sfG "https://$PID.api.sanity.io/v2025-02-19/data/query/$DS" \
+            --data-urlencode 'query=*[!(_id in path("drafts.**"))] | order(_id asc)' \
+            | python3 -c 'import json,sys; json.dump(json.load(sys.stdin)["result"], sys.stdout, indent=1, ensure_ascii=False, sort_keys=True)' > backup/content.json
+      - name: Save if anything changed
+        run: |
+          git config user.name "content-backup"
+          git config user.email "actions@users.noreply.github.com"
+          git add backup/content.json
+          if git diff --cached --quiet; then echo "No changes."; else git commit -m "Nightly content backup" && git push; fi

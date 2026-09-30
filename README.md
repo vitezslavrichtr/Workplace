@@ -1,25 +1,47 @@
-# Workplace
+# chilldesign.net
 
-## Design capture
+Portfolio of Vítězslav Richtr: a static site on Cloudflare, with content managed in a Sanity
+admin.
 
-`tools/extract-design.mjs` records the measurable design system of a live page
-(type scale, colors, spacing, containers, grids, radii, shadows, transitions,
-keyframes, breakpoints, hover states, media, assets) plus full-page screenshots
-at 375 / 768 / 1024 / 1280 / 1440 / 1920 px.
+```
+admin.chilldesign.net (studio/)       you add and edit work; originals are stored in Sanity
+        │ Publish
+        ▼  (Sanity webhook → Cloudflare Pages deploy hook)
+scripts/build.mjs                     fetches published content, checks it, turns GIFs into
+        │                             video loops, injects the content into site/index.html
+        ▼
+chilldesign.net (dist/)               static page on Cloudflare's CDN, no CMS calls at runtime
+media.chilldesign.net (worker/)       images/videos: sized and converted by Sanity's image CDN,
+                                      cached at Cloudflare's edge
+```
+
+- `SETUP.md`: one-time account setup (Sanity, Cloudflare, domain, Worker, webhook).
+- `ADMIN-GUIDE.md`: how to add and edit work day to day.
+- `DESIGN-SYSTEM.md`: the visual system and the performance rules (section 14).
+
+## Pieces
+
+| Path | What |
+| --- | --- |
+| `site/index.html` | The page. Reads the injected `#site-content` JSON; without it, it runs its placeholder demo (the claude.ai preview). |
+| `shared/content.mjs` | CMS documents → site data (filters, projects, chips, Archive). Used by the build and by the admin's Preview tab. |
+| `scripts/build.mjs` | `npm run build` → `dist/`. `--fixture <file>` builds from a local JSON export instead of Sanity. |
+| `studio/` | The Sanity admin: content model (`schemas/`), menu (`structure.js`), Setup tool, tag Merge/Delete, Preview, tag "Used in". |
+| `worker/media-proxy.js` | Cloudflare Worker for `media.chilldesign.net`. |
+| `fixtures/sample-content.json` | Sample content shaped like Sanity's output (every category, a case study with every block, GIF, video, Archive). |
+| `.github/workflows/content-backup.yml` | Nightly backup of all published content into `backup/content.json`. |
+| `assets/`, `tools/build-name-reel.py` | Name-reel photo originals and their web versions. |
+
+## Local builds
 
 ```sh
 npm install
-npm run extract -- https://example.com/page analysis
+npm run build                                                          # demo (no Sanity project)
+SANITY_PROJECT_ID=x node scripts/build.mjs --fixture fixtures/sample-content.json   # sample content
+cd studio && npm install && SANITY_STUDIO_PROJECT_ID=<id> npm run dev   # the admin on localhost:3333
 ```
 
-Results land in `analysis/`: `design-report.md` (summary), `design-report.json`
-(raw data), `screens/`, `css/`, `assets/` and the rendered `page.html`.
+## Design capture
 
-## Recreation
-
-- `DESIGN-SYSTEM.md`: the design system reverse-engineered from
-  dejiajetomobi.com/design (type, color, spacing, grid, components, motion).
-- `site/index.html`: the page rebuilt from that system, with placeholder artwork
-  and a neutral title in place of the original portfolio's work and name. It's written as an artifact body (no
-  `<html>`/`<head>` wrapper), so it's published as a claude.ai artifact.
-- `analysis/`: capture output (`design-report.md`, `design-report.json`, screenshots).
+`tools/extract-design.mjs` records the measurable design system of a live page. Run it with
+`npm run extract -- <url> analysis`; results land in `analysis/`.
