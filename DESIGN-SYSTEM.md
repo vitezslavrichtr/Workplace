@@ -199,9 +199,12 @@ Captured 2026-09-28 into `analysis/about/`.
   Stickers render above the wordmark and below the chips.
 - **Name reel (hover devices):** hovering the name in the first column opens the Experience/map
   tooltip with a frame shaped like the current photo: each is sized to fit within `REEL_MAX`
-  (224×224px) at its own aspect ratio, shown whole (never cropped or stretched). Photos swap every
-  `IMAGE_INTERVAL` ms (120) with about a one-frame fade. The bubble eases to each new size over
-  0.75× the interval, and stays clamped to the viewport as its width changes. It flips below the
+  (224×224px) at its own aspect ratio, shown whole (never cropped or stretched). Photos change every
+  `IMAGE_INTERVAL` ms (120). Each change is a crossfade over 0.75× the interval: the incoming photo
+  fades in on top while the outgoing one stays fully opaque beneath it, so no frame is blank. Over the
+  same time, the frame morphs to the new shape with the pill easing (`--ease-pill`). Photos keep
+  their own size, centered, while the frame morphs. The bubble stays clamped to the viewport as its
+  width changes. It flips below the
   name when the tallest bubble has no room above. With reduced motion it shows one still image. The photos are the
   `NAME_REEL` list in `site/index.html`, in playing order. They are WebPs in `site/img/name-reel/`
   built by `tools/build-name-reel.py` from the untouched originals in `assets/name-reel/`. They load
