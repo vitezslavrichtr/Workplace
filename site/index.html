@@ -785,9 +785,11 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 .name-tip::after { left: calc(50% - var(--tip-shift, 0px)); }
 .name-tip.is-below { top: calc(100% + 8px); bottom: auto; transform: translate(-50%, -4px); }
 .name-tip.is-below::after { top: auto; bottom: 100%; transform: translate(-50%, 50%) rotate(225deg); }
-.name-reel { position: relative; display: block; width: 168px; aspect-ratio: 16 / 9; overflow: hidden; }
-.name-reel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
-.name-reel img.is-prev { z-index: 1; opacity: 1; }
+/* Fixed 3:4 frame; each photo is fitted whole (never cropped or stretched), centered. */
+.name-reel { position: relative; display: block; width: 168px; aspect-ratio: 3 / 4; overflow: hidden; }
+.name-reel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+/* The outgoing photo stays under the incoming one only for the fade, since their shapes differ. */
+.name-reel img.is-prev { z-index: 1; opacity: 0; transition: opacity 0s linear var(--reel-fade, 20ms); }
 .name-reel img.is-on { z-index: 2; opacity: 1; transition: opacity var(--reel-fade, 20ms) linear; }
 .geo-coords { display: block; margin-top: 4px; color: var(--marker-active); font-size: 11px; line-height: normal; text-align: center; font-variant-numeric: tabular-nums; }
 @media (hover: hover) and (pointer: fine) {
@@ -1628,34 +1630,59 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   geoTrigger.addEventListener('pointerenter', placeGeoTip);
   geoTrigger.addEventListener('focus', placeGeoTip);
 
-  // Name reel: a fast loop of images in the name's tooltip while it's hovered.
+  // Name reel: a fast loop of photos in the name's tooltip while it's hovered.
   const IMAGE_INTERVAL = 120; // ms each image stays up; the only speed setting
-  // Placeholders for testing: swap this list for real image URLs (any size, cropped to 16:9).
-  const reelSVG = body => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">${body}</svg>`);
+  // The reel's photos, in playing order. Add, remove or reorder lines here; nothing else
+  // needs to change. Web versions are made by tools/build-name-reel.py from assets/name-reel/.
   const NAME_REEL = [
-    reelSVG('<rect width="320" height="180" fill="#2a4bd7"/><circle cx="160" cy="90" r="56" fill="#ffd23f"/>'),
-    reelSVG('<rect width="320" height="180" fill="#f25c3c"/><rect x="104" y="34" width="112" height="112" rx="16" fill="#fff6ec"/>'),
-    reelSVG('<rect width="320" height="180" fill="#1d3b2a"/><path d="M160 30 226 150H94Z" fill="#e8703a"/>'),
-    reelSVG('<rect width="320" height="180" fill="#ffcf56"/><path d="M0 0h40v180H0zm80 0h40v180H80zm80 0h40v180h-40zm80 0h40v180h-40z" fill="#1f1f1f"/>'),
-    reelSVG('<rect width="320" height="180" fill="#e9e3f5"/><circle cx="120" cy="90" r="48" fill="#7b5cd6"/><circle cx="200" cy="90" r="48" fill="#2d1e4f" opacity=".8"/>'),
-    reelSVG('<rect width="320" height="180" fill="#0f2230"/><path d="M160 26 224 90 160 154 96 90Z" fill="#5ec2e8"/>'),
-    reelSVG('<rect width="320" height="180" fill="#c8e0cf"/><path d="M0 180 160 20 320 180Z" fill="#2f8f4e"/><circle cx="252" cy="44" r="20" fill="#12351f"/>'),
-    reelSVG('<rect width="320" height="180" fill="#111"/><path d="M0 60h320v20H0zm0 40h320v20H0z" fill="#9be564"/>'),
+    'img/name-reel/01.webp',
+    'img/name-reel/02.webp',
+    'img/name-reel/03.webp',
+    'img/name-reel/04.webp',
+    'img/name-reel/05.webp',
   ];
   const nameTrigger = document.querySelector('.name-trigger');
   const nameTip = nameTrigger.querySelector('.name-tip');
   const nameReel = document.getElementById('name-reel');
   nameReel.style.setProperty('--reel-fade', `${Math.round(Math.min(40, IMAGE_INTERVAL / 6))}ms`); // ~1 frame: softens the cut without blending
-  nameReel.innerHTML = NAME_REEL.map(src => `<img src="${src}" alt="" width="320" height="180" decoding="async" draggable="false">`).join('');
-  const reelImgs = [...nameReel.children];
-  let reelTimer = 0, reelIndex = 0;
-  function showReelImage(i) {
-    reelImgs.forEach((img, k) => { img.classList.toggle('is-prev', img.classList.contains('is-on') && k !== i); img.classList.toggle('is-on', k === i); });
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)');
+  let reelImgs = [], reelTimer = 0, reelIndex = -1;
+  // Photos load only on a mouse device, once the pointer first moves on About (or onto the
+  // name). Each joins the loop only after it has decoded, so no frame ever shows loading.
+  function loadReel() {
+    if (reelImgs.length) return;
+    reelImgs = NAME_REEL.map(src => {
+      const img = new Image();
+      img.alt = ''; img.draggable = false; img.decoding = 'async';
+      img.src = src;
+      img.decode().then(() => {
+        img.dataset.ready = '';
+        if (reelIndex < 0 && nameTrigger.matches(':hover')) nextReelImage(); // first photo, if hovering already
+      }, () => img.remove());
+      nameReel.appendChild(img);
+      return img;
+    });
+  }
+  function warmReel(e) {
+    if (e.pointerType !== 'mouse' || !canHover.matches || document.getElementById('about-view').hidden) return;
+    removeEventListener('pointermove', warmReel);
+    loadReel();
+  }
+  addEventListener('pointermove', warmReel, { passive: true });
+  function nextReelImage() {
+    for (let step = 1; step <= reelImgs.length; step++) {
+      const i = (reelIndex + step) % reelImgs.length;
+      if (!('ready' in reelImgs[i].dataset)) continue;
+      reelImgs.forEach((img, k) => { img.classList.toggle('is-prev', img.classList.contains('is-on') && k !== i); img.classList.toggle('is-on', k === i); });
+      reelIndex = i;
+      return;
+    }
   }
   // Stopping keeps the current image, so the bubble fades out with it rather than empty.
   function stopReel() { clearInterval(reelTimer); reelTimer = 0; }
   function startReel() {
     stopReel();
+    loadReel();
     reelImgs.forEach(img => img.classList.remove('is-on', 'is-prev'));
     // Same clamp as the map tooltip, plus a flip below the name when the top has no room.
     nameTip.classList.remove('is-below');
@@ -1664,16 +1691,14 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     const shift = r.left < margin ? margin - r.left : r.right > innerWidth - margin ? innerWidth - margin - r.right : 0;
     nameTip.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
     nameTip.classList.toggle('is-below', r.top - 6 < margin); // -6: its settled spot (4px rise, 2px lift)
-    reelIndex = 0;
-    showReelImage(0);
+    reelIndex = -1;
+    nextReelImage();
     if (REDUCED) return; // reduced motion: one still image, no flashing
     reelTimer = setInterval(() => {
       if (!nameTrigger.matches(':hover')) return stopReel(); // left without a pointerleave (view switched)
-      reelIndex = (reelIndex + 1) % reelImgs.length;
-      showReelImage(reelIndex);
+      nextReelImage();
     }, IMAGE_INTERVAL);
   }
-  const canHover = matchMedia('(hover: hover) and (pointer: fine)');
   nameTrigger.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && canHover.matches) startReel(); });
   nameTrigger.addEventListener('pointerleave', stopReel);
 

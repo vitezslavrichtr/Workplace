@@ -198,9 +198,12 @@ Captured 2026-09-28 into `analysis/about/`.
   0 → 1 over `.75s cubic-bezier(.07,.5,.5,1)`, then shrinks back and is removed.
   Stickers render above the wordmark and below the chips.
 - **Name reel (hover devices):** hovering the name in the first column opens the Experience/map
-  tooltip with a 168px 16:9 image frame inside. Images swap every `IMAGE_INTERVAL` ms (120)
-  with about a one-frame fade. The tooltip is clamped to the viewport and flips below the name when
-  there's no room above. With reduced motion it shows one still image. The images are
-  placeholders for now (`NAME_REEL`).
+  tooltip with a fixed 168×224px (3:4) frame inside. Each photo is fitted whole (`object-fit:
+  contain`, never cropped or stretched), and photos swap every `IMAGE_INTERVAL` ms (120) with
+  about a one-frame fade. The tooltip is clamped to the viewport and flips below the name when
+  there's no room above. With reduced motion it shows one still image. The photos are the
+  `NAME_REEL` list in `site/index.html`, in playing order. They are WebPs in `site/img/name-reel/`
+  built by `tools/build-name-reel.py` from the untouched originals in `assets/name-reel/`. They load
+  only on a mouse device, on the first pointer move on About, and each joins the loop once decoded.
 - **Responsive:** at 481–800px, 2-column grid; at ≤480px, 1 column. Below 801px the
   footer follows the content (80px top margin) and the trail is off.
