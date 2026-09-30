@@ -200,7 +200,7 @@ Captured 2026-09-28 into `analysis/about/`.
 - **Name reel (hover devices):** hovering the name in the first column opens the Experience/map
   tooltip with a frame shaped like the current photo: each is sized to fit within `REEL_MAX`
   (224×224px) at its own aspect ratio, shown whole (never cropped or stretched). Photos change every
-  `IMAGE_INTERVAL` ms (188). Each change is a crossfade over `IMAGE_FADE` (90ms, capped at 0.75× the
+  `IMAGE_INTERVAL` ms (207). Each change is a crossfade over `IMAGE_FADE` (90ms, capped at 0.75× the
   interval): the incoming photo
   fades in on top while the outgoing one stays fully opaque beneath it, so no frame is blank. Over the
   same time, the frame morphs to the new shape with the pill easing (`--ease-pill`). Photos keep
