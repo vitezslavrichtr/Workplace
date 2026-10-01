@@ -685,7 +685,10 @@ img, svg { display: block; }
   }
   .wm-close-button { z-index: 10; top: calc(16px + env(safe-area-inset-top, 0px)); right: 16px; }
   .wm-close-button::after { content: ""; position: absolute; inset: -6px; }
-  .wm-media { flex: 0 0 80dvh; width: 100%; height: 80dvh; min-height: 80dvh; }
+  /* The image gets the whole visible height between the close button and the footer; its area
+     is sized to the fitted image (fitFrame), so the strip sits right under it. */
+  .wm-media { flex: none; width: 100%; }
+  .wm-media-holder { flex: none; padding: 0; }
   .wm-info { width: 100%; padding: 24px; }
   .work-modal--entering .wm-info { transform-origin: top; }
   .wm-footer { position: fixed; z-index: 3; left: 0; right: 0; width: 100%; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
@@ -1294,6 +1297,10 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
       this.programmatic = false;
       this.settleTimer = 0;
       this.bindDrag();
+      // What moved it last (touch, pen, mouse; '' for the keyboard), for the touch-only ticks.
+      this.pointerType = '';
+      this.wrapper.addEventListener('pointerdown', e => { this.pointerType = e.pointerType; }, { passive: true });
+      this.root.addEventListener('keydown', () => { this.pointerType = ''; });
       this.scroller.addEventListener('scroll', () => this.onScroll(), { passive: true });
       this.content.addEventListener('click', e => {
         if (this.suppressClick) { e.preventDefault(); e.stopPropagation(); this.suppressClick = false; return; }
@@ -1444,7 +1451,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   primary.active = 0;
   const PRIMARY_VIEWS = ['about', 'design', 'archive'];
   const filterDial = new Dial(document.getElementById('filter-nav'), {
-    onInteract: () => playClick(),
+    onInteract: () => { playClick(); if (filterDial.pointerType === 'touch' || filterDial.pointerType === 'pen') pickerTick(filterDial); },
     onSelect: i => { closeMenu(); state.filter = FILTERS[i].label; state.sub = null; document.getElementById('menu-label').textContent = state.filter; renderGrid(); },
   });
 
@@ -1550,6 +1557,23 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     voice.connect(gain).connect(audioCtx.destination);
     voice.start();
     clickVoice = voice;
+  }
+  // Picker ticks (touch): one each time a new filter reaches the needle under a finger (drag,
+  // flick or tap), like the Clock app's wheels. A 10 ms vibration where the browser offers one
+  // (Android); otherwise (iOS Safari has no vibration API) a 120 ms detent: the pill swells 4%
+  // and the needle doubles in width, compositor-only. The click sound plays as before. Never
+  // faster than one tick per 30 ms, so a quick flick ticks rather than buzzes.
+  const CAN_VIBRATE = typeof navigator.vibrate === 'function';
+  let lastPickerTick = 0;
+  function pickerTick(dial) {
+    const now = performance.now();
+    if (now - lastPickerTick < 30) return;
+    lastPickerTick = now;
+    try { if (CAN_VIBRATE && navigator.vibrate(10)) return; } catch (e) { /* refused: detent below */ }
+    if (REDUCED) return;
+    const ease = { duration: 120, easing: 'cubic-bezier(.22, .61, .36, 1)' };
+    dial.pill?.animate([{ scale: '1' }, { scale: '1.04' }, { scale: '1' }], ease);
+    try { dial.root.querySelector('.ruler-lines')?.animate([{ scale: '1 1' }, { scale: '2 1' }, { scale: '1 1' }], { ...ease, pseudoElement: '::after' }); } catch (e) { /* no pseudo-element animation: pill only */ }
   }
   // Every button in the open filter dropdown: subcategories, Random, Latest and the header.
   menu.addEventListener('click', e => { if (e.target.closest('button')) playClick(); });
@@ -1769,13 +1793,23 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   let current = null, sourceCard = null, viewerList = [];
 
   let frameW = 0;
+  const PHONE = matchMedia('(width <= 800px)'); // the CSS breakpoint of the stacked viewer
+  const wmScroll = modal.querySelector('.wm-scroll'), wmMedia = modal.querySelector('.wm-media');
   function fitFrame() {
     if (!current) return;
-    const w = holder.clientWidth, h = holder.clientHeight - 32;
+    const w = holder.clientWidth;
+    let h = holder.clientHeight - 32;
+    if (PHONE.matches) {
+      // Visible height: the scroll area minus its top (close button) and bottom (footer) room,
+      // the media area's top padding and a little air.
+      const px = (el, k) => parseFloat(getComputedStyle(el)[k]) || 0;
+      h = Math.max(160, wmScroll.clientHeight - px(wmScroll, 'paddingTop') - px(wmScroll, 'paddingBottom') - px(wmMedia, 'paddingTop') - 8);
+    }
     let fw = w, fh = w / current.aspect;
     if (fh > h) { fh = h; fw = h * current.aspect; }
     frame.style.width = `${fw}px`;
     frame.style.height = `${fh}px`;
+    holder.style.height = PHONE.matches ? `${Math.round(fh)}px` : '';
     frameW = Math.round(fw);
     frame.querySelector('img[sizes]')?.setAttribute('sizes', `${frameW}px`); // the exact displayed width
   }
@@ -1808,13 +1842,14 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   function uniqueProjects() { return [...new Set(viewerList.map(m => m.project))]; }
 
   /* ---------- Zoom ---------- */
-  // The magnifier turns zoom mode on (the image stays fitted until you zoom): click/tap a point
-  // to zoom in there and again to return to fit, or use the wheel/trackpad or a pinch; drag to
-  // pan. It never goes past the source's own
+  // The magnifier turns zoom mode on (the image stays fitted until you zoom): click a point to
+  // zoom in there and again to return to fit (touch: each tap ×1.5, back to fit after full
+  // detail), or use the wheel/trackpad or a pinch; drag to pan. It never goes past the source's own
   // pixels: at the most, one image pixel per CSS pixel, from a sharp copy loaded on first zoom.
   // New media, resizing and closing return to the fitted view. Nothing listens while it's off.
   const zoomBtn = document.getElementById('wm-zoom');
   const ZOOM_HI_W = 5000; // widest copy loaded for zooming (px); the original if it's smaller
+  const ZOOM_TAP_STEP = 1.5; // touch: each tap zooms ×1.5 (first tap: 1.5× the fitted image)
   const zoom = { on: false, s: 1, x: 0, y: 0, max: 1, hi: null };
   function zoomMax() {
     const m = current;
@@ -1933,7 +1968,10 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     gesture = rest ? startPan(rest, true) : null; // a finger left after a pinch keeps panning
     const r = frame.getBoundingClientRect();
     if (tap && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-      zoomTo(zoom.s > 1.01 ? 1 : zoom.max, e.clientX - r.left, e.clientY - r.top, true);
+      // Mouse: straight to full detail and back (unchanged). Touch: ×1.5 per tap up to full
+      // detail, then back to fit.
+      const next = e.pointerType === 'mouse' ? (zoom.s > 1.01 ? 1 : zoom.max) : zoom.s >= zoom.max - .01 ? 1 : zoom.s * ZOOM_TAP_STEP;
+      zoomTo(next, e.clientX - r.left, e.clientY - r.top, true);
     }
   };
   holder.addEventListener('pointerup', endPointer);

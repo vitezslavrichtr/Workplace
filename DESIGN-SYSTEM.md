@@ -113,6 +113,11 @@ same shadow at 0 alpha so it can transition).
   hidden scrollbar, grab-to-drag). JS pads each end so the first and last items
   can reach the center. The item under the needle is active. Clicking an item
   glides it to the center.
+- **Picker ticks (filter dial, touch only):** one tick each time a new filter reaches the needle
+  under a finger (drag, flick or tap; never twice for the same filter, at most one per 30 ms).
+  A 10 ms vibration where the browser has one (Android); otherwise (iOS Safari) a 120 ms detent:
+  the pill swells 4% and the needle doubles in width. No detent with reduced motion. Mouse and
+  keyboard get the click sound only, as before.
 - **Active pill:** 32px tall, absolutely centered under the needle; width =
   item width + 20px, eased with `.42s cubic-bezier(.22,.61,.36,1)`.
 - **Filter menu:** clicking the active filter opens the pill into a 160×104px
@@ -177,7 +182,9 @@ shuffle and clock icons for the menu (stroke `#6A6C6A`, 1.2–1.4px), close X
 - 4 columns → 2 columns at ≤800px; the gap scales with viewport width (1.5vw, clamped 8–24px).
 - The primary dial stays 720px wide and clips at the viewport edges on phones; the filter dial spans the full width.
 - The filter bar stays sticky with a white ground at every width.
-- The viewer switches from side-by-side to a stacked sheet at ≤800px.
+- The viewer switches from side-by-side to a stacked sheet at ≤800px. There the image fits the
+  visible height between the close button and the footer (and the full width minus 16px each
+  side); its area hugs the fitted image, so the thumbnail strip sits right under it.
 
 ## 13. About page (dejiajetomobi.com/)
 
@@ -278,7 +285,8 @@ Both states are built from existing pieces; they add no tokens of their own.
   viewer white). Normal mode keeps the view transition.
 - **Zoom.** A magnifier in the viewer footer, the same 32 px round button as the arrows (pressed
   = the dark hover state). It turns zoom mode on with the image still fitted; then click/tap a
-  point (zoom in there, again to return to fit), wheel/trackpad, or pinch; drag to pan. Never past
+  point (zoom in there, again to return to fit; on touch each tap zooms ×1.5, back to fit after
+  full detail), wheel/trackpad, or pinch; drag to pan. Never past
   the source's own pixels (at most one image pixel per CSS pixel, from a sharp copy loaded on
   first zoom, up to 5000 px wide). The image always covers its frame (no empty edges). Hidden for
   videos and images with no extra detail. Escape leaves zoom first; new media, resizing and
