@@ -266,6 +266,12 @@ Both states are built from existing pieces; they add no tokens of their own.
   back so it always shows its real colors: placeholder art, uploaded images and videos
   (`.media-file`, including grid cards, the viewer, its thumbnail strip and the zoom copy), the
   name reel and the About sticker trail. UI icons and badges stay flipped with the interface.
+- **Toggling.** A 0.3 s crossfade between view-transition snapshots of the old and new page. For
+  its duration the invert sits on `<body>` (the root gets the inverted page colour), because some
+  browsers leave the root's own filter out of the snapshot (Firefox then showed a light page with
+  negative artwork). Identical pixels; the root takes the filter back once the fade ends. With
+  the viewer open the switch is instant (a filter on `<body>` would move its fixed layer).
+  Guarded by `npm test` (`tests/invert-toggle.test.mjs`).
 - **Opening in invert mode.** The same card-to-viewer move (0.82 s, `--ease-out-expo`), animated
   on the page itself rather than with a view transition: view-transition snapshots are drawn
   outside the root filter, and browsers treat that differently (Firefox showed the opening

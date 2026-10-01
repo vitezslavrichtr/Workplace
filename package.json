@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "test": "node tests/invert-toggle.test.mjs",
     "extract": "node tools/extract-design.mjs"
   },
   "devDependencies": {
