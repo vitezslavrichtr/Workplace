@@ -890,8 +890,9 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
 .notfound-path { overflow-wrap: anywhere; }
 .big-logo--code { justify-content: flex-start; }
 .big-logo--code svg { width: auto; }
-/* No primary item is current here: the needle rests on About, without the pill. */
-.nav-viewport[data-none] .active-container { visibility: hidden; }
+/* Standalone: no top bar (ruler, primary nav, inversion button) while it shows, and none on
+   its loading cover. html.is-not-found is set before the first paint (see the first script). */
+html.is-not-found #primary-nav, html.is-not-found #invert-toggle, html.is-not-found .site-loader .nav { display: none; }
 
 /* ---------- Loading ---------- */
 /* Covers the first paint only, until the page is set up and its fonts are in (see the boot
@@ -934,7 +935,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   ::view-transition-group(wm-media) { animation-duration: .001ms; }
 }
 </style>
-<script>document.documentElement.classList.add('is-booting'); try { if (localStorage.getItem('invert') === '1') document.documentElement.setAttribute('data-invert', ''); } catch (e) { /* storage blocked: original colors */ }</script>
+<script>document.documentElement.classList.add('is-booting'); if (document.documentElement.hasAttribute('data-not-found') || !['', '#about', '#design', '#archive'].includes(location.hash)) document.documentElement.classList.add('is-not-found'); try { if (localStorage.getItem('invert') === '1') document.documentElement.setAttribute('data-invert', ''); } catch (e) { /* storage blocked: original colors */ }</script>
 <div class="site-loader" id="site-loader" role="status">
   <div class="nav" aria-hidden="true">
     <div class="nav-wrapper">
@@ -1863,12 +1864,11 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
       let where = location.hash;
       if (NOT_FOUND_PAGE) { try { where = decodeURI(location.pathname); } catch (e) { where = location.pathname; } }
       document.getElementById('notfound-path').textContent = where;
-      primary.mark(-1);
-      primary.viewport.dataset.none = '';
+      document.documentElement.classList.add('is-not-found');
       document.title = `Page not found — ${SITE_TITLE}`;
     } else if (wasNotFound) {
-      primary.mark(primary.active);
-      delete primary.viewport.dataset.none;
+      document.documentElement.classList.remove('is-not-found');
+      primary._geo = null; primary.layout(); // measured while hidden
       document.title = SITE_TITLE;
     }
     if (updateHash && name !== 'notfound') { try { history.replaceState(null, '', `#${name}`); } catch (e) { /* sandboxed */ } }
@@ -1878,13 +1878,14 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     else fitWordmark();
   }
   function goPrimary(name) {
+    // Leaving the 404: show the top bar before the dial moves, so it is measured at its size.
+    if (view === 'notfound') { document.documentElement.classList.remove('is-not-found'); primary._geo = null; primary.layout(); }
     const i = PRIMARY_VIEWS.indexOf(name);
     if (primary.active !== i) primary.select(i, { smooth: true });
     showView(name);
   }
 
-  // Not found: "Back to About", and the primary item under the needle (About), go to their view.
-  primary.onActiveClick = i => { if (view === 'notfound') goPrimary(PRIMARY_VIEWS[i]); };
+  // Not found: "Back to About" goes to About.
   notFoundView.addEventListener('click', e => {
     const link = e.target.closest('a[data-view]');
     if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

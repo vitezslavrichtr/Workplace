@@ -256,6 +256,6 @@ Both states are built from existing pieces; they add no tokens of their own.
   their content is already in the page. Reduced motion: static ruler, no fade. No JS: never shown.
 - **Not found** (`#notfound-view`). The About layout: `.about-title` (h1), one
   `.about-description` line that names the missing path, the `.social-link` pill row ("Back to
-  About"), and "404" in the wordmark's typeface at exactly the name's scale. No primary item is
-  current: the needle rests on About without the pill. Served as `dist/404.html` (status 404)
+  About"), and "404" in the wordmark's typeface at exactly the name's scale. Standalone: no top
+  bar (ruler, primary nav, inversion button), and its loading cover is a plain surface. Served as `dist/404.html` (status 404)
   for any unknown path at any depth, and shown in place for an unknown `#hash`.
