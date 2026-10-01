@@ -889,7 +889,14 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 html[data-invert] { filter: invert(1); }
 html[data-invert] .art, html[data-invert] .media-file, html[data-invert] .about-footer-trail, html[data-invert] .name-reel { filter: invert(1); }
 html[data-invert] .geo-pin { fill: #1ac9d2; } /* --pin, pre-inverted */
-/* Switching crossfades the old colors into the new ones. */
+/* Switching crossfades the old colors into the new ones. During the crossfade the invert sits
+   on <body> instead of the root (same pixels; the root takes the inverted page colour): the
+   view transition snapshots the root, and some browsers leave the root's own filter out of that
+   snapshot (Firefox then showed the light page with the artwork already flipped back, i.e. a
+   negative), while a descendant's filter is always in it. Both snapshots are then exactly the
+   old and the new state. */
+html[data-invert].is-inverting { filter: none; background: #000; } /* --surface, inverted */
+html[data-invert].is-inverting body { filter: invert(1); }
 html.is-inverting::view-transition { pointer-events: none; } /* clicks go straight through the fade */
 html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-out both; }
 @keyframes invert-fade { from { opacity: 0; } }
@@ -1559,7 +1566,8 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   invertToggle.setAttribute('aria-pressed', String(isInverted()));
   invertToggle.addEventListener('click', () => {
     const on = !isInverted();
-    if (!document.startViewTransition || REDUCED) return setInverted(on);
+    // Instant with the viewer open: a filter on <body> would move its fixed layer.
+    if (!document.startViewTransition || REDUCED || !document.getElementById('work-modal').hidden) return setInverted(on);
     document.documentElement.classList.add('is-inverting');
     const t = invertFade = document.startViewTransition(() => setInverted(on));
     t.finished.finally(() => { if (invertFade === t) document.documentElement.classList.remove('is-inverting'); });
