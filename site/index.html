@@ -550,6 +550,16 @@ img, svg { display: block; }
 }
 .wm-media-holder { flex: 1 1 0; display: flex; justify-content: center; align-items: center; align-self: stretch; width: 100%; min-height: 0; padding: 16px 0; }
 .wm-media-frame { position: relative; flex: none; isolation: isolate; overflow: hidden; max-width: 100%; max-height: 100%; border-radius: var(--r-card); }
+/* Zoom (the magnifier in the footer): the frame stays put and its layers scale and pan inside
+   it, never past the source's own pixels (see zoomMax). */
+.wm-media-frame.is-zoom { cursor: zoom-in; user-select: none; -webkit-user-select: none; }
+.wm-media-holder.is-zoom { touch-action: none; } /* pinch and pan anywhere around the image */
+.wm-media-frame.is-zoomed { cursor: grab; }
+.wm-media-frame.is-zoomed.is-panning { cursor: grabbing; }
+.wm-media-frame.is-zoom > * { transform-origin: 0 0; transform: translate3d(var(--zx, 0px), var(--zy, 0px), 0) scale(var(--zs, 1)); will-change: transform; }
+.wm-media-frame.is-zoom-anim > * { transition: transform .45s var(--ease-out-expo); }
+.wm-zoom-hi { opacity: 0; transition: opacity .16s; }
+.wm-zoom-hi.is-ready { opacity: 1; }
 .project-media { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; min-height: 128px; }
 .project-media > p { color: var(--ink-body); font-size: 14px; line-height: 121.101%; text-align: center; }
 .project-media-nav { width: 100%; gap: 8px; padding: 0; background: none; }
@@ -611,6 +621,8 @@ img, svg { display: block; }
 .wm-close-button { position: absolute; z-index: 3; top: 24px; right: 24px; border: .444px solid var(--hairline); }
 .wm-close-button svg path, .invert-toggle svg path { transition: fill .16s, stroke .16s; }
 .arrow-button:disabled { opacity: .4; cursor: default; }
+.arrow-button[aria-pressed="true"] { background: #333; }
+.arrow-button[aria-pressed="true"] svg path { fill: #fff; }
 .wm-close-button:focus-visible, .arrow-button:focus-visible, .invert-toggle:focus-visible { outline: 3px solid #8db5ff; outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) {
   .wm-close-button:hover, .arrow-button:not(:disabled):hover, .invert-toggle:hover { background: #333; }
@@ -872,29 +884,78 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 .invert-toggle { position: absolute; z-index: 5; top: 12px; right: 32px; border: .444px solid var(--hairline); }
 @media (width <= 480px) { .invert-toggle { right: 16px; } }
 /* One filter on the root flips every UI color, literal values included. Artwork is
-   flipped back so it keeps its own colors, and the map pin keeps its red. */
+   flipped back so it keeps its own colors (placeholder art, uploaded images and videos with
+   their thumbnails and zoom layer), and the map pin keeps its red. UI icons stay flipped. */
 html[data-invert] { filter: invert(1); }
-html[data-invert] .art, html[data-invert] .about-footer-trail, html[data-invert] .name-reel { filter: invert(1); }
+html[data-invert] .art, html[data-invert] .media-file, html[data-invert] .about-footer-trail, html[data-invert] .name-reel { filter: invert(1); }
 html[data-invert] .geo-pin { fill: #1ac9d2; } /* --pin, pre-inverted */
-/* View-transition snapshots render outside the root filter, so the viewer's shared
-   media snapshot (already flipped back) is flipped once more to show the real colors. */
-html[data-invert]::view-transition-image-pair(wm-media) { filter: invert(1); }
 /* Switching crossfades the old colors into the new ones. */
 html.is-inverting::view-transition { pointer-events: none; } /* clicks go straight through the fade */
 html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-out both; }
 @keyframes invert-fade { from { opacity: 0; } }
 
+/* ---------- Not found ---------- */
+/* The About layout with its own words: a title and a line, the pill row, and "404" set in the
+   wordmark's typeface at the name's scale (width set from JS, see fitWordmark). */
+.notfound-path { overflow-wrap: anywhere; }
+.big-logo--code { justify-content: flex-start; }
+.big-logo--code svg { width: auto; }
+/* Standalone: no top bar (ruler, primary nav, inversion button) while it shows, and none on
+   its loading cover. html.is-not-found is set before the first paint (see the first script). */
+html.is-not-found #primary-nav, html.is-not-found #invert-toggle, html.is-not-found .site-loader .nav { display: none; }
+
+/* ---------- Loading ---------- */
+/* Covers the first paint only, until the page is set up and its fonts are in (see the boot
+   script at the end). It is the primary nav's own ruler, in the same place, so nothing moves
+   when it lifts: the ticks step one notch at a time under the needle like the dial, and the
+   label sits where the first nav item appears. Only shown when JS runs (html.is-booting). */
+.site-loader { position: fixed; inset: 0; z-index: 1000; display: none; background: var(--surface); }
+html.is-booting .site-loader, .site-loader.is-done { display: block; }
+html.is-booting .site-loader { animation: site-loader-out .3s ease-out 4s forwards; } /* never stays, even if the boot script fails */
+.site-loader.is-done { opacity: 0; pointer-events: none; transition: opacity .3s ease-out; }
+.site-loader .nav-wrapper { cursor: default; }
+.site-loader .nav-viewport { justify-content: center; }
+.site-loader .ruler-lines::before {
+  left: -13px;
+  right: -13px;
+  -webkit-mask-image: none;
+  mask-image: none;
+  animation: site-loader-tick .6s var(--ease-pill) .4s infinite;
+}
+.site-loader-label { cursor: default; opacity: 0; animation: site-loader-in .3s ease-out .4s forwards; }
+/* Fast loads lift before the delay ends, so only the static ruler is ever seen. */
+@keyframes site-loader-tick { 0% { transform: translateX(0); } 60%, 100% { transform: translateX(-13px); } }
+@keyframes site-loader-in { to { opacity: 1; } }
+@keyframes site-loader-out { to { opacity: 0; visibility: hidden; } }
+:root.is-page-hidden .site-loader .ruler-lines::before { animation-play-state: paused; }
+.site-loader.is-done .ruler-lines::before { animation: none; } /* nothing loops once it lifts */
+/* Grid entrances wait under the cover, so they play when the page is seen. */
+html.is-booting .work-grid-card--in { animation-play-state: paused; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 @media (prefers-reduced-motion: reduce) {
+  .site-loader .ruler-lines::before { animation: none; }
+  .site-loader.is-done { transition: none; }
   .work-grid-card, .work-grid-card--in, .work-grid-card--static { opacity: 1; transform: none; animation: none; transition: none; }
   .work-grid-card--static:hover, .work-grid-card--static:active { transform: none; }
   .nav-viewport[data-ready="true"][data-ease="true"] .active-container,
   .nav-item-marker, .active-menu-chevron > svg, .nav-item-active-chevron > svg { transition-duration: .01ms; }
   .art .k, .art .k i, .art .k::after { animation: none !important; }
   .work-modal--entering, .work-modal--entering .wm-info, .work-modal--exiting { animation: none; }
+  .wm-media-frame.is-zoom-anim > * { transition: none; }
   ::view-transition-group(wm-media) { animation-duration: .001ms; }
 }
 </style>
-<script>try { if (localStorage.getItem('invert') === '1') document.documentElement.setAttribute('data-invert', ''); } catch (e) { /* storage blocked: original colors */ }</script>
+<script>document.documentElement.classList.add('is-booting'); if (document.documentElement.hasAttribute('data-not-found') || !['', '#about', '#design', '#archive'].includes(location.hash)) document.documentElement.classList.add('is-not-found'); try { if (localStorage.getItem('invert') === '1') document.documentElement.setAttribute('data-invert', ''); } catch (e) { /* storage blocked: original colors */ }</script>
+<div class="site-loader" id="site-loader" role="status">
+  <div class="nav" aria-hidden="true">
+    <div class="nav-wrapper">
+      <div class="ruler-lines"></div>
+      <div class="nav-viewport"><span class="nav-brand site-loader-label">Loading</span></div>
+    </div>
+  </div>
+  <span class="sr-only">Loading</span>
+</div>
 
 <button class="invert-toggle" type="button" id="invert-toggle" aria-label="Invert colors" aria-pressed="false">
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill-rule="evenodd" d="M8 2.333a5.667 5.667 0 1 0 0 11.334A5.667 5.667 0 0 0 8 2.333Zm0 1a4.667 4.667 0 1 1 0 9.334 4.667 4.667 0 0 1 0-9.334Z" fill="#767676" stroke="#767676" stroke-width=".667"/><path d="M8 3.333a4.667 4.667 0 0 1 0 9.334Z" fill="#767676" stroke="#767676" stroke-width=".667"/></svg>
@@ -983,6 +1044,25 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   </footer>
 </main>
 
+<main class="page about-page" id="notfound-view" hidden>
+  <div class="about-content">
+    <div class="ab-content">
+      <h1 class="about-title">Page not found</h1>
+      <p class="about-description">There’s nothing at <span class="notfound-path" id="notfound-path">this address</span>. The link may be broken, or the page has moved.</p>
+    </div>
+  </div>
+  <footer class="about-footer">
+    <div class="about-footer-content">
+      <div class="social-links">
+        <a class="social-link" href="#about" data-view="about">Back to About</a>
+      </div>
+      <div class="big-logo big-logo--code">
+        <svg id="codemark" viewBox="0 -205 600 254" role="img" aria-label="Error 404"><text x="0" y="0" font-size="254">404</text></svg>
+      </div>
+    </div>
+  </footer>
+</main>
+
 <main class="works-page" id="archive-view" hidden>
   <section class="page works-content" aria-label="Archive">
     <div class="work-grid" id="archive-grid"></div>
@@ -1022,6 +1102,9 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     </div>
   </div>
   <div class="wm-footer">
+    <button class="arrow-button" type="button" id="wm-zoom" aria-label="Zoom image" aria-pressed="false" hidden>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill-rule="evenodd" d="M7 2a5 5 0 1 0 2.958 9.03l3.506 3.505.942-.942-3.505-3.506A5 5 0 0 0 7 2Zm0 1.333a3.667 3.667 0 1 1 0 7.334 3.667 3.667 0 0 1 0-7.334Z" fill="#303030"/></svg>
+    </button>
     <button class="arrow-button" type="button" id="wm-prev" aria-label="Previous project">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.219 7.333h8.114v1.334H5.22l3.576 3.576-.943.943L2.667 8l5.185-5.186.943.943-3.576 3.576Z" fill="#303030"/></svg>
     </button>
@@ -1689,11 +1772,13 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     frame.querySelector('img[sizes]')?.setAttribute('sizes', `${frameW}px`); // the exact displayed width
   }
   function showMedia(m, low) {
+    resetZoom();
     current = m;
     fitFrame();
     frame.innerHTML = mediaHTML(m, { viewer: true, sizes: frameW ? `${frameW}px` : '100vw', low });
     setPlaying(frame, true);
     fitFrame();
+    zoomBtn.hidden = zoomMax() < 1.1;
     mediaList.querySelectorAll('.media-item').forEach((el, i) => el.classList.toggle('media-item-active', i === m.index));
   }
   function fillModal(m, low) {
@@ -1714,6 +1799,139 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   }
   function uniqueProjects() { return [...new Set(viewerList.map(m => m.project))]; }
 
+  /* ---------- Zoom ---------- */
+  // The magnifier turns zoom mode on (the image stays fitted until you zoom): click/tap a point
+  // to zoom in there and again to return to fit, or use the wheel/trackpad or a pinch; drag to
+  // pan. It never goes past the source's own
+  // pixels: at the most, one image pixel per CSS pixel, from a sharp copy loaded on first zoom.
+  // New media, resizing and closing return to the fitted view. Nothing listens while it's off.
+  const zoomBtn = document.getElementById('wm-zoom');
+  const ZOOM_HI_W = 5000; // widest copy loaded for zooming (px); the original if it's smaller
+  const zoom = { on: false, s: 1, x: 0, y: 0, max: 1, hi: null };
+  function zoomMax() {
+    const m = current;
+    if (!m || !frameW || m.video) return 1;
+    if (m.file) {
+      if (m.file.v) return 1; // videos
+      return m.file.x === 'svg' ? 4 : Math.min(m.file.w, ZOOM_HI_W) / frameW;
+    }
+    const img = frame.querySelector('img.media-file');
+    return img ? (img.naturalWidth || m.width || 0) / frameW : 3; // placeholder art is drawn, not pixels
+  }
+  function zoomApply(animate) {
+    frame.classList.toggle('is-zoom-anim', animate);
+    frame.classList.toggle('is-zoomed', zoom.s > 1.001);
+    frame.style.setProperty('--zs', zoom.s.toFixed(4));
+    frame.style.setProperty('--zx', `${zoom.x.toFixed(1)}px`);
+    frame.style.setProperty('--zy', `${zoom.y.toFixed(1)}px`);
+  }
+  // Scale to s around point (cx, cy) in frame coordinates; the image always covers the frame.
+  function zoomTo(s, cx, cy, animate) {
+    s = Math.min(zoom.max, Math.max(1, s));
+    const k = s / zoom.s, w = frame.clientWidth, h = frame.clientHeight;
+    zoom.x = Math.min(0, Math.max(w - w * s, cx - (cx - zoom.x) * k));
+    zoom.y = Math.min(0, Math.max(h - h * s, cy - (cy - zoom.y) * k));
+    zoom.s = s;
+    zoomApply(animate);
+    if (s > 1) loadZoomCopy();
+  }
+  function loadZoomCopy() {
+    const f = current?.file;
+    if (zoom.hi || !f || f.v || f.x === 'svg') return;
+    const img = zoom.hi = new Image();
+    img.className = 'media-file wm-zoom-hi';
+    img.alt = ''; img.draggable = false; img.decoding = 'async';
+    img.src = imgURL(f, Math.min(f.w, ZOOM_HI_W), 92, !!f.c);
+    img.decode().then(() => {
+      if (zoom.hi !== img) return; // moved on meanwhile
+      frame.appendChild(img);
+      requestAnimationFrame(() => img.classList.add('is-ready'));
+    }, () => {});
+  }
+  function setZoom(on) {
+    if (on === zoom.on) return;
+    zoom.on = on;
+    zoomBtn.setAttribute('aria-pressed', String(on));
+    zoomBtn.setAttribute('aria-label', on ? 'Exit zoom' : 'Zoom image');
+    if (on) {
+      zoom.max = Math.max(1, zoomMax());
+      frame.classList.add('is-zoom');
+      holder.classList.add('is-zoom');
+      holder.addEventListener('wheel', onZoomWheel, { passive: false });
+    } else {
+      zoomTo(1, 0, 0, true);
+      frame.classList.remove('is-zoom', 'is-panning');
+      holder.classList.remove('is-zoom');
+      holder.removeEventListener('wheel', onZoomWheel);
+      pointers.clear();
+    }
+  }
+  function resetZoom() {
+    if (zoom.on) holder.removeEventListener('wheel', onZoomWheel);
+    holder.classList.remove('is-zoom');
+    Object.assign(zoom, { on: false, s: 1, x: 0, y: 0, hi: null });
+    pointers.clear();
+    frame.classList.remove('is-zoom', 'is-zoomed', 'is-zoom-anim', 'is-panning');
+    ['--zs', '--zx', '--zy'].forEach(k => frame.style.removeProperty(k));
+    zoomBtn.setAttribute('aria-pressed', 'false');
+    zoomBtn.setAttribute('aria-label', 'Zoom image');
+  }
+  zoomBtn.addEventListener('click', () => setZoom(!zoom.on));
+  function onZoomWheel(e) {
+    e.preventDefault();
+    const r = frame.getBoundingClientRect();
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+    zoomTo(zoom.s * Math.exp(-dy * (e.ctrlKey ? .01 : .002)), e.clientX - r.left, e.clientY - r.top, false);
+  }
+  // One pointer pans (or, on the image, taps to zoom in/out at that point); two pinch. They are
+  // read on the whole image area, so fingers starting beside a narrow image still work.
+  const pointers = new Map();
+  let gesture = null;
+  const startPan = (p, moved) => ({ type: 'pan', sx: p.x, sy: p.y, x0: zoom.x, y0: zoom.y, moved });
+  holder.addEventListener('pointerdown', e => {
+    if (!zoom.on || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    if (e.isPrimary) pointers.clear(); // a new gesture: nothing left over from the last one
+    holder.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const [a, b] = [...pointers.values()];
+    gesture = b ? { type: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y) || 1 } : startPan(a, false);
+  });
+  holder.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId) || !gesture) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = frame.getBoundingClientRect(), [a, b] = [...pointers.values()];
+    if (gesture.type === 'pinch' && b) {
+      const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      zoomTo(zoom.s * d / gesture.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, false);
+      gesture.d = d;
+    } else if (gesture.type === 'pan') {
+      const dx = a.x - gesture.sx, dy = a.y - gesture.sy;
+      if (!gesture.moved && Math.hypot(dx, dy) < 5) return;
+      gesture.moved = true;
+      if (zoom.s <= 1) return;
+      frame.classList.add('is-panning');
+      zoom.x = Math.min(0, Math.max(r.width - r.width * zoom.s, gesture.x0 + dx));
+      zoom.y = Math.min(0, Math.max(r.height - r.height * zoom.s, gesture.y0 + dy));
+      zoomApply(false);
+    }
+  });
+  const endPointer = e => {
+    if (!pointers.has(e.pointerId)) return;
+    const tap = e.type === 'pointerup' && gesture?.type === 'pan' && !gesture.moved && pointers.size === 1;
+    pointers.delete(e.pointerId);
+    frame.classList.remove('is-panning');
+    const rest = [...pointers.values()][0];
+    gesture = rest ? startPan(rest, true) : null; // a finger left after a pinch keeps panning
+    const r = frame.getBoundingClientRect();
+    if (tap && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+      zoomTo(zoom.s > 1.01 ? 1 : zoom.max, e.clientX - r.left, e.clientY - r.top, true);
+    }
+  };
+  holder.addEventListener('pointerup', endPointer);
+  holder.addEventListener('pointercancel', endPointer);
+  holder.addEventListener('lostpointercapture', e => { if (pointers.delete(e.pointerId) && !pointers.size) { gesture = null; frame.classList.remove('is-panning'); } });
+
   function openModal(m, card, list = state.list) {
     sourceCard = card;
     viewerList = list;
@@ -1729,16 +1947,34 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
       modal.classList.add('work-modal--entering');
     };
     const media = card?.querySelector('.grid-content');
-    if (document.startViewTransition && !REDUCED && media) {
+    if (media && !REDUCED && isInverted()) morphOpen(media, reveal);
+    else if (document.startViewTransition && !REDUCED && media) {
       media.style.viewTransitionName = 'wm-media';
       const t = document.startViewTransition(() => { media.style.viewTransitionName = ''; reveal(); frame.style.viewTransitionName = 'wm-media'; });
       t.finished.finally(() => { frame.style.viewTransitionName = ''; });
     } else reveal();
     setTimeout(() => document.getElementById('wm-close').focus({ preventScroll: true }), 50);
   }
+  // Invert mode: the same card-to-viewer move, animated on the page itself. A view transition
+  // draws its snapshots outside the root's invert filter, and browsers treat that filter
+  // differently there (Firefox showed the opening viewer white until the transition ended), so
+  // in invert mode the opening depends on nothing but the page as it is.
+  function morphOpen(media, reveal) {
+    const from = media.getBoundingClientRect();
+    reveal();
+    const to = frame.getBoundingClientRect();
+    if (!from.width || !to.width) return;
+    const s = from.width / to.width, radius = parseFloat(getComputedStyle(frame).borderTopLeftRadius) || 0;
+    frame.style.zIndex = '4'; // above the panel while it moves, like the view transition
+    frame.animate([
+      { transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${s})`, borderRadius: `${radius / s}px` },
+      { transformOrigin: '0 0', transform: 'none', borderRadius: `${radius}px` },
+    ], { duration: 820, easing: 'cubic-bezier(.16, 1, .3, 1)' }).finished.finally(() => { frame.style.zIndex = ''; });
+  }
   function closeModal() {
     if (modal.hidden) return;
     const finish = () => {
+      resetZoom();
       modal.hidden = true;
       modal.classList.remove('work-modal--entering', 'work-modal--exiting');
       document.body.classList.remove('is-locked');
@@ -1766,34 +2002,70 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   document.getElementById('wm-next').addEventListener('click', () => step(1));
   document.addEventListener('keydown', e => {
     if (modal.hidden) return;
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') { if (zoom.on) setZoom(false); else closeModal(); }
     else if (e.key === 'ArrowRight') step(1);
     else if (e.key === 'ArrowLeft') step(-1);
   });
 
-  /* ---------- Views: About / Design / Archive ---------- */
+  /* ---------- Views: About / Design / Archive (and Not found) ---------- */
   const designView = document.getElementById('design-view');
   const aboutView = document.getElementById('about-view');
   const archiveView = document.getElementById('archive-view');
+  const notFoundView = document.getElementById('notfound-view');
+  // The 404 page is this same page (dist/404.html, served by Cloudflare for any unknown path);
+  // an unknown #hash shows the same view in place.
+  const NOT_FOUND_PAGE = document.documentElement.hasAttribute('data-not-found');
+  const HASH_VIEWS = { '': 'about', '#about': 'about', '#design': 'design', '#archive': 'archive' };
+  const SITE_TITLE = NOT_FOUND_PAGE ? document.querySelector('meta[property="og:title"]')?.content || document.title : document.title;
   let view = 'about';
   function showView(name, { updateHash = true } = {}) {
     if (!name || name === view) return;
+    const wasNotFound = view === 'notfound';
     view = name;
     closeMenu();
     designView.hidden = name !== 'design';
     aboutView.hidden = name !== 'about';
     archiveView.hidden = name !== 'archive';
-    if (updateHash) { try { history.replaceState(null, '', `#${name}`); } catch (e) { /* sandboxed */ } }
+    notFoundView.hidden = name !== 'notfound';
+    if (name === 'notfound') {
+      let where = location.hash;
+      if (NOT_FOUND_PAGE) { try { where = decodeURI(location.pathname); } catch (e) { where = location.pathname; } }
+      document.getElementById('notfound-path').textContent = where;
+      document.documentElement.classList.add('is-not-found');
+      document.title = `Page not found — ${SITE_TITLE}`;
+    } else if (wasNotFound) {
+      document.documentElement.classList.remove('is-not-found');
+      primary._geo = null; primary.layout(); // measured while hidden
+      document.title = SITE_TITLE;
+    }
+    if (updateHash && name !== 'notfound') { try { history.replaceState(null, '', `#${name}`); } catch (e) { /* sandboxed */ } }
     scrollTo(0, 0);
     if (name === 'design') { filterDial.layout(); if (grid._built) layoutGrid(); else fillGrid(grid, state.list, 'card'); }
     else if (name === 'archive') { if (archiveGrid._built) layoutGrid(archiveGrid); else fillGrid(archiveGrid, ARCHIVE, 'archive-card'); }
     else fitWordmark();
   }
   function goPrimary(name) {
+    // Leaving the 404: show the top bar before the dial moves, so it is measured at its size.
+    if (view === 'notfound') { document.documentElement.classList.remove('is-not-found'); primary._geo = null; primary.layout(); }
     const i = PRIMARY_VIEWS.indexOf(name);
     if (primary.active !== i) primary.select(i, { smooth: true });
     showView(name);
   }
+
+  // Not found: "Back to About" goes to About.
+  notFoundView.addEventListener('click', e => {
+    const link = e.target.closest('a[data-view]');
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    goPrimary(link.dataset.view);
+  });
+  // A hash typed into the address bar of the open page.
+  addEventListener('hashchange', () => {
+    const name = HASH_VIEWS[location.hash] || 'notfound';
+    if (name !== 'notfound') goPrimary(name);
+    else if (view === 'notfound') document.getElementById('notfound-path').textContent = location.hash;
+    else showView(name);
+  });
 
   // Case-study and filter links jump into the Design view.
   aboutView.addEventListener('click', e => {
@@ -1810,15 +2082,22 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     }
   });
 
-  // Wordmark: fit the viewBox to the glyphs' ink so the name spans the full width.
+  // Wordmark: fit the viewBox to the glyphs' ink so the name spans the full width. The 404
+  // page's "404" gets the same treatment at the name's scale: its share of the name's width.
   const wordmark = document.getElementById('wordmark');
+  const codemark = document.getElementById('codemark');
   function fitWordmark() {
     const ctx = document.createElement('canvas').getContext('2d');
     ctx.font = '254px "Manufacturing Consent"';
-    const m = ctx.measureText(wordmark.textContent.trim());
-    const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-    const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-    if (w > 0 && h > 0) wordmark.setAttribute('viewBox', `${-m.actualBoundingBoxLeft} ${-m.actualBoundingBoxAscent} ${w} ${h}`);
+    const ink = text => {
+      const m = ctx.measureText(text);
+      return { x: -m.actualBoundingBoxLeft, y: -m.actualBoundingBoxAscent, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent };
+    };
+    const name = ink(wordmark.textContent.trim()), code = ink(codemark.textContent.trim());
+    if (!(name.w > 0 && name.h > 0 && code.w > 0 && code.h > 0)) return;
+    wordmark.setAttribute('viewBox', `${name.x} ${name.y} ${name.w} ${name.h}`);
+    codemark.setAttribute('viewBox', `${code.x} ${code.y} ${code.w} ${code.h}`);
+    codemark.style.width = `${(code.w / name.w * 100).toFixed(3)}%`;
   }
   (document.fonts?.load ? document.fonts.load('254px "Manufacturing Consent"') : Promise.resolve()).then(fitWordmark, fitWordmark);
 
@@ -2019,17 +2298,47 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   document.addEventListener('pointermove', () => { if (pageIdle && !document.hidden) setPageIdle(false); }, { passive: true });
 
   /* ---------- Boot ---------- */
-  function relayout() { primary.layout(); filterDial.layout(); layoutGrid(); layoutGrid(archiveGrid); if (!modal.hidden) { mediaDial.layout(); fitFrame(); } }
+  function relayout() { primary.layout(); filterDial.layout(); layoutGrid(); layoutGrid(archiveGrid); if (!modal.hidden) { mediaDial.layout(); resetZoom(); fitFrame(); zoomBtn.hidden = zoomMax() < 1.1; } }
   let resizeTimer = 0;
   addEventListener('resize', () => {
     [primary, filterDial, mediaDial].forEach(d => { d._geo = null; }); // sizes changed: re-measure on next use
     clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 80);
   });
   renderGrid();
-  if (location.hash === '#design') { primary.active = 1; primary.mark(1); showView('design', { updateHash: false }); }
-  else if (location.hash === '#archive') { primary.active = 2; primary.mark(2); showView('archive', { updateHash: false }); }
+  const startView = NOT_FOUND_PAGE ? 'notfound' : HASH_VIEWS[location.hash] || 'notfound';
+  if (startView === 'design') { primary.active = 1; primary.mark(1); }
+  else if (startView === 'archive') { primary.active = 2; primary.mark(2); }
+  showView(startView, { updateHash: false });
   primary.layout();
   filterDial.layout();
   (document.fonts?.ready || Promise.resolve()).then(() => { primary.layout(); filterDial.layout(); });
+})();
+</script>
+<script>
+/* ---------- Loading cover ---------- */
+// Lifts as soon as the page is set up (the script above has run) and the fonts its first view
+// shows have arrived, so text never jumps from a fallback font. It never waits longer than
+// 1.5 s from the start of the navigation (fonts then swap in when they land), and never for
+// images: those load lazily under it as usual. One timer, cleared once it lifts; the element is
+// removed. A separate script, so the cover lifts even if the one above failed.
+(() => {
+  const root = document.documentElement, loader = document.getElementById('site-loader');
+  if (!loader) return;
+  let timer = 0, done = false;
+  const lift = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    root.classList.remove('is-booting');
+    if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { loader.remove(); return; }
+    loader.addEventListener('transitionend', () => loader.remove(), { once: true });
+    loader.classList.add('is-done');
+  };
+  const sample = 'AaÁáČčĎďÉéĚěÍíŇňÓóŘřŠšŤťÚúŮůÝýŽž0123456789';
+  const faces = ['400 16px Inter', '500 16px Inter', '600 11px Inter', '400 14px "IBM Plex Sans"'];
+  if (!document.getElementById('about-view')?.hidden || !document.getElementById('notfound-view')?.hidden) faces.push('254px "Manufacturing Consent"');
+  const fonts = document.fonts ? Promise.all(faces.map(f => document.fonts.load(f, sample))).then(() => document.fonts.ready) : Promise.resolve();
+  timer = setTimeout(lift, Math.max(0, 1500 - performance.now()));
+  fonts.then(lift, lift);
 })();
 </script>

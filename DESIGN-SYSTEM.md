@@ -240,3 +240,40 @@ to move and never competes with other tabs.
 - **Handlers.** No page-wide `pointermove` work: slider drag listeners exist only during a drag,
   and cached slider measurements are invalidated on resize. The footer trail reads its position
   once per visit. The name reel runs one timer, only while hovered.
+
+## 15. Page states: loading and not found
+
+Both states are built from existing pieces; they add no tokens of their own.
+
+- **Loading cover** (`.site-loader`). Covers the first paint only, until the page script has run
+  and the fonts of the first view are in (no fallback-font jump), and never longer than 1.5 s
+  after the navigation started. It is the primary nav's ruler, needle and first-item position,
+  in the same place, so nothing moves when it lifts. After 0.4 s (slow loads only) the ticks
+  step one notch (13 px) at a time with `--ease-pill`, like the dial, and a muted "Loading"
+  label fades in. It lifts with the inversion crossfade timing (`.3s ease-out`), is removed from
+  the page, and stops every loop. Grid entrances wait under it and play once it lifts; lazy
+  images load under it as usual. Never shown for view switches, filters, menus or the viewer:
+  their content is already in the page. Reduced motion: static ruler, no fade. No JS: never shown.
+- **Not found** (`#notfound-view`). The About layout: `.about-title` (h1), one
+  `.about-description` line that names the missing path, the `.social-link` pill row ("Back to
+  About"), and "404" in the wordmark's typeface at exactly the name's scale. Standalone: no top
+  bar (ruler, primary nav, inversion button), and its loading cover is a plain surface. Served as `dist/404.html` (status 404)
+  for any unknown path at any depth, and shown in place for an unknown `#hash`.
+
+## 16. Viewer: invert mode and zoom
+
+- **Invert mode.** One `filter: invert(1)` on the root flips the interface. Artwork is flipped
+  back so it always shows its real colors: placeholder art, uploaded images and videos
+  (`.media-file`, including grid cards, the viewer, its thumbnail strip and the zoom copy), the
+  name reel and the About sticker trail. UI icons and badges stay flipped with the interface.
+- **Opening in invert mode.** The same card-to-viewer move (0.82 s, `--ease-out-expo`), animated
+  on the page itself rather than with a view transition: view-transition snapshots are drawn
+  outside the root filter, and browsers treat that differently (Firefox showed the opening
+  viewer white). Normal mode keeps the view transition.
+- **Zoom.** A magnifier in the viewer footer, the same 32 px round button as the arrows (pressed
+  = the dark hover state). It turns zoom mode on with the image still fitted; then click/tap a
+  point (zoom in there, again to return to fit), wheel/trackpad, or pinch; drag to pan. Never past
+  the source's own pixels (at most one image pixel per CSS pixel, from a sharp copy loaded on
+  first zoom, up to 5000 px wide). The image always covers its frame (no empty edges). Hidden for
+  videos and images with no extra detail. Escape leaves zoom first; new media, resizing and
+  closing return to fit. Nothing listens or loads until zoom is used.
