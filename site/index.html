@@ -550,6 +550,16 @@ img, svg { display: block; }
 }
 .wm-media-holder { flex: 1 1 0; display: flex; justify-content: center; align-items: center; align-self: stretch; width: 100%; min-height: 0; padding: 16px 0; }
 .wm-media-frame { position: relative; flex: none; isolation: isolate; overflow: hidden; max-width: 100%; max-height: 100%; border-radius: var(--r-card); }
+/* Zoom (the magnifier in the footer): the frame stays put and its layers scale and pan inside
+   it, never past the source's own pixels (see zoomMax). */
+.wm-media-frame.is-zoom { cursor: zoom-in; user-select: none; -webkit-user-select: none; }
+.wm-media-holder.is-zoom { touch-action: none; } /* pinch and pan anywhere around the image */
+.wm-media-frame.is-zoomed { cursor: grab; }
+.wm-media-frame.is-zoomed.is-panning { cursor: grabbing; }
+.wm-media-frame.is-zoom > * { transform-origin: 0 0; transform: translate3d(var(--zx, 0px), var(--zy, 0px), 0) scale(var(--zs, 1)); will-change: transform; }
+.wm-media-frame.is-zoom-anim > * { transition: transform .45s var(--ease-out-expo); }
+.wm-zoom-hi { opacity: 0; transition: opacity .16s; }
+.wm-zoom-hi.is-ready { opacity: 1; }
 .project-media { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; min-height: 128px; }
 .project-media > p { color: var(--ink-body); font-size: 14px; line-height: 121.101%; text-align: center; }
 .project-media-nav { width: 100%; gap: 8px; padding: 0; background: none; }
@@ -611,6 +621,8 @@ img, svg { display: block; }
 .wm-close-button { position: absolute; z-index: 3; top: 24px; right: 24px; border: .444px solid var(--hairline); }
 .wm-close-button svg path, .invert-toggle svg path { transition: fill .16s, stroke .16s; }
 .arrow-button:disabled { opacity: .4; cursor: default; }
+.arrow-button[aria-pressed="true"] { background: #333; }
+.arrow-button[aria-pressed="true"] svg path { fill: #fff; }
 .wm-close-button:focus-visible, .arrow-button:focus-visible, .invert-toggle:focus-visible { outline: 3px solid #8db5ff; outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) {
   .wm-close-button:hover, .arrow-button:not(:disabled):hover, .invert-toggle:hover { background: #333; }
@@ -872,13 +884,11 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 .invert-toggle { position: absolute; z-index: 5; top: 12px; right: 32px; border: .444px solid var(--hairline); }
 @media (width <= 480px) { .invert-toggle { right: 16px; } }
 /* One filter on the root flips every UI color, literal values included. Artwork is
-   flipped back so it keeps its own colors, and the map pin keeps its red. */
+   flipped back so it keeps its own colors (placeholder art, uploaded images and videos with
+   their thumbnails and zoom layer), and the map pin keeps its red. UI icons stay flipped. */
 html[data-invert] { filter: invert(1); }
-html[data-invert] .art, html[data-invert] .about-footer-trail, html[data-invert] .name-reel { filter: invert(1); }
+html[data-invert] .art, html[data-invert] .media-file, html[data-invert] .about-footer-trail, html[data-invert] .name-reel { filter: invert(1); }
 html[data-invert] .geo-pin { fill: #1ac9d2; } /* --pin, pre-inverted */
-/* View-transition snapshots render outside the root filter, so the viewer's shared
-   media snapshot (already flipped back) is flipped once more to show the real colors. */
-html[data-invert]::view-transition-image-pair(wm-media) { filter: invert(1); }
 /* Switching crossfades the old colors into the new ones. */
 html.is-inverting::view-transition { pointer-events: none; } /* clicks go straight through the fade */
 html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-out both; }
@@ -932,6 +942,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   .nav-item-marker, .active-menu-chevron > svg, .nav-item-active-chevron > svg { transition-duration: .01ms; }
   .art .k, .art .k i, .art .k::after { animation: none !important; }
   .work-modal--entering, .work-modal--entering .wm-info, .work-modal--exiting { animation: none; }
+  .wm-media-frame.is-zoom-anim > * { transition: none; }
   ::view-transition-group(wm-media) { animation-duration: .001ms; }
 }
 </style>
@@ -1091,6 +1102,9 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     </div>
   </div>
   <div class="wm-footer">
+    <button class="arrow-button" type="button" id="wm-zoom" aria-label="Zoom image" aria-pressed="false" hidden>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill-rule="evenodd" d="M7 2a5 5 0 1 0 2.958 9.03l3.506 3.505.942-.942-3.505-3.506A5 5 0 0 0 7 2Zm0 1.333a3.667 3.667 0 1 1 0 7.334 3.667 3.667 0 0 1 0-7.334Z" fill="#303030"/></svg>
+    </button>
     <button class="arrow-button" type="button" id="wm-prev" aria-label="Previous project">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.219 7.333h8.114v1.334H5.22l3.576 3.576-.943.943L2.667 8l5.185-5.186.943.943-3.576 3.576Z" fill="#303030"/></svg>
     </button>
@@ -1758,11 +1772,13 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     frame.querySelector('img[sizes]')?.setAttribute('sizes', `${frameW}px`); // the exact displayed width
   }
   function showMedia(m, low) {
+    resetZoom();
     current = m;
     fitFrame();
     frame.innerHTML = mediaHTML(m, { viewer: true, sizes: frameW ? `${frameW}px` : '100vw', low });
     setPlaying(frame, true);
     fitFrame();
+    zoomBtn.hidden = zoomMax() < 1.1;
     mediaList.querySelectorAll('.media-item').forEach((el, i) => el.classList.toggle('media-item-active', i === m.index));
   }
   function fillModal(m, low) {
@@ -1783,6 +1799,139 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   }
   function uniqueProjects() { return [...new Set(viewerList.map(m => m.project))]; }
 
+  /* ---------- Zoom ---------- */
+  // The magnifier turns zoom mode on (the image stays fitted until you zoom): click/tap a point
+  // to zoom in there and again to return to fit, or use the wheel/trackpad or a pinch; drag to
+  // pan. It never goes past the source's own
+  // pixels: at the most, one image pixel per CSS pixel, from a sharp copy loaded on first zoom.
+  // New media, resizing and closing return to the fitted view. Nothing listens while it's off.
+  const zoomBtn = document.getElementById('wm-zoom');
+  const ZOOM_HI_W = 5000; // widest copy loaded for zooming (px); the original if it's smaller
+  const zoom = { on: false, s: 1, x: 0, y: 0, max: 1, hi: null };
+  function zoomMax() {
+    const m = current;
+    if (!m || !frameW || m.video) return 1;
+    if (m.file) {
+      if (m.file.v) return 1; // videos
+      return m.file.x === 'svg' ? 4 : Math.min(m.file.w, ZOOM_HI_W) / frameW;
+    }
+    const img = frame.querySelector('img.media-file');
+    return img ? (img.naturalWidth || m.width || 0) / frameW : 3; // placeholder art is drawn, not pixels
+  }
+  function zoomApply(animate) {
+    frame.classList.toggle('is-zoom-anim', animate);
+    frame.classList.toggle('is-zoomed', zoom.s > 1.001);
+    frame.style.setProperty('--zs', zoom.s.toFixed(4));
+    frame.style.setProperty('--zx', `${zoom.x.toFixed(1)}px`);
+    frame.style.setProperty('--zy', `${zoom.y.toFixed(1)}px`);
+  }
+  // Scale to s around point (cx, cy) in frame coordinates; the image always covers the frame.
+  function zoomTo(s, cx, cy, animate) {
+    s = Math.min(zoom.max, Math.max(1, s));
+    const k = s / zoom.s, w = frame.clientWidth, h = frame.clientHeight;
+    zoom.x = Math.min(0, Math.max(w - w * s, cx - (cx - zoom.x) * k));
+    zoom.y = Math.min(0, Math.max(h - h * s, cy - (cy - zoom.y) * k));
+    zoom.s = s;
+    zoomApply(animate);
+    if (s > 1) loadZoomCopy();
+  }
+  function loadZoomCopy() {
+    const f = current?.file;
+    if (zoom.hi || !f || f.v || f.x === 'svg') return;
+    const img = zoom.hi = new Image();
+    img.className = 'media-file wm-zoom-hi';
+    img.alt = ''; img.draggable = false; img.decoding = 'async';
+    img.src = imgURL(f, Math.min(f.w, ZOOM_HI_W), 92, !!f.c);
+    img.decode().then(() => {
+      if (zoom.hi !== img) return; // moved on meanwhile
+      frame.appendChild(img);
+      requestAnimationFrame(() => img.classList.add('is-ready'));
+    }, () => {});
+  }
+  function setZoom(on) {
+    if (on === zoom.on) return;
+    zoom.on = on;
+    zoomBtn.setAttribute('aria-pressed', String(on));
+    zoomBtn.setAttribute('aria-label', on ? 'Exit zoom' : 'Zoom image');
+    if (on) {
+      zoom.max = Math.max(1, zoomMax());
+      frame.classList.add('is-zoom');
+      holder.classList.add('is-zoom');
+      holder.addEventListener('wheel', onZoomWheel, { passive: false });
+    } else {
+      zoomTo(1, 0, 0, true);
+      frame.classList.remove('is-zoom', 'is-panning');
+      holder.classList.remove('is-zoom');
+      holder.removeEventListener('wheel', onZoomWheel);
+      pointers.clear();
+    }
+  }
+  function resetZoom() {
+    if (zoom.on) holder.removeEventListener('wheel', onZoomWheel);
+    holder.classList.remove('is-zoom');
+    Object.assign(zoom, { on: false, s: 1, x: 0, y: 0, hi: null });
+    pointers.clear();
+    frame.classList.remove('is-zoom', 'is-zoomed', 'is-zoom-anim', 'is-panning');
+    ['--zs', '--zx', '--zy'].forEach(k => frame.style.removeProperty(k));
+    zoomBtn.setAttribute('aria-pressed', 'false');
+    zoomBtn.setAttribute('aria-label', 'Zoom image');
+  }
+  zoomBtn.addEventListener('click', () => setZoom(!zoom.on));
+  function onZoomWheel(e) {
+    e.preventDefault();
+    const r = frame.getBoundingClientRect();
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+    zoomTo(zoom.s * Math.exp(-dy * (e.ctrlKey ? .01 : .002)), e.clientX - r.left, e.clientY - r.top, false);
+  }
+  // One pointer pans (or, on the image, taps to zoom in/out at that point); two pinch. They are
+  // read on the whole image area, so fingers starting beside a narrow image still work.
+  const pointers = new Map();
+  let gesture = null;
+  const startPan = (p, moved) => ({ type: 'pan', sx: p.x, sy: p.y, x0: zoom.x, y0: zoom.y, moved });
+  holder.addEventListener('pointerdown', e => {
+    if (!zoom.on || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    if (e.isPrimary) pointers.clear(); // a new gesture: nothing left over from the last one
+    holder.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const [a, b] = [...pointers.values()];
+    gesture = b ? { type: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y) || 1 } : startPan(a, false);
+  });
+  holder.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId) || !gesture) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = frame.getBoundingClientRect(), [a, b] = [...pointers.values()];
+    if (gesture.type === 'pinch' && b) {
+      const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      zoomTo(zoom.s * d / gesture.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, false);
+      gesture.d = d;
+    } else if (gesture.type === 'pan') {
+      const dx = a.x - gesture.sx, dy = a.y - gesture.sy;
+      if (!gesture.moved && Math.hypot(dx, dy) < 5) return;
+      gesture.moved = true;
+      if (zoom.s <= 1) return;
+      frame.classList.add('is-panning');
+      zoom.x = Math.min(0, Math.max(r.width - r.width * zoom.s, gesture.x0 + dx));
+      zoom.y = Math.min(0, Math.max(r.height - r.height * zoom.s, gesture.y0 + dy));
+      zoomApply(false);
+    }
+  });
+  const endPointer = e => {
+    if (!pointers.has(e.pointerId)) return;
+    const tap = e.type === 'pointerup' && gesture?.type === 'pan' && !gesture.moved && pointers.size === 1;
+    pointers.delete(e.pointerId);
+    frame.classList.remove('is-panning');
+    const rest = [...pointers.values()][0];
+    gesture = rest ? startPan(rest, true) : null; // a finger left after a pinch keeps panning
+    const r = frame.getBoundingClientRect();
+    if (tap && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+      zoomTo(zoom.s > 1.01 ? 1 : zoom.max, e.clientX - r.left, e.clientY - r.top, true);
+    }
+  };
+  holder.addEventListener('pointerup', endPointer);
+  holder.addEventListener('pointercancel', endPointer);
+  holder.addEventListener('lostpointercapture', e => { if (pointers.delete(e.pointerId) && !pointers.size) { gesture = null; frame.classList.remove('is-panning'); } });
+
   function openModal(m, card, list = state.list) {
     sourceCard = card;
     viewerList = list;
@@ -1798,16 +1947,34 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
       modal.classList.add('work-modal--entering');
     };
     const media = card?.querySelector('.grid-content');
-    if (document.startViewTransition && !REDUCED && media) {
+    if (media && !REDUCED && isInverted()) morphOpen(media, reveal);
+    else if (document.startViewTransition && !REDUCED && media) {
       media.style.viewTransitionName = 'wm-media';
       const t = document.startViewTransition(() => { media.style.viewTransitionName = ''; reveal(); frame.style.viewTransitionName = 'wm-media'; });
       t.finished.finally(() => { frame.style.viewTransitionName = ''; });
     } else reveal();
     setTimeout(() => document.getElementById('wm-close').focus({ preventScroll: true }), 50);
   }
+  // Invert mode: the same card-to-viewer move, animated on the page itself. A view transition
+  // draws its snapshots outside the root's invert filter, and browsers treat that filter
+  // differently there (Firefox showed the opening viewer white until the transition ended), so
+  // in invert mode the opening depends on nothing but the page as it is.
+  function morphOpen(media, reveal) {
+    const from = media.getBoundingClientRect();
+    reveal();
+    const to = frame.getBoundingClientRect();
+    if (!from.width || !to.width) return;
+    const s = from.width / to.width, radius = parseFloat(getComputedStyle(frame).borderTopLeftRadius) || 0;
+    frame.style.zIndex = '4'; // above the panel while it moves, like the view transition
+    frame.animate([
+      { transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${s})`, borderRadius: `${radius / s}px` },
+      { transformOrigin: '0 0', transform: 'none', borderRadius: `${radius}px` },
+    ], { duration: 820, easing: 'cubic-bezier(.16, 1, .3, 1)' }).finished.finally(() => { frame.style.zIndex = ''; });
+  }
   function closeModal() {
     if (modal.hidden) return;
     const finish = () => {
+      resetZoom();
       modal.hidden = true;
       modal.classList.remove('work-modal--entering', 'work-modal--exiting');
       document.body.classList.remove('is-locked');
@@ -1835,7 +2002,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   document.getElementById('wm-next').addEventListener('click', () => step(1));
   document.addEventListener('keydown', e => {
     if (modal.hidden) return;
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') { if (zoom.on) setZoom(false); else closeModal(); }
     else if (e.key === 'ArrowRight') step(1);
     else if (e.key === 'ArrowLeft') step(-1);
   });
@@ -2131,7 +2298,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   document.addEventListener('pointermove', () => { if (pageIdle && !document.hidden) setPageIdle(false); }, { passive: true });
 
   /* ---------- Boot ---------- */
-  function relayout() { primary.layout(); filterDial.layout(); layoutGrid(); layoutGrid(archiveGrid); if (!modal.hidden) { mediaDial.layout(); fitFrame(); } }
+  function relayout() { primary.layout(); filterDial.layout(); layoutGrid(); layoutGrid(archiveGrid); if (!modal.hidden) { mediaDial.layout(); resetZoom(); fitFrame(); zoomBtn.hidden = zoomMax() < 1.1; } }
   let resizeTimer = 0;
   addEventListener('resize', () => {
     [primary, filterDial, mediaDial].forEach(d => { d._geo = null; }); // sizes changed: re-measure on next use
