@@ -1,8 +1,10 @@
 // media.chilldesign.net: deployed by Cloudflare from this folder (root directory "worker").
-// The Worker's name on Cloudflare must be "media-proxy"; its domain is added in the dashboard.
+// The Worker's name on Cloudflare must be "media-proxy". Its domain is set here (as for the
+// admin: the dashboard's "Connect domain" doesn't recognise the zone); every deploy keeps it.
 {
   "name": "media-proxy",
   "main": "media-proxy.js",
   "compatibility_date": "2025-09-01",
-  "vars": { "SANITY_PROJECT_ID": "orlf0i45" }
+  "vars": { "SANITY_PROJECT_ID": "orlf0i45" },
+  "routes": [{ "pattern": "media.chilldesign.net", "custom_domain": true }]
 }
