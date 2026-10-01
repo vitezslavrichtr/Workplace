@@ -884,7 +884,47 @@ html.is-inverting::view-transition { pointer-events: none; } /* clicks go straig
 html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-out both; }
 @keyframes invert-fade { from { opacity: 0; } }
 
+/* ---------- Not found ---------- */
+/* The About layout with its own words: a title and a line, the pill row, and "404" set in the
+   wordmark's typeface at the name's scale (width set from JS, see fitWordmark). */
+.notfound-path { overflow-wrap: anywhere; }
+.big-logo--code { justify-content: flex-start; }
+.big-logo--code svg { width: auto; }
+/* No primary item is current here: the needle rests on About, without the pill. */
+.nav-viewport[data-none] .active-container { visibility: hidden; }
+
+/* ---------- Loading ---------- */
+/* Covers the first paint only, until the page is set up and its fonts are in (see the boot
+   script at the end). It is the primary nav's own ruler, in the same place, so nothing moves
+   when it lifts: the ticks step one notch at a time under the needle like the dial, and the
+   label sits where the first nav item appears. Only shown when JS runs (html.is-booting). */
+.site-loader { position: fixed; inset: 0; z-index: 1000; display: none; background: var(--surface); }
+html.is-booting .site-loader, .site-loader.is-done { display: block; }
+html.is-booting .site-loader { animation: site-loader-out .3s ease-out 4s forwards; } /* never stays, even if the boot script fails */
+.site-loader.is-done { opacity: 0; pointer-events: none; transition: opacity .3s ease-out; }
+.site-loader .nav-wrapper { cursor: default; }
+.site-loader .nav-viewport { justify-content: center; }
+.site-loader .ruler-lines::before {
+  left: -13px;
+  right: -13px;
+  -webkit-mask-image: none;
+  mask-image: none;
+  animation: site-loader-tick .6s var(--ease-pill) .4s infinite;
+}
+.site-loader-label { cursor: default; opacity: 0; animation: site-loader-in .3s ease-out .4s forwards; }
+/* Fast loads lift before the delay ends, so only the static ruler is ever seen. */
+@keyframes site-loader-tick { 0% { transform: translateX(0); } 60%, 100% { transform: translateX(-13px); } }
+@keyframes site-loader-in { to { opacity: 1; } }
+@keyframes site-loader-out { to { opacity: 0; visibility: hidden; } }
+:root.is-page-hidden .site-loader .ruler-lines::before { animation-play-state: paused; }
+.site-loader.is-done .ruler-lines::before { animation: none; } /* nothing loops once it lifts */
+/* Grid entrances wait under the cover, so they play when the page is seen. */
+html.is-booting .work-grid-card--in { animation-play-state: paused; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 @media (prefers-reduced-motion: reduce) {
+  .site-loader .ruler-lines::before { animation: none; }
+  .site-loader.is-done { transition: none; }
   .work-grid-card, .work-grid-card--in, .work-grid-card--static { opacity: 1; transform: none; animation: none; transition: none; }
   .work-grid-card--static:hover, .work-grid-card--static:active { transform: none; }
   .nav-viewport[data-ready="true"][data-ease="true"] .active-container,
@@ -894,7 +934,16 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
   ::view-transition-group(wm-media) { animation-duration: .001ms; }
 }
 </style>
-<script>try { if (localStorage.getItem('invert') === '1') document.documentElement.setAttribute('data-invert', ''); } catch (e) { /* storage blocked: original colors */ }</script>
+<script>document.documentElement.classList.add('is-booting'); try { if (localStorage.getItem('invert') === '1') document.documentElement.setAttribute('data-invert', ''); } catch (e) { /* storage blocked: original colors */ }</script>
+<div class="site-loader" id="site-loader" role="status">
+  <div class="nav" aria-hidden="true">
+    <div class="nav-wrapper">
+      <div class="ruler-lines"></div>
+      <div class="nav-viewport"><span class="nav-brand site-loader-label">Loading</span></div>
+    </div>
+  </div>
+  <span class="sr-only">Loading</span>
+</div>
 
 <button class="invert-toggle" type="button" id="invert-toggle" aria-label="Invert colors" aria-pressed="false">
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill-rule="evenodd" d="M8 2.333a5.667 5.667 0 1 0 0 11.334A5.667 5.667 0 0 0 8 2.333Zm0 1a4.667 4.667 0 1 1 0 9.334 4.667 4.667 0 0 1 0-9.334Z" fill="#767676" stroke="#767676" stroke-width=".667"/><path d="M8 3.333a4.667 4.667 0 0 1 0 9.334Z" fill="#767676" stroke="#767676" stroke-width=".667"/></svg>
@@ -978,6 +1027,25 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
       </div>
       <div class="big-logo">
         <svg id="wordmark" viewBox="0 -205 1416 254" role="img" aria-label="Vítězslav Richtr"><text x="0" y="0" font-size="254">Vítězslav Richtr</text></svg>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<main class="page about-page" id="notfound-view" hidden>
+  <div class="about-content">
+    <div class="ab-content">
+      <h1 class="about-title">Page not found</h1>
+      <p class="about-description">There’s nothing at <span class="notfound-path" id="notfound-path">this address</span>. The link may be broken, or the page has moved.</p>
+    </div>
+  </div>
+  <footer class="about-footer">
+    <div class="about-footer-content">
+      <div class="social-links">
+        <a class="social-link" href="#about" data-view="about">Back to About</a>
+      </div>
+      <div class="big-logo big-logo--code">
+        <svg id="codemark" viewBox="0 -205 600 254" role="img" aria-label="Error 404"><text x="0" y="0" font-size="254">404</text></svg>
       </div>
     </div>
   </footer>
@@ -1771,19 +1839,39 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     else if (e.key === 'ArrowLeft') step(-1);
   });
 
-  /* ---------- Views: About / Design / Archive ---------- */
+  /* ---------- Views: About / Design / Archive (and Not found) ---------- */
   const designView = document.getElementById('design-view');
   const aboutView = document.getElementById('about-view');
   const archiveView = document.getElementById('archive-view');
+  const notFoundView = document.getElementById('notfound-view');
+  // The 404 page is this same page (dist/404.html, served by Cloudflare for any unknown path);
+  // an unknown #hash shows the same view in place.
+  const NOT_FOUND_PAGE = document.documentElement.hasAttribute('data-not-found');
+  const HASH_VIEWS = { '': 'about', '#about': 'about', '#design': 'design', '#archive': 'archive' };
+  const SITE_TITLE = NOT_FOUND_PAGE ? document.querySelector('meta[property="og:title"]')?.content || document.title : document.title;
   let view = 'about';
   function showView(name, { updateHash = true } = {}) {
     if (!name || name === view) return;
+    const wasNotFound = view === 'notfound';
     view = name;
     closeMenu();
     designView.hidden = name !== 'design';
     aboutView.hidden = name !== 'about';
     archiveView.hidden = name !== 'archive';
-    if (updateHash) { try { history.replaceState(null, '', `#${name}`); } catch (e) { /* sandboxed */ } }
+    notFoundView.hidden = name !== 'notfound';
+    if (name === 'notfound') {
+      let where = location.hash;
+      if (NOT_FOUND_PAGE) { try { where = decodeURI(location.pathname); } catch (e) { where = location.pathname; } }
+      document.getElementById('notfound-path').textContent = where;
+      primary.mark(-1);
+      primary.viewport.dataset.none = '';
+      document.title = `Page not found — ${SITE_TITLE}`;
+    } else if (wasNotFound) {
+      primary.mark(primary.active);
+      delete primary.viewport.dataset.none;
+      document.title = SITE_TITLE;
+    }
+    if (updateHash && name !== 'notfound') { try { history.replaceState(null, '', `#${name}`); } catch (e) { /* sandboxed */ } }
     scrollTo(0, 0);
     if (name === 'design') { filterDial.layout(); if (grid._built) layoutGrid(); else fillGrid(grid, state.list, 'card'); }
     else if (name === 'archive') { if (archiveGrid._built) layoutGrid(archiveGrid); else fillGrid(archiveGrid, ARCHIVE, 'archive-card'); }
@@ -1794,6 +1882,22 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     if (primary.active !== i) primary.select(i, { smooth: true });
     showView(name);
   }
+
+  // Not found: "Back to About", and the primary item under the needle (About), go to their view.
+  primary.onActiveClick = i => { if (view === 'notfound') goPrimary(PRIMARY_VIEWS[i]); };
+  notFoundView.addEventListener('click', e => {
+    const link = e.target.closest('a[data-view]');
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    goPrimary(link.dataset.view);
+  });
+  // A hash typed into the address bar of the open page.
+  addEventListener('hashchange', () => {
+    const name = HASH_VIEWS[location.hash] || 'notfound';
+    if (name !== 'notfound') goPrimary(name);
+    else if (view === 'notfound') document.getElementById('notfound-path').textContent = location.hash;
+    else showView(name);
+  });
 
   // Case-study and filter links jump into the Design view.
   aboutView.addEventListener('click', e => {
@@ -1810,15 +1914,22 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     }
   });
 
-  // Wordmark: fit the viewBox to the glyphs' ink so the name spans the full width.
+  // Wordmark: fit the viewBox to the glyphs' ink so the name spans the full width. The 404
+  // page's "404" gets the same treatment at the name's scale: its share of the name's width.
   const wordmark = document.getElementById('wordmark');
+  const codemark = document.getElementById('codemark');
   function fitWordmark() {
     const ctx = document.createElement('canvas').getContext('2d');
     ctx.font = '254px "Manufacturing Consent"';
-    const m = ctx.measureText(wordmark.textContent.trim());
-    const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-    const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-    if (w > 0 && h > 0) wordmark.setAttribute('viewBox', `${-m.actualBoundingBoxLeft} ${-m.actualBoundingBoxAscent} ${w} ${h}`);
+    const ink = text => {
+      const m = ctx.measureText(text);
+      return { x: -m.actualBoundingBoxLeft, y: -m.actualBoundingBoxAscent, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent };
+    };
+    const name = ink(wordmark.textContent.trim()), code = ink(codemark.textContent.trim());
+    if (!(name.w > 0 && name.h > 0 && code.w > 0 && code.h > 0)) return;
+    wordmark.setAttribute('viewBox', `${name.x} ${name.y} ${name.w} ${name.h}`);
+    codemark.setAttribute('viewBox', `${code.x} ${code.y} ${code.w} ${code.h}`);
+    codemark.style.width = `${(code.w / name.w * 100).toFixed(3)}%`;
   }
   (document.fonts?.load ? document.fonts.load('254px "Manufacturing Consent"') : Promise.resolve()).then(fitWordmark, fitWordmark);
 
@@ -2026,10 +2137,40 @@ html.is-inverting::view-transition-new(root) { animation: invert-fade .3s ease-o
     clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 80);
   });
   renderGrid();
-  if (location.hash === '#design') { primary.active = 1; primary.mark(1); showView('design', { updateHash: false }); }
-  else if (location.hash === '#archive') { primary.active = 2; primary.mark(2); showView('archive', { updateHash: false }); }
+  const startView = NOT_FOUND_PAGE ? 'notfound' : HASH_VIEWS[location.hash] || 'notfound';
+  if (startView === 'design') { primary.active = 1; primary.mark(1); }
+  else if (startView === 'archive') { primary.active = 2; primary.mark(2); }
+  showView(startView, { updateHash: false });
   primary.layout();
   filterDial.layout();
   (document.fonts?.ready || Promise.resolve()).then(() => { primary.layout(); filterDial.layout(); });
+})();
+</script>
+<script>
+/* ---------- Loading cover ---------- */
+// Lifts as soon as the page is set up (the script above has run) and the fonts its first view
+// shows have arrived, so text never jumps from a fallback font. It never waits longer than
+// 1.5 s from the start of the navigation (fonts then swap in when they land), and never for
+// images: those load lazily under it as usual. One timer, cleared once it lifts; the element is
+// removed. A separate script, so the cover lifts even if the one above failed.
+(() => {
+  const root = document.documentElement, loader = document.getElementById('site-loader');
+  if (!loader) return;
+  let timer = 0, done = false;
+  const lift = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    root.classList.remove('is-booting');
+    if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { loader.remove(); return; }
+    loader.addEventListener('transitionend', () => loader.remove(), { once: true });
+    loader.classList.add('is-done');
+  };
+  const sample = 'AaÁáČčĎďÉéĚěÍíŇňÓóŘřŠšŤťÚúŮůÝýŽž0123456789';
+  const faces = ['400 16px Inter', '500 16px Inter', '600 11px Inter', '400 14px "IBM Plex Sans"'];
+  if (!document.getElementById('about-view')?.hidden || !document.getElementById('notfound-view')?.hidden) faces.push('254px "Manufacturing Consent"');
+  const fonts = document.fonts ? Promise.all(faces.map(f => document.fonts.load(f, sample))).then(() => document.fonts.ready) : Promise.resolve();
+  timer = setTimeout(lift, Math.max(0, 1500 - performance.now()));
+  fonts.then(lift, lift);
 })();
 </script>

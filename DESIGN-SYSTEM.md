@@ -240,3 +240,22 @@ to move and never competes with other tabs.
 - **Handlers.** No page-wide `pointermove` work: slider drag listeners exist only during a drag,
   and cached slider measurements are invalidated on resize. The footer trail reads its position
   once per visit. The name reel runs one timer, only while hovered.
+
+## 15. Page states: loading and not found
+
+Both states are built from existing pieces; they add no tokens of their own.
+
+- **Loading cover** (`.site-loader`). Covers the first paint only, until the page script has run
+  and the fonts of the first view are in (no fallback-font jump), and never longer than 1.5 s
+  after the navigation started. It is the primary nav's ruler, needle and first-item position,
+  in the same place, so nothing moves when it lifts. After 0.4 s (slow loads only) the ticks
+  step one notch (13 px) at a time with `--ease-pill`, like the dial, and a muted "Loading"
+  label fades in. It lifts with the inversion crossfade timing (`.3s ease-out`), is removed from
+  the page, and stops every loop. Grid entrances wait under it and play once it lifts; lazy
+  images load under it as usual. Never shown for view switches, filters, menus or the viewer:
+  their content is already in the page. Reduced motion: static ruler, no fade. No JS: never shown.
+- **Not found** (`#notfound-view`). The About layout: `.about-title` (h1), one
+  `.about-description` line that names the missing path, the `.social-link` pill row ("Back to
+  About"), and "404" in the wordmark's typeface at exactly the name's scale. No primary item is
+  current: the needle rests on About without the pill. Served as `dist/404.html` (status 404)
+  for any unknown path at any depth, and shown in place for an unknown `#hash`.

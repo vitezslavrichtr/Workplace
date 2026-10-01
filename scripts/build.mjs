@@ -135,7 +135,10 @@ async function processMedia(pending) {
 }
 
 // ---- page
-async function page(content) {
+// notFound: the same page served for unknown paths (dist/404.html). It opens on its Not found
+// view; <base href="/"> keeps its images and links working at any depth (/a/b/c), and its nav
+// links lead back to the real pages (/#design …).
+async function page(content, { notFound = false } = {}) {
   const src = await fs.readFile(path.join(ROOT, 'site/index.html'), 'utf8');
   // site/index.html is written as an artifact body: <title>, font links and <style>, then the
   // markup. Split it into a real <head> and <body>.
@@ -143,18 +146,17 @@ async function page(content) {
   const head = src.slice(0, cut).replace(/<title>[^<]*<\/title>/, '<title>Vítězslav Richtr — Graphic Designer</title>'), body = src.slice(cut);
   const data = content ? `\n<script type="application/json" id="site-content">${JSON.stringify(content).replace(/</g, '\\u003c')}</script>` : '';
   const desc = 'Vítězslav Richtr — Czech graphic designer for sports, esports, digital media and YouTube thumbnails.';
+  const title = 'Vítězslav Richtr — Graphic Designer';
   return `<!doctype html>
-<html lang="en">
+<html lang="en"${notFound ? ' data-not-found' : ''}>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+${notFound ? '<base href="/">\n<meta name="robots" content="noindex">\n' : ''}<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${desc}">
 <meta property="og:title" content="Vítězslav Richtr — Graphic Designer">
 <meta property="og:description" content="${desc}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="${SITE_URL}/">
-<link rel="canonical" href="${SITE_URL}/">
-${content ? `<link rel="preconnect" href="${MEDIA_HOST}" crossorigin>\n` : ''}${head}
+${notFound ? '' : `<meta property="og:url" content="${SITE_URL}/">\n<link rel="canonical" href="${SITE_URL}/">\n`}${content ? `<link rel="preconnect" href="${MEDIA_HOST}" crossorigin>\n` : ''}${notFound ? head.replace(/<title>[^<]*<\/title>/, `<title>Page not found — ${title}</title>`) : head}
 </head>
 <body>${data}${body}
 </body>
@@ -209,6 +211,7 @@ async function main() {
   await fs.rm(OUT, { recursive: true, force: true });
   await fs.mkdir(OUT, { recursive: true });
   await fs.writeFile(path.join(OUT, 'index.html'), await page(content));
+  await fs.writeFile(path.join(OUT, '404.html'), await page(content, { notFound: true }));
   await copyDir(path.join(ROOT, 'site/img'), path.join(OUT, 'img'));
   await fs.writeFile(path.join(OUT, '_headers'), HEADERS);
   await fs.writeFile(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n`);
