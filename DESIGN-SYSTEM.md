@@ -303,3 +303,17 @@ Both states are built from existing pieces; they add no tokens of their own.
   page; past min(160px, 22% of the height) or a 0.6px/ms flick it morphs back into its card
   (560ms expo, on the page itself as in invert-mode opening), else springs back. Scrolling,
   diagonals, two fingers, screen-edge touches and zoom mode are left alone.
+- **Touch interactions (phone layout ≤800px, touch and pen only; mouse and desktop unchanged).**
+  - *Name reel:* tap the name for a three-photo glimpse, hold to play the reel until release,
+    slide along it to scrub (finger position picks the photo, one tick each). Same bubble and
+    photos as the hover reel; the photos load when the name nears the screen.
+  - *Sticker stamping:* in the About footer a tap stamps one sticker (1.5 s), a sideways drag
+    lays the trail (one per 30 px, 0.9 s each, 48 px). Vertical drags scroll; links stay links.
+  - *Press feedback:* round buttons and social chips show their desktop hover look while pressed,
+    at least 120 ms, fading back over .16 s. Disabled arrows don't react.
+  - *Hold to peek:* holding a card still for 350 ms lifts it (the hover look) and shows the
+    project's title and year in the site's tooltip. Moving more than 8 px cancels; a short tap
+    still opens; the release after a peek doesn't. Untitled Archive items don't peek.
+  - Ticks are the click sound plus a 10 ms vibration where available. Reduced motion: one still
+    reel photo, no stickers, no lift. Long-press text selection and callouts are off on the
+    name, footer and cards; link menus stay.
