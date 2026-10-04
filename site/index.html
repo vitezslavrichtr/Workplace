@@ -688,7 +688,7 @@ img, svg { display: block; }
   /* The image gets the whole visible height between the close button and the footer; its area
      is sized to the fitted image (fitFrame), so the strip sits right under it. */
   .wm-media { flex: none; width: 100%; height: auto; }
-  .wm-media-holder { flex: none; padding: 0; }
+  .wm-media-holder { flex: none; padding: 0; touch-action: pan-y pinch-zoom; } /* sideways and pull-down drags are the viewer's (touch gestures) */
   .wm-info { width: 100%; padding: 24px; }
   .work-modal--entering .wm-info { transform-origin: top; }
   .wm-footer { position: fixed; z-index: 3; left: 0; right: 0; width: 100%; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
@@ -1987,6 +1987,167 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   holder.addEventListener('pointercancel', endPointer);
   holder.addEventListener('lostpointercapture', e => { if (pointers.delete(e.pointerId) && !pointers.size) { gesture = null; frame.classList.remove('is-panning'); } });
 
+  /* ---------- Touch: swipe through media, pull down to close (phone viewer) ---------- */
+  // With the image fitted (zoom mode off), one finger on the image either swipes sideways to the
+  // project's previous/next media item (the media ruler scrubs along) or, with the viewer
+  // scrolled to the top, pulls the image down to close it back into its card. The direction is
+  // decided after 10px; anything else (scrolling, diagonals, a second finger, touches from the
+  // screen edges) stays with the browser. Zoom mode keeps every gesture for itself, as before.
+  const EASE_EXPO = 'cubic-bezier(.16, 1, .3, 1)';
+  const EASE_SPRING = (s => (s && CSS.supports('transition-timing-function', s) ? s : EASE_EXPO))(getComputedStyle(document.documentElement).getPropertyValue('--ease-spring').trim());
+  const rubber = (x, d) => (x * d * .55) / (d + .55 * Math.abs(x)); // resistance past either end
+  const pullUI = ['#wm-close', '.project-media', '.wm-info', '.wm-footer'].map(s => modal.querySelector(s));
+  let touch = null;
+  function touchVelocity(t, now) { // px/ms over the last ~100ms of movement; none if the finger rested before lifting
+    const s = t.samples, b = s[s.length - 1], a = s.find(p => b[0] - p[0] < 100) || s[0];
+    if (now - b[0] > 80) return [0, 0];
+    const dt = Math.max(1, b[0] - a[0]);
+    return [(b[1] - a[1]) / dt, (b[2] - a[2]) / dt];
+  }
+  // Clears every inline style and animation the gestures leave on the frame, the panel and the ruler.
+  function clearTouch() {
+    frame.getAnimations().forEach(a => a.cancel());
+    pullUI.forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.style.opacity = ''; });
+    modal.getAnimations().filter(a => a.effect?.target === modal).forEach(a => a.cancel());
+    Object.assign(frame.style, { transform: '', transformOrigin: '', opacity: '', zIndex: '', borderRadius: '' });
+    modal.style.backgroundColor = '';
+    mediaDial.dragging = false;
+    delete mediaDial.wrapper.dataset.dragging;
+    touch = null;
+  }
+  holder.addEventListener('touchstart', e => {
+    if (touch?.busy) return;
+    if (touch?.mode) { releaseTouch(true); return; } // a second finger: put the image back, leave the pinch to the browser
+    touch = null;
+    const t = e.touches[0];
+    if (!PHONE.matches || zoom.on || !current || e.touches.length !== 1 || (window.visualViewport?.scale || 1) > 1.01) return;
+    if (t.clientX < 24 || t.clientX > innerWidth - 24) return; // the system's edge (back) gestures
+    touch = { x: t.clientX, y: t.clientY, mode: '', samples: [[e.timeStamp, t.clientX, t.clientY]] };
+  }, { passive: true });
+  holder.addEventListener('touchmove', e => {
+    if (!touch || touch.busy) return;
+    if (e.touches.length !== 1) { if (touch.mode) releaseTouch(true); else touch = null; return; }
+    const t = e.touches[0], dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+    touch.samples.push([e.timeStamp, t.clientX, t.clientY]);
+    if (touch.samples.length > 8) touch.samples.shift();
+    if (!touch.mode) {
+      const ax = Math.abs(dx), ay = Math.abs(dy), top = wmScroll.scrollTop <= 0;
+      // Downward from the top could only overscroll: keep it, so the pull can start cleanly.
+      if (top && dy > 0 && ay >= ax && e.cancelable) e.preventDefault();
+      if (Math.max(ax, ay) < 10) return;
+      if (ax > ay * 1.2) touch.mode = 'swipe';
+      else if (top && dy > 0 && ay > ax * 1.2) touch.mode = 'pull';
+      else { touch = null; return; } // scrolling or a diagonal: the browser's
+      touch.media = current;
+      touch.w = frame.clientWidth;
+      modal.classList.remove('work-modal--entering');
+      if (touch.mode === 'swipe') { mediaDial.dragging = true; mediaDial.wrapper.dataset.dragging = ''; }
+      else frame.style.zIndex = '4'; // above the panel while it moves, like the opening
+    }
+    if (e.cancelable) e.preventDefault();
+    if (touch.mode === 'swipe') dragSwipe(dx); else dragPull(dx, dy);
+  }, { passive: false });
+  holder.addEventListener('touchend', e => { if (touch?.mode && !touch.busy) releaseTouch(false, e.timeStamp); else if (!touch?.busy) touch = null; });
+  holder.addEventListener('touchcancel', e => { if (touch?.mode && !touch.busy) releaseTouch(true, e.timeStamp); else if (!touch?.busy) touch = null; });
+
+  // Swipe: the image follows the finger, with resistance past the first and last item; the
+  // media ruler's needle travels toward the item the swipe would land on.
+  function dragSwipe(dx) {
+    const list = touch.media.project.media, i = touch.media.index, w = touch.w;
+    const to = dx < 0 ? i + 1 : i - 1, open = to >= 0 && to < list.length;
+    const x = open ? dx : rubber(dx, w);
+    touch.dx = x; touch.to = open ? to : -1;
+    frame.style.transform = `translateX(${x.toFixed(1)}px)`;
+    frame.style.opacity = String(1 - .15 * Math.min(1, Math.abs(x) / w));
+    const p = Math.min(1, Math.abs(dx) / w), c = mediaDial.center(i);
+    mediaDial.scroller.scrollLeft = (open ? c + (mediaDial.center(to) - c) * p : c) - mediaDial.geo.half;
+  }
+  // Pull: the image follows the finger down (and a little sideways), shrinking slightly, while
+  // the viewer behind it fades toward the page.
+  function dragPull(dx, dy) {
+    const y = Math.max(0, dy), vh = innerHeight, p = Math.min(1, y / (vh * .35));
+    touch.dy = y;
+    frame.style.transform = `translate(${(dx * .35).toFixed(1)}px, ${y.toFixed(1)}px) scale(${(1 - .15 * Math.min(1, y / (vh * .5))).toFixed(4)})`;
+    modal.style.backgroundColor = `rgba(255, 255, 255, ${(1 - .9 * p).toFixed(3)})`; // --surface; the invert filter flips it like the rest
+    pullUI.forEach(el => { el.style.opacity = String(Math.max(0, 1 - 1.6 * p)); });
+  }
+
+  function releaseTouch(cancelled, now = performance.now()) {
+    const [vx, vy] = touchVelocity(touch, now);
+    touch.busy = true;
+    if (touch.mode === 'swipe') {
+      const dx = touch.dx || 0, fast = Math.abs(vx) > .45 && Math.abs(dx) > 30 && Math.sign(vx) === Math.sign(dx);
+      if (!cancelled && touch.to >= 0 && (Math.abs(dx) > touch.w * .25 || fast)) swipeTo(touch.to, Math.sign(dx));
+      else springBack();
+    } else {
+      const dy = touch.dy || 0;
+      if (!cancelled && (dy > Math.min(160, innerHeight * .22) || (vy > .6 && dy > 60))) pullClose();
+      else springBack();
+    }
+  }
+  function springBack() {
+    const t = touch;
+    if (t.mode === 'swipe') { mediaDial.dragging = false; delete mediaDial.wrapper.dataset.dragging; mediaDial.select(t.media.index, { smooth: true }); }
+    if (REDUCED) { clearTouch(); return; }
+    const o = { duration: 550, easing: EASE_SPRING };
+    const a = frame.animate([{ transform: frame.style.transform, opacity: frame.style.opacity || 1 }, { transform: 'none', opacity: 1 }], o);
+    if (t.mode === 'pull') {
+      modal.animate([{ backgroundColor: modal.style.backgroundColor }, { backgroundColor: 'rgba(255, 255, 255, 1)' }], { duration: 400, easing: EASE_EXPO });
+      pullUI.forEach(el => el.animate([{ opacity: el.style.opacity }, { opacity: 1 }], { duration: 400, easing: EASE_EXPO }));
+    }
+    Object.assign(frame.style, { transform: '', opacity: '' });
+    modal.style.backgroundColor = '';
+    pullUI.forEach(el => { el.style.opacity = ''; });
+    a.finished.then(() => { if (touch === t) clearTouch(); }, () => {});
+  }
+  // The next item is pulled into place: the current one slips away the way it was swiped, the
+  // new one arrives from the other side with the viewer's expo ease. The ruler glides on to it.
+  function swipeTo(i, dir) {
+    const t = touch, w = t.w, m = t.media.project.media[i];
+    mediaDial.dragging = false;
+    delete mediaDial.wrapper.dataset.dragging;
+    mediaDial.select(i, { smooth: true });
+    const low = mediaList.querySelectorAll('.media-item')[i]?.querySelector('img')?.currentSrc || '';
+    const swap = () => {
+      if (touch !== t || current !== t.media) return clearTouch(); // closed or moved on meanwhile
+      showMedia(m, low);
+      clearTouch();
+      if (!REDUCED) frame.animate([{ transform: `translateX(${(-dir * w * .3).toFixed(1)}px) scale(.96)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: EASE_EXPO });
+    };
+    if (REDUCED) { swap(); return; }
+    frame.animate([{ transform: frame.style.transform, opacity: frame.style.opacity || 1 }, { transform: `translateX(${(dir * w * .5).toFixed(1)}px)`, opacity: 0 }], { duration: 160, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }).finished.then(swap, () => {});
+  }
+  // Closing: the image travels from under the finger back into its card in the grid (the one
+  // showing this item, or another card of this project), on the page itself like morphOpen, so
+  // invert mode is safe. With no such card on screen it drops away and fades.
+  function pullClose() {
+    const t = touch;
+    const g = sourceCard?.closest('.work-grid');
+    const cards = g ? [...g.querySelectorAll('.work-grid-card')] : [];
+    const card = cards.find(c => c.parentElement._media === current) || cards.find(c => c.parentElement._media?.project === current.project);
+    const target = card?.querySelector('.grid-content')?.getBoundingClientRect();
+    const onScreen = target && target.width && target.bottom > 0 && target.top < innerHeight;
+    if (REDUCED) { clearTouch(); closeModal(true); return; }
+    const cur = frame.getBoundingClientRect();
+    frame.style.transform = '';
+    const base = frame.getBoundingClientRect(), radius = parseFloat(getComputedStyle(frame).borderTopLeftRadius) || 0;
+    const at = r => `translate(${(r.left - base.left).toFixed(1)}px, ${(r.top - base.top).toFixed(1)}px) scale(${(r.width / base.width).toFixed(4)}, ${(r.height / base.height).toFixed(4)})`;
+    const s0 = cur.width / base.width;
+    const kf = [{ transformOrigin: '0 0', transform: at(cur), borderRadius: `${radius / s0}px`, opacity: 1 }];
+    if (onScreen) {
+      const s1 = target.width / base.width, cardRadius = parseFloat(getComputedStyle(card).borderTopLeftRadius) || radius;
+      kf.push({ transformOrigin: '0 0', transform: at(target), borderRadius: `${cardRadius / s1}px`, opacity: 1 });
+      if (card !== sourceCard) sourceCard = card; // focus returns to the card the image went back to
+    } else {
+      kf.push({ transformOrigin: '0 0', transform: at({ left: cur.left, top: cur.top + innerHeight * .3, width: cur.width * .9, height: cur.height * .9 }), borderRadius: `${radius / (s0 * .9)}px`, opacity: 0 });
+    }
+    const d = onScreen ? 560 : 320;
+    const a = frame.animate(kf, { duration: d, easing: onScreen ? EASE_EXPO : 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
+    modal.animate([{ backgroundColor: modal.style.backgroundColor || 'rgba(255, 255, 255, 1)' }, { backgroundColor: 'rgba(255, 255, 255, 0)' }], { duration: d * .6, easing: EASE_EXPO, fill: 'forwards' });
+    pullUI.forEach(el => el.animate([{ opacity: el.style.opacity || 1 }, { opacity: 0 }], { duration: d * .4, fill: 'forwards' }));
+    a.finished.then(() => { if (touch !== t) return; closeModal(true); clearTouch(); }, () => {});
+  }
+
   function openModal(m, card, list = state.list) {
     sourceCard = card;
     viewerList = list;
@@ -2026,7 +2187,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
       { transformOrigin: '0 0', transform: 'none', borderRadius: `${radius}px` },
     ], { duration: 820, easing: 'cubic-bezier(.16, 1, .3, 1)' }).finished.finally(() => { frame.style.zIndex = ''; });
   }
-  function closeModal() {
+  function closeModal(instant) { // instant: the pull-down gesture has already animated the exit
     if (modal.hidden) return;
     const finish = () => {
       resetZoom();
@@ -2039,13 +2200,13 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
       current = null;
       sourceCard?.focus({ preventScroll: true });
     };
-    if (REDUCED) { finish(); return; }
+    if (REDUCED || instant) { finish(); return; }
     modal.classList.remove('work-modal--entering');
     modal.classList.add('work-modal--exiting');
     setTimeout(finish, 60);
   }
   modal.addEventListener('animationend', e => { if (e.target === modal) modal.classList.remove('work-modal--entering'); });
-  document.getElementById('wm-close').addEventListener('click', closeModal);
+  document.getElementById('wm-close').addEventListener('click', () => closeModal());
   function step(dir) {
     const projects = uniqueProjects();
     const next = projects[projects.indexOf(current.project) + dir];
