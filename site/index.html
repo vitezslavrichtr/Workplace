@@ -599,7 +599,7 @@ img, svg { display: block; }
 .wm-info-title { color: var(--ink); font-size: 24px; font-weight: 500; letter-spacing: -.48px; line-height: 121.101%; text-wrap: balance; }
 .wm-info-year { color: var(--ink-body); font-size: 14px; font-variant-numeric: tabular-nums; }
 .wm-info-categories { display: flex; flex-wrap: wrap; align-items: flex-start; align-self: stretch; gap: 4px; padding-top: 8px; }
-.wm-info-category { display: flex; align-items: center; gap: 4px; padding: 4px 8px; background: var(--glass); color: var(--ink); font-family: var(--font-plex); font-size: 14px; line-height: normal; }
+.wm-info-category { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: var(--r-nav-marker); background: var(--glass); color: var(--ink); font-family: var(--font-plex); font-size: 14px; line-height: normal; }
 .wm-info-content { display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; gap: 8px; }
 .lg-text { color: var(--ink); font-size: 16px; font-weight: 500; line-height: 121.101%; }
 .body-text { color: var(--ink-body); font-size: 16px; font-weight: 400; line-height: 140%; max-width: 65ch; }
@@ -886,6 +886,13 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
    takes no space and scrolls away with the header. */
 .invert-toggle { position: absolute; z-index: 5; top: 12px; right: 32px; border: .444px solid var(--hairline); }
 @media (width <= 480px) { .invert-toggle { right: 16px; } }
+/* Below 864px the 720px ruler reaches the toggle's corner, so the toggle gets its own row
+   above the header: the header (and the loader's copy of it) starts 40px lower, leaving 12px
+   above and below the toggle. */
+@media (width < 864px) {
+  .invert-toggle { top: calc(12px + env(safe-area-inset-top, 0px)); }
+  #primary-nav, .site-loader .nav { padding-top: 56px; }
+}
 /* One filter on the root flips every UI color, literal values included. Artwork is
    flipped back so it keeps its own colors (placeholder art, uploaded images and videos with
    their thumbnails and zoom layer), and the map pin keeps its red. UI icons stay flipped. */

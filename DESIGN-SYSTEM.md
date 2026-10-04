@@ -131,12 +131,15 @@ same shadow at 0 alpha so it can transition).
 - **Round icon button:** 32px, `rgba(205,205,205,.5)` glass with `blur(17.78px)`,
   16px icon; hover fill `#333`.
 - **Invert toggle:** a round icon button (half-filled circle icon) placed absolutely at the top
-  right, centered on the primary ruler (`top: 12px`, right edge on the page gutter). It sets
+  right, centered on the primary ruler (`top: 12px`, right edge on the page gutter). Below 864px
+  (where the 720px ruler reaches its corner) it gets its own row instead: the header starts 40px
+  lower (`padding-top: 56px`, the loader's copy too) and the toggle sits above the ruler with
+  12px on either side, plus the top safe area. It sets
   `data-invert` on `<html>`, which applies `filter: invert(1)` to the whole page. Artwork
   (`.art`, cursor stickers) and the map pin are flipped back so they keep their real colors.
   The switch crossfades over .3s through a root View Transition, and the choice is saved in
   `localStorage` and applied before first paint. The default is the original colors.
-- **Category chip:** `padding 4px 8px`, glass fill, Plex Sans 14px, square corners.
+- **Category chip:** `padding 4px 8px`, glass fill, Plex Sans 14px, `--r-nav-marker` (5px) corners.
 - **Project viewer (modal):** full-screen white, grid `1.55fr | minmax(320px,.5fr)`.
   Left: media frame (contain-fit, radius 24) above a "Project media" thumbnail dial.
   Right: title, year, chips, "Project info", description. Close button top-right
