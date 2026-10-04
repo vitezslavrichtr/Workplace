@@ -294,3 +294,12 @@ Both states are built from existing pieces; they add no tokens of their own.
   first zoom, up to 5000 px wide). The image always covers its frame (no empty edges). Hidden for
   videos and images with no extra detail. Escape leaves zoom first; new media, resizing and
   closing return to fit. Nothing listens or loads until zoom is used.
+- **Touch gestures (phone viewer, image fitted, magnifier off).** Direction is decided after 10px.
+  Mostly sideways (1.2:1) swipes through the project's media: the image follows the finger
+  (rubber band past the ends) and the media ruler scrubs along. It changes item past 25% of the
+  width or on a flick (0.45px/ms): the image slips away (160ms) and the next is pulled in from
+  30% with the expo ease, else it springs back on `--ease-spring`. Mostly downward with the
+  viewer at the top pulls: the image follows and shrinks (to 0.85) as the viewer fades to the
+  page; past min(160px, 22% of the height) or a 0.6px/ms flick it morphs back into its card
+  (560ms expo, on the page itself as in invert-mode opening), else springs back. Scrolling,
+  diagonals, two fingers, screen-edge touches and zoom mode are left alone.
