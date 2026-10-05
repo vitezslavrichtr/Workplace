@@ -317,3 +317,38 @@ Both states are built from existing pieces; they add no tokens of their own.
   - Ticks are the click sound plus a 10 ms vibration where available. Reduced motion: one still
     reel photo, no stickers, no lift. Long-press text selection and callouts are off on the
     name, footer and cards; link menus stay.
+
+## 17. About page on chilldesign.net (current layout)
+
+Replaces the four-column About above on the site (`#about-view`, classes `ab-*` in
+`site/index.html`). The not-found view keeps the old layout.
+
+- **Order:** the name (with its photo reel), the bio, Experience, Selected work, Tools and
+  Education side by side, then the wordmark with the sticker trail. Sections are split by the
+  site's ruler ticks (`.ab-rule`) and named with Plex 14px muted labels.
+- **Bio:** Inter 500, `clamp(26px, 3.1vw, 40px)`, 34ch wide. Two quiet doors in it:
+  - *Czech Republic* (dotted underline; on a mouse it also shows the map tooltip) opens the map
+    sheet.
+  - *Currently available…* is the page's only colour: green `#12a012` dot and a 10% green wash,
+    17% on hover. It opens the contact sheet.
+- **Sheet:** one dialog with two pages (map, contact) and dots. 440px wide (480 on the map
+  page), radius 24, centred over a 72% white veil on screens wider than 599px; Escape, the veil,
+  Close and ←/→ work. At ≤599px it is a bottom sheet (8px inset, up to 64vh) with a grabber:
+  swipe sideways to change page, pull the grabber or title down (70px) to close.
+- **Map:** Czechia (Natural Earth 1:10m), the Ústí nad Labem Region (the union of its seven
+  districts) and the Litoměřice District (geoBoundaries ADM2, public domain), in an equal-area
+  projection, as one inline SVG. Region in light grey with tick-grey edges; district in the pin
+  red. No dot, no place label. The whole card links to Litoměřice in Google Maps (new tab). Legend:
+  "Ústí nad Labem Region", "Litoměřice District".
+- **Experience:** company, role, dates. A role whose company name starts a project title (case
+  insensitive, e.g. "GMG Hockey — Matchday") becomes a button with the dropdown chevron that
+  opens a strip of that work, newest first; the others stay plain rows.
+- **Selected work:** the three newest projects in the *Case studies* category, as square tiles
+  (radius 24) that open the viewer. On phones a sideways snap carousel. Hidden while there are
+  no case studies.
+- **Tools:** one row of the site's rounded category tags, no groups. **Education:** one quiet line.
+- **Wordmark:** each letter is its own `<text>`, placed with canvas `measureText` (kerning kept).
+  Pointer over it (mouse) or a sideways drag (touch) lifts the nearest letters with a tick.
+  Reduced motion: still.
+- **Invert mode:** the district and the availability wash are pre-inverted so they keep their
+  real colours, like the map pin.
