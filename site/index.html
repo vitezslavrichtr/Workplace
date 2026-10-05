@@ -962,6 +962,40 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   .wm-media-frame.is-zoom-anim > * { transition: none; }
   ::view-transition-group(wm-media) { animation-duration: .001ms; }
 }
+
+/* ---------- Touch, phone layout (≤800px) ---------- */
+/* Name reel, sticker stamping, press feedback and hold to peek; the scripts only run them for
+   touch and pen on this layout, so desktop and mouse use are unchanged. */
+@media (width <= 800px) {
+  /* touch-action needs a block: the name is an inline span, so its heading carries it. */
+  .about-title:has(> .name-trigger) { touch-action: pan-y; }
+  .name-trigger { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .name-trigger.is-reel { z-index: 1; top: -2px; text-shadow: var(--shadow-float-text); }
+  .name-trigger.is-reel .name-tip { opacity: 1; transform: translate(-50%, 0); }
+
+  .about-footer { touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .about-footer-trail { display: block; z-index: 2; }
+  .social-links { position: relative; z-index: 3; }
+  .trail-item { width: 48px; height: 48px; }
+
+  .social-link { transition: background-color .16s, color .16s; }
+  .arrow-button svg path { transition: fill .16s, stroke .16s; }
+  .wm-close-button.is-pressed, .arrow-button.is-pressed, .invert-toggle.is-pressed { background: #333; transition: none; }
+  .wm-close-button.is-pressed svg path, .arrow-button.is-pressed svg path, .invert-toggle.is-pressed svg path { fill: #fff; stroke: #fff; transition: none; }
+  .social-link.is-pressed { background: var(--ink-raised); color: var(--surface); transition: none; }
+
+  .work-grid-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .work-grid-card--static.is-peek, .work-grid-card--static.is-peek:active { transform: scale(1.015); box-shadow: var(--shadow-hover); }
+  .card-peek { position: fixed; z-index: 90; top: var(--peek-y, 0px); bottom: auto; left: calc(var(--peek-x, 50%) + var(--tip-shift, 0px)); max-width: calc(100vw - 16px); white-space: normal; text-align: center; transform: translate(-50%, calc(-100% + 4px)); }
+  .card-peek.is-on { opacity: 1; transform: translate(-50%, -100%); }
+  .card-peek::after { left: calc(50% - var(--tip-shift, 0px)); }
+}
+@media (width > 800px) { .card-peek { display: none; } }
+@media (width <= 800px) and (prefers-reduced-motion: reduce) {
+  .name-trigger.is-reel { top: 0; }
+  .work-grid-card--static.is-peek, .work-grid-card--static.is-peek:active { transform: none; }
+  .card-peek, .card-peek.is-on { transition: opacity .16s; transform: translate(-50%, -100%); }
+}
 </style>
 <script>document.documentElement.classList.add('is-booting'); if (document.documentElement.hasAttribute('data-not-found') || !['', '#about', '#design', '#archive'].includes(location.hash)) document.documentElement.classList.add('is-not-found'); try { if (localStorage.getItem('invert') === '1') document.documentElement.setAttribute('data-invert', ''); } catch (e) { /* storage blocked: original colors */ }</script>
 <div class="site-loader" id="site-loader" role="status">
@@ -2363,7 +2397,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
         img.width = Math.round(img.naturalWidth * scale);
         img.height = Math.round(img.naturalHeight * scale);
         img.dataset.ready = '';
-        if (reelIndex < 0 && nameTrigger.matches(':hover')) nextReelImage(); // first photo, if hovering already
+        if (reelIndex < 0 && (nameTrigger.matches(':hover') || nameTrigger.classList.contains('is-reel'))) nextReelImage(); // first photo, if showing already
       }, () => img.remove());
       nameReel.appendChild(img);
       return img;
@@ -2377,17 +2411,20 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     loadReel();
   }
   aboutEl.addEventListener('pointermove', warmReel, { passive: true });
+  function showReelImage(i) {
+    const prev = reelImgs[reelIndex];
+    reelImgs.forEach(img => { if (img !== prev) img.classList.remove('is-prev'); });
+    if (prev && prev !== reelImgs[i]) prev.classList.replace('is-on', 'is-prev');
+    reelImgs[i].classList.remove('is-prev');
+    reelImgs[i].classList.add('is-on');
+    reelIndex = i;
+    sizeReel(reelImgs[i]);
+  }
   function nextReelImage() {
     for (let step = 1; step <= reelImgs.length; step++) {
       const i = (reelIndex + step) % reelImgs.length;
       if (!('ready' in reelImgs[i].dataset)) continue;
-      const prev = reelImgs[reelIndex];
-      reelImgs.forEach(img => { if (img !== prev) img.classList.remove('is-prev'); });
-      if (prev && prev !== reelImgs[i]) prev.classList.replace('is-on', 'is-prev');
-      reelImgs[i].classList.remove('is-prev');
-      reelImgs[i].classList.add('is-on');
-      reelIndex = i;
-      sizeReel(reelImgs[i]);
+      showReelImage(i);
       return;
     }
   }
@@ -2404,7 +2441,8 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   }
   // Stopping keeps the current image, so the bubble fades out with it rather than empty.
   function stopReel() { clearInterval(reelTimer); reelTimer = 0; }
-  function startReel() {
+  // keepGoing: whether the loop continues (hover, or a touch gesture on phones).
+  function startReel(keepGoing = () => nameTrigger.matches(':hover')) {
     stopReel();
     loadReel();
     reelImgs.forEach(img => img.classList.remove('is-on', 'is-prev'));
@@ -2420,12 +2458,77 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     requestAnimationFrame(() => requestAnimationFrame(() => nameTip.classList.remove('is-snap')));
     if (REDUCED) return; // reduced motion: one still image, no flashing
     reelTimer = setInterval(() => {
-      if (!nameTrigger.matches(':hover')) return stopReel(); // left without a pointerleave (view switched)
+      if (!keepGoing()) return stopReel(); // hover: left without a pointerleave (view switched)
       nextReelImage();
     }, IMAGE_INTERVAL);
   }
   nameTrigger.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && canHover.matches) startReel(); });
-  nameTrigger.addEventListener('pointerleave', stopReel);
+  nameTrigger.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') stopReel(); });
+
+  // Touch (phone layout): a tap shows a three-photo glimpse, holding plays the reel until the
+  // finger lifts, and sliding along the name scrubs through it (the finger's position picks the
+  // photo, one tick each). The same bubble and photos as on desktop; the photos load once the
+  // name comes near the screen. Vertical drags stay with the page.
+  if ('IntersectionObserver' in window) {
+    const warm = new IntersectionObserver(entries => {
+      if (entries.some(en => en.isIntersecting) && PHONE.matches && !canHover.matches) { warm.disconnect(); loadReel(); }
+    }, { rootMargin: '200px' });
+    warm.observe(nameTrigger);
+  }
+  let reelTouch = null, reelHide = 0;
+  const reelReady = () => reelImgs.some(img => 'ready' in img.dataset);
+  function showReel(keepGoing) {
+    clearTimeout(reelHide);
+    nameTrigger.classList.add('is-reel');
+    startReel(keepGoing);
+  }
+  function hideReel(delay) {
+    stopReel();
+    clearTimeout(reelHide);
+    reelHide = setTimeout(() => nameTrigger.classList.remove('is-reel'), delay);
+  }
+  nameTrigger.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' || !PHONE.matches) return;
+    loadReel();
+    const t = reelTouch = { id: e.pointerId, x: e.clientX, y: e.clientY, mode: 'press' };
+    t.hold = setTimeout(() => {
+      if (reelTouch !== t || t.mode !== 'press' || !reelReady()) return;
+      t.mode = 'hold';
+      showReel(() => reelTouch === t && t.mode === 'hold');
+      touchTick();
+    }, 280);
+  });
+  nameTrigger.addEventListener('pointermove', e => {
+    const t = reelTouch;
+    if (!t || e.pointerId !== t.id) return;
+    const dx = e.clientX - t.x, dy = e.clientY - t.y;
+    if (t.mode !== 'scrub' && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) && reelReady()) {
+      clearTimeout(t.hold);
+      t.mode = 'scrub';
+      if (!nameTrigger.classList.contains('is-reel')) showReel(() => false); // the bubble, without a loop
+      stopReel();
+    } else if (t.mode === 'press' && Math.abs(dy) > 8) { clearTimeout(t.hold); reelTouch = null; return; }
+    if (t.mode !== 'scrub') return;
+    const r = nameTrigger.getBoundingClientRect();
+    const i = Math.min(reelImgs.length - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * reelImgs.length)));
+    if (i !== reelIndex && 'ready' in reelImgs[i].dataset) { showReelImage(i); touchTick(); }
+  });
+  const endReelTouch = e => {
+    const t = reelTouch;
+    if (!t || e.pointerId !== t.id) return;
+    clearTimeout(t.hold);
+    reelTouch = null;
+    if (t.mode === 'press') {
+      if (e.type !== 'pointerup' || !reelReady()) return;
+      let shown = 1;
+      showReel(() => ++shown <= 3);
+      touchTick();
+      reelHide = setTimeout(() => { stopReel(); nameTrigger.classList.remove('is-reel'); }, IMAGE_INTERVAL * 3);
+    } else hideReel(e.type === 'pointerup' ? 350 : 0);
+  };
+  nameTrigger.addEventListener('pointerup', endReelTouch);
+  nameTrigger.addEventListener('pointercancel', endReelTouch);
+  nameTrigger.addEventListener('contextmenu', e => { if (PHONE.matches && !canHover.matches) e.preventDefault(); });
 
   // Illustration trail: stickers drop along the cursor path over the footer, then shrink away.
   const TRAIL_COLORS = [
@@ -2454,11 +2557,8 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   const trailOn = matchMedia('(width >= 801px) and (any-hover: hover)'); // same query that shows the trail in CSS
   // The footer's page position is read once per visit, not on every pointer move.
   footer.addEventListener('pointerenter', () => { const r = footer.getBoundingClientRect(); origin = { x: r.left + scrollX, y: r.top + scrollY }; });
-  footer.addEventListener('pointermove', e => {
-    if (REDUCED || e.pointerType !== 'mouse' || !trailOn.matches || !origin) return;
-    const x = e.pageX - origin.x, y = e.pageY - origin.y;
-    if (last && Math.hypot(x - last.x, y - last.y) < 30) return;
-    last = { x, y };
+  // One sticker at (x, y) in the footer: it springs in, stays `life` ms, then shrinks away.
+  function dropSticker(x, y, life = 900) {
     const img = new Image();
     img.className = 'trail-item';
     img.alt = '';
@@ -2469,10 +2569,128 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     img.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(0)`;
     trail.appendChild(img);
     requestAnimationFrame(() => requestAnimationFrame(() => { img.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(1)`; }));
-    setTimeout(() => { img.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(0)`; }, 900);
-    setTimeout(() => img.remove(), 1700);
+    setTimeout(() => { img.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(0)`; }, life);
+    setTimeout(() => img.remove(), life + 800);
+  }
+  footer.addEventListener('pointermove', e => {
+    if (REDUCED || e.pointerType !== 'mouse' || !trailOn.matches || !origin) return;
+    const x = e.pageX - origin.x, y = e.pageY - origin.y;
+    if (last && Math.hypot(x - last.x, y - last.y) < 30) return;
+    last = { x, y };
+    dropSticker(x, y);
   });
   footer.addEventListener('pointerleave', () => { last = null; origin = null; });
+
+  // Touch (phone layout): a tap stamps one sticker; a deliberate sideways drag lays the trail
+  // (one every 30px, as with the mouse). Vertical drags scroll as usual and links stay links.
+  let stamp = null;
+  footer.addEventListener('pointerdown', e => {
+    if (REDUCED || e.pointerType === 'mouse' || !PHONE.matches || e.target.closest('a')) return;
+    const r = footer.getBoundingClientRect();
+    stamp = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: r.left, oy: r.top, trail: false, last: null };
+  });
+  footer.addEventListener('pointermove', e => {
+    const s = stamp;
+    if (!s || e.pointerId !== s.id) return;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (!s.trail) {
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) s.trail = true;
+      else { if (Math.abs(dy) > 8) stamp = null; return; }
+    }
+    if (s.last && Math.hypot(e.clientX - s.last[0], e.clientY - s.last[1]) < 30) return;
+    s.last = [e.clientX, e.clientY];
+    dropSticker(e.clientX - s.ox, e.clientY - s.oy);
+    touchTick();
+  });
+  const endStamp = e => {
+    const s = stamp;
+    if (!s || e.pointerId !== s.id) return;
+    stamp = null;
+    if (!s.trail && e.type === 'pointerup') { dropSticker(e.clientX - s.ox, e.clientY - s.oy, 1500); touchTick(); }
+  };
+  footer.addEventListener('pointerup', endStamp);
+  footer.addEventListener('pointercancel', endStamp);
+  footer.addEventListener('contextmenu', e => { if (PHONE.matches && !canHover.matches && !e.target.closest('a')) e.preventDefault(); });
+
+  /* ---------- Touch feedback (phone layout) ---------- */
+  // The click sound plus a 10 ms vibration where the browser has one; at most one per 30 ms.
+  let lastTouchTick = 0;
+  function touchTick() {
+    const now = performance.now();
+    if (now - lastTouchTick < 30) return;
+    lastTouchTick = now;
+    playClick();
+    try { if (CAN_VIBRATE) navigator.vibrate(10); } catch (e) { /* refused */ }
+  }
+  // Press: a round button or social chip shows its desktop hover look while the finger is down,
+  // for at least 120 ms, then fades back with its usual .16s transition.
+  const PRESSABLE = '.wm-close-button, .arrow-button:not(:disabled), .invert-toggle, .social-link';
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' || !PHONE.matches) return;
+    const el = e.target.closest(PRESSABLE);
+    if (!el) return;
+    el.classList.add('is-pressed');
+    const t0 = performance.now();
+    const release = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      removeEventListener('pointerup', release, true);
+      removeEventListener('pointercancel', release, true);
+      setTimeout(() => el.classList.remove('is-pressed'), Math.max(0, 120 - (performance.now() - t0)));
+    };
+    addEventListener('pointerup', release, true);
+    addEventListener('pointercancel', release, true);
+  }, { passive: true });
+
+  // Hold to peek: holding a card still for 350 ms lifts it (the desktop hover look) and shows its
+  // project's title and year in the site's tooltip. A short tap still opens the project; moving
+  // more than 8px cancels, so scrolling is untouched. The lift of the finger after a peek is
+  // not a tap. Everything the tooltip says is also in the viewer.
+  const peekTip = document.createElement('div');
+  peekTip.className = 'exp-date card-peek';
+  peekTip.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(peekTip);
+  let peek = null, peekEnded = 0;
+  function placePeek(card) {
+    const r = card.getBoundingClientRect(), h = peekTip.offsetHeight;
+    peekTip.style.setProperty('--peek-x', `${r.left + r.width / 2}px`);
+    peekTip.style.setProperty('--peek-y', `${Math.max(r.top - 8, h + 16)}px`);
+    peekTip.style.setProperty('--tip-shift', '0px');
+    const t = peekTip.getBoundingClientRect(), margin = 8;
+    const shift = t.left < margin ? margin - t.left : t.right > innerWidth - margin ? innerWidth - margin - t.right : 0;
+    peekTip.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
+  }
+  function endPeek() {
+    if (!peek) return;
+    clearTimeout(peek.t);
+    peek.card.classList.remove('is-peek');
+    peekTip.classList.remove('is-on');
+    if (peek.on) peekEnded = performance.now();
+    peek = null;
+  }
+  [grid, archiveGrid].forEach(g => {
+    g.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' || !PHONE.matches) return;
+      const card = e.target.closest('.work-grid-card'), p = card?.parentElement._media?.project;
+      endPeek();
+      if (!p?.name) return;
+      const pk = peek = { card, id: e.pointerId, x: e.clientX, y: e.clientY, on: false };
+      pk.t = setTimeout(() => {
+        if (peek !== pk) return;
+        pk.on = true;
+        peekTip.textContent = p.year ? `${p.name} · ${p.year}` : p.name;
+        card.classList.add('is-peek');
+        placePeek(card);
+        peekTip.classList.add('is-on');
+        touchTick();
+      }, 350);
+    });
+    g.addEventListener('pointermove', e => { if (peek && e.pointerId === peek.id && !peek.on && Math.hypot(e.clientX - peek.x, e.clientY - peek.y) > 8) endPeek(); });
+    g.addEventListener('pointerup', e => { if (peek && e.pointerId === peek.id) endPeek(); });
+    g.addEventListener('pointercancel', e => { if (peek && e.pointerId === peek.id) endPeek(); });
+    g.addEventListener('click', e => { if (performance.now() - peekEnded < 600) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    g.addEventListener('contextmenu', e => { if (PHONE.matches && !canHover.matches && e.target.closest('.work-grid-card')) e.preventDefault(); });
+  });
+  addEventListener('scroll', endPeek, { passive: true });
 
   /* ---------- Preview (admin) ---------- */
   // Opened inside the admin's Preview tab (?preview): the admin sends the draft it is editing
