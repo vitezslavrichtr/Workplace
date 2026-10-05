@@ -309,8 +309,8 @@ Both states are built from existing pieces; they add no tokens of their own.
     photos as the hover reel; the photos load when the name nears the screen.
   - *Sticker stamping:* in the About footer a tap stamps one sticker (1.5 s), a sideways drag
     lays the trail (one per 30 px, 0.9 s each, 48 px). Vertical drags scroll; links stay links.
-  - *Press feedback:* round buttons and social chips show their desktop hover look while pressed,
-    at least 120 ms, fading back over .16 s. Disabled arrows don't react.
+  - *Press feedback:* round buttons, social chips and About's tool tags show their desktop hover
+    look while pressed, at least 120 ms, fading back over .16 s. Disabled arrows don't react.
   - *Hold to peek:* holding a card still for 350 ms lifts it (the hover look) and shows the
     project's title and year in the site's tooltip. Moving more than 8 px cancels; a short tap
     still opens; the release after a peek doesn't. Untitled Archive items don't peek.
@@ -356,7 +356,9 @@ Both states are built from existing pieces; they add no tokens of their own.
 - **Selected work:** the three newest projects in the *Case studies* category, as square tiles
   (radius 24) that open the viewer. On phones a sideways snap carousel. Hidden while there are
   no case studies.
-- **Tools:** one row of the site's rounded category tags, no groups. **Education:** one quiet line.
+- **Tools:** one row of the site's rounded category tags, no groups. Tags and contact chips take
+  the round buttons' hover (#333 fill, white text, .16 s) with a mouse, and the press feedback on
+  phones; size and position never change. **Education:** one quiet line.
 - **Wordmark:** each letter is its own `<text>`, placed with canvas `measureText` (kerning kept).
   Pointer over it (mouse) or a sideways drag (touch) lifts the nearest letters with a tick.
   Reduced motion: still.

@@ -736,6 +736,10 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   line-height: normal;
 }
 .social-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* About's chips and tool tags darken like the round buttons (the magnifier): on hover with a
+   mouse, and briefly while pressed on phones (see the press feedback in the phone layout). */
+.ab .social-link, .ab-tag { transition: background-color .16s, color .16s; }
+@media (hover: hover) and (pointer: fine) { .ab .social-link:hover, .ab-tag:hover { background: #333; color: #fff; } }
 .big-logo { display: flex; justify-content: center; align-items: center; align-self: stretch; width: 100%; }
 .big-logo svg { display: block; width: 100%; height: auto; max-width: 100%; overflow: visible; }
 .big-logo text { fill: var(--ink); font-family: "Manufacturing Consent", "UnifrakturMaguntia", "Old English Text MT", serif; font-weight: 400; }
@@ -1150,7 +1154,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   .arrow-button svg path { transition: fill .16s, stroke .16s; }
   .wm-close-button.is-pressed, .arrow-button.is-pressed, .invert-toggle.is-pressed { background: #333; transition: none; }
   .wm-close-button.is-pressed svg path, .arrow-button.is-pressed svg path, .invert-toggle.is-pressed svg path { fill: #fff; stroke: #fff; transition: none; }
-  .social-link.is-pressed { background: var(--ink-raised); color: var(--surface); transition: none; }
+  .social-link.is-pressed, .ab-tag.is-pressed { background: var(--ink-raised); color: var(--surface); transition: none; }
 
   .work-grid-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .work-grid-card--static.is-peek, .work-grid-card--static.is-peek:active { transform: scale(1.015); box-shadow: var(--shadow-hover); }
@@ -3044,9 +3048,9 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     playClick();
     try { if (CAN_VIBRATE) navigator.vibrate(10); } catch (e) { /* refused */ }
   }
-  // Press: a round button or social chip shows its desktop hover look while the finger is down,
-  // for at least 120 ms, then fades back with its usual .16s transition.
-  const PRESSABLE = '.wm-close-button, .arrow-button:not(:disabled), .invert-toggle, .social-link, .ab-tile';
+  // Press: a round button, social chip or tool tag shows its desktop hover look while the finger
+  // is down, for at least 120 ms, then fades back with its usual .16s transition.
+  const PRESSABLE = '.wm-close-button, .arrow-button:not(:disabled), .invert-toggle, .social-link, .ab-tag, .ab-tile';
   document.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' || !PHONE.matches) return;
     const el = e.target.closest(PRESSABLE);

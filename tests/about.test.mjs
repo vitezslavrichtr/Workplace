@@ -84,6 +84,15 @@ try {
     check(d.tags.length === 7 && d.tags.every(t => t.r === d.tags[0].r && t.r !== '0px') && Math.max(...d.tags.map(t => t.right)) === d.toolsRight, `${w}px: tools are the rounded tags, right-aligned in the last column`);
     check(JSON.stringify(d.chips) === JSON.stringify(['Mail', 'LinkedIn', 'Behance', 'X']) && d.wordmark, `${w}px: social chips over the wordmark`);
     check(!d.phoneParts.length, `${w}px: no phone-layout sections ${d.phoneParts.join(', ')}`);
+    // Tool tags and chips take the round buttons' hover (the magnifier's dark fill), same size.
+    for (const q of ['.ab-content--tools .ab-tag', '#about-footer .social-link']) {
+      const size = () => page.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return `${r.width}x${r.height}`; }, q);
+      const s0 = await size();
+      await page.hover(q);
+      await page.waitForTimeout(400);
+      const h = await page.evaluate(q => { const c = getComputedStyle(document.querySelector(q)); return [c.backgroundColor, c.color]; }, q);
+      check(h[0] === 'rgb(51, 51, 51)' && h[1] === 'rgb(255, 255, 255)' && await size() === s0, `${w}px: ${q} darkens on hover (${h.join(', ')}), same size`);
+    }
     await page.hover('.ab-content--experience .exp-entry >> nth=0');
     await page.waitForTimeout(600);
     check(await page.evaluate(() => +getComputedStyle(document.getElementById('exp-date-1')).opacity) === 1, `${w}px: hovering an experience line shows its dates`);
@@ -242,6 +251,19 @@ try {
       await drag(head.x, head.y, 0, 160);
       await page.waitForTimeout(700);
       check(!(await sheetState(page)).open, `${w}px: pulling the sheet down closes it`);
+      // A tap on a tool tag: the dark pressed look, then back.
+      await page.waitForTimeout(500);
+      await page.evaluate(() => document.querySelector('.ab-colophon .ab-tag').scrollIntoView({ block: 'center' }));
+      await page.waitForTimeout(300);
+      const tg = await page.evaluate(() => { const r = document.querySelector('.ab-colophon .ab-tag').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      const tagLook = () => page.evaluate(() => { const t = document.querySelector('.ab-colophon .ab-tag'); return [t.classList.contains('is-pressed'), getComputedStyle(t).backgroundColor]; });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: tg.x, y: tg.y, id: 1 }] });
+      await page.waitForTimeout(40);
+      const down = await tagLook();
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(500);
+      const up = await tagLook();
+      check(down[0] && down[1] === 'rgb(51, 51, 51)' && !up[0] && up[1] !== down[1], `${w}px: tapping a tool tag shows the dark press, then returns`);
     }
     check(!errors.length, `${w}px: no page errors ${errors.join(' | ')}`);
     await ctx.close();
