@@ -1136,8 +1136,8 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
 }
 
 /* ---------- Touch, phone layout (≤800px) ---------- */
-/* Name reel, sticker stamping, press feedback and hold to peek; the scripts only run them for
-   touch and pen on this layout, so desktop and mouse use are unchanged. */
+/* Name reel, sticker stamping and hold to peek; the scripts only run them for touch and pen on
+   this layout, so desktop and mouse use are unchanged. Press feedback follows the block. */
 @media (width <= 800px) {
   /* touch-action needs a block: the name is an inline span, so its heading carries it. */
   .about-title:has(> .name-trigger) { touch-action: pan-y; }
@@ -1150,11 +1150,6 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   .social-links { position: relative; z-index: 3; }
   .trail-item { width: 48px; height: 48px; }
 
-  .social-link { transition: background-color .16s, color .16s; }
-  .arrow-button svg path { transition: fill .16s, stroke .16s; }
-  .wm-close-button.is-pressed, .arrow-button.is-pressed, .invert-toggle.is-pressed { background: #333; transition: none; }
-  .wm-close-button.is-pressed svg path, .arrow-button.is-pressed svg path, .invert-toggle.is-pressed svg path { fill: #fff; stroke: #fff; transition: none; }
-  .social-link.is-pressed, .ab-tag.is-pressed { background: var(--ink-raised); color: var(--surface); transition: none; }
 
   .work-grid-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .work-grid-card--static.is-peek, .work-grid-card--static.is-peek:active { transform: scale(1.015); box-shadow: var(--shadow-hover); }
@@ -1163,6 +1158,13 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   .card-peek::after { left: calc(50% - var(--tip-shift, 0px)); }
 }
 @media (width > 800px) { .card-peek { display: none; } }
+/* Press feedback, for touch and pen at any width (phones and tablets): the hover look while
+   pressed, then a fade back. The script only sets .is-pressed for touch and pen. */
+.social-link { transition: background-color .16s, color .16s; }
+@media (width <= 800px), (hover: none) { .arrow-button svg path { transition: fill .16s, stroke .16s; } }
+.wm-close-button.is-pressed, .arrow-button.is-pressed, .invert-toggle.is-pressed { background: #333; transition: none; }
+.wm-close-button.is-pressed svg path, .arrow-button.is-pressed svg path, .invert-toggle.is-pressed svg path { fill: #fff; stroke: #fff; transition: none; }
+.social-link.is-pressed, .ab-tag.is-pressed { background: var(--ink-raised); color: var(--surface); transition: none; }
 @media (width <= 800px) and (prefers-reduced-motion: reduce) {
   .name-trigger.is-reel { top: 0; }
   .work-grid-card--static.is-peek, .work-grid-card--static.is-peek:active { transform: none; }
@@ -3049,10 +3051,11 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     try { if (CAN_VIBRATE) navigator.vibrate(10); } catch (e) { /* refused */ }
   }
   // Press: a round button, social chip or tool tag shows its desktop hover look while the finger
-  // is down, for at least 120 ms, then fades back with its usual .16s transition.
+  // is down, for at least 120 ms, then fades back with its usual .16s transition. Touch and pen
+  // at any width (phones and tablets); a mouse has the hover instead.
   const PRESSABLE = '.wm-close-button, .arrow-button:not(:disabled), .invert-toggle, .social-link, .ab-tag, .ab-tile';
   document.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse' || !PHONE.matches) return;
+    if (e.pointerType === 'mouse') return;
     const el = e.target.closest(PRESSABLE);
     if (!el) return;
     el.classList.add('is-pressed');

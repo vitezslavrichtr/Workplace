@@ -106,6 +106,25 @@ try {
     await ctx.close();
   }
 
+  /* ---------- Tablet (desktop layout, touch): the press feedback on tags and chips ---------- */
+  {
+    const { ctx, page, errors } = await load('demo.html', { viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true });
+    const cdp = await ctx.newCDPSession(page);
+    for (const q of ['.ab-content--tools .ab-tag', '#about-footer .social-link']) {
+      const c = await page.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, q);
+      const look = () => page.evaluate(q => { const e = document.querySelector(q); return [e.classList.contains('is-pressed'), getComputedStyle(e).backgroundColor]; }, q);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: c.x, y: c.y, id: 1 }] });
+      await page.waitForTimeout(40);
+      const down = await look();
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+      await page.waitForTimeout(500);
+      const up = await look();
+      check(down[0] && down[1] === 'rgb(51, 51, 51)' && !up[0] && up[1] !== down[1], `tablet 1180px: pressing ${q} shows the dark press, then returns`);
+    }
+    check(!errors.length, `tablet: no page errors ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+
   /* ---------- Phone layout (800px), demo content ---------- */
   {
     const { ctx, page, errors } = await load('demo.html');

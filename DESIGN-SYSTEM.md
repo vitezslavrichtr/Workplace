@@ -311,6 +311,8 @@ Both states are built from existing pieces; they add no tokens of their own.
     lays the trail (one per 30 px, 0.9 s each, 48 px). Vertical drags scroll; links stay links.
   - *Press feedback:* round buttons, social chips and About's tool tags show their desktop hover
     look while pressed, at least 120 ms, fading back over .16 s. Disabled arrows don't react.
+    Unlike the rest of this list it runs for touch and pen at every width, so tablets (iPad) in
+    the desktop layout get it too; a mouse keeps the hover.
   - *Hold to peek:* holding a card still for 350 ms lifts it (the hover look) and shows the
     project's title and year in the site's tooltip. Moving more than 8 px cancels; a short tap
     still opens; the release after a peek doesn't. Untitled Archive items don't peek.
