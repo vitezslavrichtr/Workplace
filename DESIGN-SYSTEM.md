@@ -320,8 +320,15 @@ Both states are built from existing pieces; they add no tokens of their own.
 
 ## 17. About page on chilldesign.net (current layout)
 
-Replaces the four-column About above on the site (`#about-view`, classes `ab-*` in
-`site/index.html`). The not-found view keeps the old layout.
+- **Desktop (≥801px):** the original About from section 13, unchanged: bio, Education,
+  Experience and Tools in four columns (2×2 below 1180px), the social chips (Mail, LinkedIn,
+  Behance, X) and the wordmark filling the rest of the screen, the hover tooltips (experience
+  dates, the "Czech Republic" map, the name reel). The one change: Tools are the rounded tags
+  below, right-aligned in their column. Those columns are `.ab-cols` and `.ab-desk` in
+  `site/index.html`.
+- **Phones (≤800px):** the layout below (`#about-view`, classes `ab-*`). `.ab-cols` dissolves into
+  the page's grid there and the `.ab-desk` parts are hidden; the name, the wordmark and the
+  sticker trail are shared by both. The not-found view keeps the old layout.
 
 - **Order:** the name (with its photo reel), the bio, Experience, Selected work, Tools and
   Education side by side, then the wordmark with the sticker trail. Sections are split by the
@@ -332,7 +339,7 @@ Replaces the four-column About above on the site (`#about-view`, classes `ab-*` 
   - *Currently available…* is the page's only colour: green `#12a012` dot and a 10% green wash,
     17% on hover. It opens the contact sheet.
 - **Sheet:** one dialog with two pages (map, contact) and dots. 440px wide (480 on the map
-  page), radius 24, centred over a 72% white veil on screens wider than 599px; Escape, the veil,
+  page), radius 24, centred over a 72% white veil at 600–800px; Escape, the veil,
   Close and ←/→ work. At ≤599px it is a bottom sheet (8px inset, up to 64vh) with a grabber:
   swipe sideways to change page, pull the grabber or title down (70px) to close.
 - **Map:** Czechia (Natural Earth 1:10m), the Ústí nad Labem Region (the union of its seven

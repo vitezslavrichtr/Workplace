@@ -1,5 +1,7 @@
-// About page: copy, the two sheets (map, contact), experience, selected work, tools, the
-// wordmark, invert mode, and no sideways overflow from 1440px down to 320px.
+// About page. Desktop (≥801px): the original four columns (bio, education, experience, tools
+// as tags) over the social chips and the wordmark. Phones (≤800px): copy, the two sheets (map,
+// contact), experience, selected work, tools, the wordmark and invert mode. Both: no sideways
+// overflow from 1440px down to 320px.
 //
 // It checks three pages: the placeholder demo (site/index.html on its own, which has three case
 // studies), the fixture build (one case study) and the fixture build with no case studies, the
@@ -31,8 +33,9 @@ const MAPS = 'https://www.google.com/maps/search/?api=1&query=Litom%C4%9B%C5%99i
 let fails = 0;
 const check = (ok, msg) => { console.log(ok ? '  ok  ' : '  FAIL', msg); if (!ok) fails++; };
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+// The phone layout at its widest; desktop starts at 801px.
 async function load(file, opts = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...opts });
+  const ctx = await browser.newContext({ viewport: { width: 800, height: 1000 }, ...opts });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -46,7 +49,50 @@ const sheetState = page => page.evaluate(() => {
 });
 
 try {
-  /* ---------- Desktop, demo content ---------- */
+  /* ---------- Desktop: the original columns ---------- */
+  for (const [w, cols] of [[1440, 4], [1024, 2]]) {
+    const { ctx, page, errors } = await load('demo.html', { viewport: { width: w, height: 900 } });
+    const d = await page.evaluate(() => {
+      const shown = e => !!e && e.getClientRects().length > 0;
+      const text = e => { const c = e.cloneNode(true); c.querySelectorAll('.exp-date').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
+      const cols = [...document.querySelectorAll('#about-view .ab-cols > *')].filter(shown);
+      return {
+        boxes: cols.map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right)]; }),
+        titles: cols.map(c => c.querySelector('.about-title').textContent.trim()),
+        bio: text(cols[0].querySelector('.about-description')),
+        edu: cols[1].querySelector('.about-description').innerText.trim(),
+        exp: [...cols[2].querySelectorAll('.exp-entry')].map(text),
+        dates: [...cols[2].querySelectorAll('.exp-date')].map(x => x.textContent),
+        tags: [...cols[3].querySelectorAll('.ab-tag')].map(t => ({ t: t.textContent, r: getComputedStyle(t).borderRadius, right: Math.round(t.getBoundingClientRect().right) })),
+        toolsRight: Math.round(cols[3].getBoundingClientRect().right),
+        chips: [...document.querySelectorAll('#about-footer .social-link')].filter(shown).map(a => a.textContent),
+        wordmark: shown(document.getElementById('wordmark')),
+        phoneParts: ['.ab-statement', '#ab-exp', '#ab-work-sec', '.ab-colophon', '.ab-rule'].filter(q => shown(document.querySelector(q))),
+      };
+    });
+    const top = d.boxes.map(b => b[1]);
+    const rows = cols === 4 ? [top] : [top.slice(0, 2), top.slice(2)];
+    check(JSON.stringify(d.titles) === JSON.stringify(['Vítězslav Richtr', 'Education', 'Experience', 'Tools']) && rows.every(r => r.every(t => t === r[0])), `${w}px: columns ${d.titles.join(' / ')} (${cols === 4 ? 'one row' : '2×2'})`);
+    check(d.bio === STATEMENT, `${w}px: bio copy is exact`);
+    check(d.edu === 'Litegra — High School Diploma in\nGraphic Design & Packaging\n(82-41-M/05)', `${w}px: education as three lines`);
+    check(d.exp.length === 5 && d.exp[0] === 'SINNERS Esports: Senior Graphic Designer' && d.exp[4] === 'Prague Lions: Sports Graphic Designer' && d.dates[0] === 'Apr 2022 – present', `${w}px: experience as "Company: Role" lines, dates in their tooltips`);
+    check(d.tags.length === 7 && d.tags.every(t => t.r === d.tags[0].r && t.r !== '0px') && Math.max(...d.tags.map(t => t.right)) === d.toolsRight, `${w}px: tools are the rounded tags, right-aligned in the last column`);
+    check(JSON.stringify(d.chips) === JSON.stringify(['Mail', 'LinkedIn', 'Behance', 'X']) && d.wordmark, `${w}px: social chips over the wordmark`);
+    check(!d.phoneParts.length, `${w}px: no phone-layout sections ${d.phoneParts.join(', ')}`);
+    await page.hover('.ab-content--experience .exp-entry >> nth=0');
+    await page.waitForTimeout(600);
+    check(await page.evaluate(() => +getComputedStyle(document.getElementById('exp-date-1')).opacity) === 1, `${w}px: hovering an experience line shows its dates`);
+    await page.hover('.ab-desk .geo-trigger');
+    await page.waitForTimeout(600);
+    check(await page.evaluate(() => { const t = document.getElementById('geo-tip-desk'); return +getComputedStyle(t).opacity === 1 && !!t.querySelector('.geo-district'); }), `${w}px: hovering "Czech Republic" shows the map`);
+    await page.click('.ab-desk .geo-trigger');
+    await page.waitForTimeout(500);
+    check(await page.evaluate(() => document.getElementById('ab-sheet').hidden), `${w}px: no sheets on desktop`);
+    check(!errors.length, `${w}px: no page errors ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+
+  /* ---------- Phone layout (800px), demo content ---------- */
   {
     const { ctx, page, errors } = await load('demo.html');
     const t = await page.evaluate(() => ({
@@ -55,7 +101,7 @@ try {
       statement: (() => { const c = document.querySelector('.ab-statement').cloneNode(true); c.querySelectorAll('[aria-hidden="true"]').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); })(),
       openRole: document.body.textContent.includes('Open a role'),
       labels: [...document.querySelectorAll('#about-view .ab-label')].map(l => l.textContent),
-      tools: [...document.querySelectorAll('.ab-tags .ab-tag')].map(x => x.textContent),
+      tools: [...document.querySelectorAll('.ab-colophon .ab-tag')].map(x => x.textContent),
       avail: getComputedStyle(document.querySelector('.ab-avail')).backgroundColor,
       dot: getComputedStyle(document.querySelector('.ab-avail-dot')).backgroundColor,
     }));
@@ -82,7 +128,7 @@ try {
     check(await page.evaluate(() => document.getElementById('work-modal').hidden), 'Escape closes the viewer');
 
     // Czech Republic → the map sheet.
-    await page.click('.geo-trigger');
+    await page.click('.ab-statement .geo-trigger');
     await page.waitForTimeout(500);
     let s = await sheetState(page);
     check(s.open && s.title === 'Czech Republic' && s.page === 0 && s.focus.includes('ab-sheet-close'), 'Czech Republic opens the map sheet, focus on Close');
@@ -115,7 +161,7 @@ try {
     check(!s.open && back, 'Escape closes the sheet and returns focus to the trigger');
 
     // Keyboard: Enter on the map link from Tab order.
-    await page.focus('.geo-trigger');
+    await page.focus('.ab-statement .geo-trigger');
     await page.keyboard.press('Enter');
     await page.waitForTimeout(500);
     check((await sheetState(page)).open, 'Enter on "Czech Republic" opens the sheet');
@@ -143,16 +189,16 @@ try {
     // Invert mode: the district and availability keep their real colours.
     await page.click('#invert-toggle');
     await page.waitForTimeout(900);
-    await page.click('.geo-trigger');
+    await page.click('.ab-statement .geo-trigger');
     await page.waitForTimeout(500);
     const inv = await page.evaluate(() => ({ on: document.documentElement.hasAttribute('data-invert'), district: getComputedStyle(document.querySelector('.ab-page .geo-district')).fill, avail: getComputedStyle(document.querySelector('.ab-avail')).backgroundColor }));
     check(inv.on && inv.district === 'rgb(11, 60, 64)' && inv.avail === 'rgba(237, 95, 237, 0.12)', `invert mode holds the district red and the availability green (${inv.district}, ${inv.avail})`);
-    check(!errors.length, `desktop: no page errors ${errors.join(' | ')}`);
+    check(!errors.length, `800px: no page errors ${errors.join(' | ')}`);
     await ctx.close();
   }
 
   /* ---------- Widths: nothing runs off the side ---------- */
-  for (const [w, h, touch] of [[1440, 900], [1024, 768], [820, 1180, true], [390, 844, true], [375, 667, true], [320, 568, true]]) {
+  for (const [w, h, touch] of [[1440, 900], [1024, 768], [820, 1180, true], [768, 1024, true], [390, 844, true], [375, 667, true], [320, 568, true]]) {
     const { ctx, page, errors } = await load('demo.html', { viewport: { width: w, height: h }, hasTouch: !!touch, isMobile: !!touch });
     const over = () => page.evaluate(() => {
       const vw = document.documentElement.clientWidth;
@@ -165,7 +211,8 @@ try {
     });
     let o = await over();
     check(o.scroll <= 0 && !o.bad.length, `${w}px: no sideways overflow ${o.bad.join(', ')}`);
-    await page.click('.geo-trigger');
+    if (w >= 801) { check(!errors.length, `${w}px: no page errors ${errors.join(' | ')}`); await ctx.close(); continue; }
+    await page.click('.ab-statement .geo-trigger');
     await page.waitForTimeout(700);
     o = await over();
     const sb = await page.evaluate(() => { const r = document.querySelector('.ab-sheet').getBoundingClientRect(); return [r.left, r.right, r.bottom, innerWidth, innerHeight]; });

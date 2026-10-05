@@ -881,12 +881,13 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 }
 @media (width <= 599px) { .about-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 
-/* ---------- About (name, bio, experience, selected work, colophon, wordmark) ---------- */
-/* One column on every width: the name, the bio set large with two quiet doors (the map and
+/* ---------- About on phones (name, bio, experience, selected work, colophon, wordmark) ---------- */
+/* One column up to 800px: the name, the bio set large with two quiet doors (the map and
    the contact sheets), then experience, selected work, tools and education between the ruler's
-   ticks, and the wordmark with its sticker trail. The 404 page keeps the original columns. */
-.page.ab { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 48px; padding-top: 24px; }
-.ab > * { min-width: 0; }
+   ticks, and the wordmark with its sticker trail. Desktop keeps the original columns above
+   (see "About: desktop and phones" below), as does the 404 page. */
+@media (width <= 800px) { .page.ab { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 48px; padding-top: 24px; } }
+.ab > *, .ab-cols > * { min-width: 0; }
 @media (width <= 599px) { .page.ab { gap: 36px; padding-left: 16px; padding-right: 16px; } }
 .ab-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .ab-intro > .about-title { justify-self: start; }
@@ -972,9 +973,7 @@ button.ab-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 @media (width <= 599px) { .ab-colophon { grid-template-columns: minmax(0, 1fr); } }
 .ab-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 /* The wordmark closes the page; its letters lift under the cursor or a sideways finger. */
-.about-footer--finale { flex: none; margin-top: 0; padding-top: 56px; }
-/* The page grows with its content (the original About filled exactly one screen). */
-@media (width >= 801px) { .about-page.ab { min-height: auto; } .about-footer--finale, .about-footer--finale .about-footer-content { flex: none; min-height: auto; } }
+@media (width <= 800px) { .about-footer--finale { flex: none; margin-top: 0; padding-top: 56px; } }
 .wm-letter { transform: translateY(calc(var(--lift, 0) * -22.86px)); transition: transform .65s var(--ease-spring), filter .65s var(--ease-spring); }
 #wordmark.is-playing .wm-letter { filter: drop-shadow(0 calc(var(--lift, 0) * 11px) calc(var(--lift, 0) * 25px) rgba(0, 0, 0, calc(var(--lift, 0) * .14))); }
 @media (width <= 800px) { #wordmark { touch-action: pan-y; } }
@@ -1022,6 +1021,21 @@ button.ab-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 }
 @media (prefers-reduced-motion: reduce) {
   .ab-reveal, .ab-tile, .ab-tile-media, .ab-chev, .wm-letter, .ab-layer, .ab-sheet, .ab-mapcard, .ab-out, .ab-dots button { transition: none !important; }
+}
+
+/* ---------- About: desktop and phones ---------- */
+/* Desktop (≥801px) is the original About: four columns (2×2 below 1180px) from the rules
+   further up, the social chips and the wordmark filling the rest of the screen. Only the tools
+   are the phone layout's tags. Phones (≤800px) use the layout above; the columns row dissolves
+   into the page's grid, so the name and bio sit in it unchanged. */
+@media (width <= 800px) {
+  .about-content.ab-cols { display: contents; }
+  .ab-desk { display: none; }
+}
+@media (width >= 801px) {
+  .ab-cols > .ab-intro { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .ab-statement, .ab-rule, .ab-sec, .ab-colophon, .ab-layer { display: none; }
+  .ab-content.flipped .ab-tags { justify-content: flex-end; }
 }
 
 /* ---------- Color inversion ---------- */
@@ -1210,11 +1224,29 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
 </main>
 
 <main class="page about-page ab" id="about-view">
-  <!-- About: the name, the bio with two quiet doors (map, contact), experience, selected work,
-       tools, education and the wordmark. See DESIGN-SYSTEM.md → About. -->
-  <div class="ab-intro">
-    <h2 class="about-title"><span class="name-trigger">Vítězslav Richtr<span class="exp-date name-tip" aria-hidden="true"><span class="name-reel" id="name-reel"></span></span></span></h2>
-    <p class="ab-statement">A <span class="geo-trigger ab-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="ab-sheet" data-sheet="0">Czech Republic<span class="exp-date geo-tip" aria-hidden="true" id="geo-tip-cz"></span></span>-based designer with over 6 years of experience across sports, esports, digital media, and YouTube thumbnails. <span class="ab-avail ab-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="ab-sheet" data-sheet="1"><span class="ab-nw"><i class="ab-avail-dot" aria-hidden="true"></i>Currently</span> available for new projects and collaborations.</span></p>
+  <!-- About. Desktop (≥801px): the original four columns (bio, education, experience, tools)
+       over the social chips and the wordmark. Phones (≤800px): the name, the bio with two quiet
+       doors (map, contact), experience, selected work, tools, education and the wordmark.
+       .ab-desk is desktop only; the sections after the columns are phone only.
+       See DESIGN-SYSTEM.md → About. -->
+  <div class="about-content ab-cols">
+    <div class="ab-intro">
+      <h2 class="about-title"><span class="name-trigger">Vítězslav Richtr<span class="exp-date name-tip" aria-hidden="true"><span class="name-reel" id="name-reel"></span></span></span></h2>
+      <p class="ab-statement">A <span class="geo-trigger ab-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="ab-sheet" data-sheet="0">Czech Republic<span class="exp-date geo-tip" aria-hidden="true" id="geo-tip-cz"></span></span>-based designer with over 6 years of experience across sports, esports, digital media, and YouTube thumbnails. <span class="ab-avail ab-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="ab-sheet" data-sheet="1"><span class="ab-nw"><i class="ab-avail-dot" aria-hidden="true"></i>Currently</span> available for new projects and collaborations.</span></p>
+      <p class="about-description ab-desk">A <span class="geo-trigger" tabindex="0" aria-describedby="geo-tip-desk">Czech Republic<span class="exp-date geo-tip" role="tooltip" id="geo-tip-desk"></span></span>-based designer with over 6 years of experience across sports, esports, digital media, and YouTube thumbnails. Currently available for new projects and collaborations.</p>
+    </div>
+    <div class="ab-content flipped ab-content--education ab-desk">
+      <h2 class="about-title">Education</h2>
+      <p class="about-description"><span class="edu-lines">Litegra — High School Diploma in<br>Graphic Design &amp; Packaging<br>(82-41-M/05)</span></p>
+    </div>
+    <div class="ab-content ab-content--experience ab-desk">
+      <h2 class="about-title">Experience</h2>
+      <p class="about-description"><span class="exp-entry" tabindex="0" aria-describedby="exp-date-1">SINNERS Esports: Senior Graphic Designer <span class="exp-date" role="tooltip" id="exp-date-1">Apr 2022 – present</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-2">GMG Hockey: Sports Graphic Designer <span class="exp-date" role="tooltip" id="exp-date-2">Apr 2024 – Jul 2025</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-3">Streamers Clash: Digital &amp; Social Media Designer <span class="exp-date" role="tooltip" id="exp-date-3">Feb 2025</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-4">Fortuna: Social Media Designer <span class="exp-date" role="tooltip" id="exp-date-4">Apr 2025 – Jun 2025</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-5">Prague Lions: Sports Graphic Designer <span class="exp-date" role="tooltip" id="exp-date-5">Jul 2025 – Aug 2025</span></span></p>
+    </div>
+    <div class="ab-content flipped ab-content--tools ab-desk">
+      <h2 class="about-title">Tools</h2>
+      <div class="ab-tags"><span class="ab-tag">Photoshop</span><span class="ab-tag">Illustrator</span><span class="ab-tag">After Effects</span><span class="ab-tag">Premiere Pro</span><span class="ab-tag">Figma</span><span class="ab-tag">Blender</span><span class="ab-tag">AI Tools</span></div>
+    </div>
   </div>
   <div class="ab-rule" aria-hidden="true"></div>
   <section class="ab-sec" aria-labelledby="ab-exp-h">
@@ -1240,6 +1272,12 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   <footer class="about-footer about-footer--finale" id="about-footer">
     <div class="about-footer-trail" aria-hidden="true" id="about-trail"></div>
     <div class="about-footer-content">
+      <div class="social-links ab-desk">
+        <a class="social-link" href="mailto:contact@chilldesign.net" title="contact@chilldesign.net">Mail</a>
+        <a class="social-link" href="https://www.linkedin.com/in/chillldesign/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="social-link" href="https://www.behance.net/chilldesign" target="_blank" rel="noopener noreferrer">Behance</a>
+        <a class="social-link" href="https://x.com/chillldesign" target="_blank" rel="noopener noreferrer">X</a>
+      </div>
       <div class="big-logo">
         <svg id="wordmark" viewBox="0 -205 1416 254" role="img" aria-label="Vítězslav Richtr"><text x="0" y="0" font-size="254">Vítězslav Richtr</text></svg>
       </div>
@@ -2538,17 +2576,20 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   // Load the face for the name's own letters (í, ě are in a separate subset), then measure.
   (document.fonts?.load ? document.fonts.load('254px "Manufacturing Consent"', WORDMARK_TEXT) : Promise.resolve()).then(fitWordmark, fitWordmark);
 
-  // Map tooltip: keep it inside the viewport; the arrow keeps pointing at the phrase.
-  const geoTrigger = document.querySelector('.geo-trigger');
-  const geoTip = geoTrigger.querySelector('.geo-tip');
-  function placeGeoTip() {
-    geoTip.style.setProperty('--tip-shift', '0px');
-    const r = geoTip.getBoundingClientRect(), margin = 8;
-    const shift = r.left < margin ? margin - r.left : r.right > innerWidth - margin ? innerWidth - margin - r.right : 0;
-    geoTip.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
-  }
-  geoTrigger.addEventListener('pointerenter', placeGeoTip);
-  geoTrigger.addEventListener('focus', placeGeoTip);
+  // Map tooltips ("Czech Republic" in the phone and the desktop bio): keep each inside the
+  // viewport; the arrow keeps pointing at the phrase.
+  const geoTips = [...document.querySelectorAll('.geo-trigger')].map(t => {
+    const tip = t.querySelector('.geo-tip');
+    const place = () => {
+      tip.style.setProperty('--tip-shift', '0px');
+      const r = tip.getBoundingClientRect(), margin = 8;
+      const shift = r.left < margin ? margin - r.left : r.right > innerWidth - margin ? innerWidth - margin - r.right : 0;
+      tip.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
+    };
+    t.addEventListener('pointerenter', place);
+    t.addEventListener('focus', place);
+    return tip;
+  });
 
   // Name reel: a fast loop of photos in the name's tooltip while it's hovered.
   const IMAGE_INTERVAL = 251; // ms each image stays up; the slideshow speed (was 228)
@@ -2853,7 +2894,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
 
   // "Czech Republic" keeps its map tooltip on hover devices: the sheet's map, small.
   const sheetMap = document.querySelector('.ab-mapcard .geo-map');
-  geoTip.innerHTML = `${sheetMap.outerHTML.replace(/cz-(outline|clip)/g, 'cz-tip-$1').replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"')}<span class="geo-coords">50.53688121535362, 14.131217676625836</span>`;
+  geoTips.forEach((tip, i) => { tip.innerHTML = `${sheetMap.outerHTML.replace(/cz-(outline|clip)/g, `cz-tip${i}-$1`).replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"')}<span class="geo-coords">50.53688121535362, 14.131217676625836</span>`; });
 
   // The two details behind the bio, in one sheet with two pages: the map (the whole map opens
   // Litoměřice in Google Maps) and the contact. Phones: a bottom sheet (swipe sideways between
@@ -2905,6 +2946,8 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     else if (!SHEET_PHONE.matches && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { showSheetPage(sheetAt + (e.key === 'ArrowRight' ? 1 : -1)); touchTick(); }
   });
   SHEET_PHONE.addEventListener?.('change', () => { if (sheetAt >= 0) sheet.setAttribute('aria-modal', String(!SHEET_PHONE.matches)); });
+  // The sheets belong to the phone layout; desktop has the original About without them.
+  PHONE.addEventListener?.('change', () => { if (!PHONE.matches) closeSheet(); });
   // Copying the address; where the clipboard is refused, the mail app opens instead.
   sheet.addEventListener('click', e => {
     const c = e.target.closest('[data-copy]');
