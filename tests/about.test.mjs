@@ -50,7 +50,7 @@ const sheetState = page => page.evaluate(() => {
 
 try {
   /* ---------- Desktop: the original columns ---------- */
-  for (const [w, cols] of [[1440, 4], [1024, 2]]) {
+  for (const [w, cols] of [[1440, 4], [1280, 4], [1180, 4], [1024, 2], [801, 2]]) {
     const { ctx, page, errors } = await load('demo.html', { viewport: { width: w, height: 900 } });
     const d = await page.evaluate(() => {
       const shown = e => !!e && e.getClientRects().length > 0;
@@ -60,7 +60,10 @@ try {
         boxes: cols.map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right)]; }),
         titles: cols.map(c => c.querySelector('.about-title').textContent.trim()),
         bio: text(cols[0].querySelector('.about-description')),
-        edu: cols[1].querySelector('.about-description').innerText.trim(),
+        edu: cols[1].querySelector('.about-description').textContent.trim(),
+        eduCode: (() => { const c = cols[1].querySelector('.ab-small'); return c && c.getClientRects().length === 1 && getComputedStyle(c).color !== getComputedStyle(cols[1].querySelector('.about-description')).color; })(),
+        expLines: [...cols[2].querySelectorAll('.exp-entry')].map(e => e.getClientRects().length),
+        expFits: cols[2].querySelector('.about-description').getBoundingClientRect().right <= cols[2].getBoundingClientRect().right + .5,
         exp: [...cols[2].querySelectorAll('.exp-entry')].map(text),
         dates: [...cols[2].querySelectorAll('.exp-date')].map(x => x.textContent),
         tags: [...cols[3].querySelectorAll('.ab-tag')].map(t => ({ t: t.textContent, r: getComputedStyle(t).borderRadius, right: Math.round(t.getBoundingClientRect().right) })),
@@ -74,8 +77,10 @@ try {
     const rows = cols === 4 ? [top] : [top.slice(0, 2), top.slice(2)];
     check(JSON.stringify(d.titles) === JSON.stringify(['Vítězslav Richtr', 'Education', 'Experience', 'Tools']) && rows.every(r => r.every(t => t === r[0])), `${w}px: columns ${d.titles.join(' / ')} (${cols === 4 ? 'one row' : '2×2'})`);
     check(d.bio === STATEMENT, `${w}px: bio copy is exact`);
-    check(d.edu === 'Litegra — High School Diploma in\nGraphic Design & Packaging\n(82-41-M/05)', `${w}px: education as three lines`);
-    check(d.exp.length === 5 && d.exp[0] === 'SINNERS Esports: Senior Graphic Designer' && d.exp[4] === 'Prague Lions: Sports Graphic Designer' && d.dates[0] === 'Apr 2022 – present', `${w}px: experience as "Company: Role" lines, dates in their tooltips`);
+    check(d.edu === 'Litegra — High School Diploma in Graphic Design & Packaging 82-41-M/05' && d.eduCode, `${w}px: education as one line, its code small and muted`);
+    check(d.exp.length === 5 && d.exp[0] === 'SINNERS Esports: Senior Graphic Designer' && d.exp[4] === 'Prague Lions: Sports Graphic Designer', `${w}px: experience as "Company: Role" lines`);
+    check(d.expLines.every(n => n === 1) && d.expFits, `${w}px: each role on one line, inside its column`);
+    check(JSON.stringify(d.dates) === JSON.stringify(['Apr. 2022 – present', 'Apr. 2024 – Jul. 2025', 'Feb. 2025', 'Apr. 2025 – Jun. 2025', 'Jul. 2025 – Aug. 2025']), `${w}px: dates in the tooltips read "Apr. 2022"`);
     check(d.tags.length === 7 && d.tags.every(t => t.r === d.tags[0].r && t.r !== '0px') && Math.max(...d.tags.map(t => t.right)) === d.toolsRight, `${w}px: tools are the rounded tags, right-aligned in the last column`);
     check(JSON.stringify(d.chips) === JSON.stringify(['Mail', 'LinkedIn', 'Behance', 'X']) && d.wordmark, `${w}px: social chips over the wordmark`);
     check(!d.phoneParts.length, `${w}px: no phone-layout sections ${d.phoneParts.join(', ')}`);
