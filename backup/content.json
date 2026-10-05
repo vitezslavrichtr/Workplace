@@ -1159,6 +1159,48 @@
   "title": "Chase a bag tee"
  },
  {
+  "_createdAt": "2026-10-04T11:49:54Z",
+  "_id": "910e83b6-767f-4c41-bd93-e21c4b37a006",
+  "_rev": "9DYqH0yXtNxkyo4VJUr7Rq",
+  "_type": "project",
+  "_updatedAt": "2026-10-04T11:51:50Z",
+  "alsoInArchive": false,
+  "categories": [
+   {
+    "_key": "88fa4986bc4d",
+    "_ref": "category-esports",
+    "_type": "reference"
+   }
+  ],
+  "cover": {
+   "_type": "image",
+   "crisp": false
+  },
+  "date": "2026-10-04",
+  "kind": "project",
+  "media": [
+   {
+    "_key": "aa2c09853d97",
+    "_type": "mediaImage",
+    "asset": {
+     "_ref": "image-d605f0243602ca505f5913a11493c1563fd9a589-2100x2700-png",
+     "_type": "reference"
+    },
+    "crisp": false,
+    "hideInGrid": false
+   }
+  ],
+  "orderRank": "0|000000:",
+  "subcategories": [
+   {
+    "_key": "32710673a543",
+    "_ref": "subcategory-esports-counter-strike-2",
+    "_type": "reference"
+   }
+  ],
+  "title": "SINNERS Qualification graphic "
+ },
+ {
   "_createdAt": "2026-10-01T22:57:42Z",
   "_id": "993732cd-72b9-4a3b-ba8e-c98e8de79c71",
   "_rev": "A9n0LDXdBs2vlYx6Jv44eB",
@@ -8493,6 +8535,88 @@
   "size": 4511196,
   "uploadId": "12d3cf662775a289137b4c41bc877d9f02007c92",
   "url": "https://cdn.sanity.io/images/orlf0i45/production/d1e5356014ee7dad6ccd7fe6fd644b2d8cc0e2b3-3500x3500.png"
+ },
+ {
+  "_createdAt": "2026-10-04T11:50:04Z",
+  "_id": "image-d605f0243602ca505f5913a11493c1563fd9a589-2100x2700-png",
+  "_rev": "d9mV0P6innAzkqOAkvQVRv",
+  "_type": "sanity.imageAsset",
+  "_updatedAt": "2026-10-04T11:50:04Z",
+  "assetId": "d605f0243602ca505f5913a11493c1563fd9a589",
+  "extension": "png",
+  "metadata": {
+   "_type": "sanity.imageMetadata",
+   "blurHash": "dI4hcaogcukrnejYoIoMXqadivogWGkWe-bvS~j]kWWB",
+   "dimensions": {
+    "_type": "sanity.imageDimensions",
+    "aspectRatio": 0.7777777777777778,
+    "height": 2700,
+    "width": 2100
+   },
+   "hasAlpha": true,
+   "isOpaque": true,
+   "lqip": "data:image/png;base64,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",
+   "palette": {
+    "_type": "sanity.imagePalette",
+    "darkMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#4b4780",
+     "foreground": "#fff",
+     "population": 0.19,
+     "title": "#fff"
+    },
+    "darkVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#08539e",
+     "foreground": "#fff",
+     "population": 5.04,
+     "title": "#fff"
+    },
+    "dominant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#577db4",
+     "foreground": "#fff",
+     "population": 5.36,
+     "title": "#fff"
+    },
+    "lightMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#94bdd1",
+     "foreground": "#000",
+     "population": 3.25,
+     "title": "#fff"
+    },
+    "lightVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#38c3f6",
+     "foreground": "#000",
+     "population": 1.15,
+     "title": "#fff"
+    },
+    "muted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#577db4",
+     "foreground": "#fff",
+     "population": 5.36,
+     "title": "#fff"
+    },
+    "vibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#0ba4ec",
+     "foreground": "#fff",
+     "population": 4.27,
+     "title": "#fff"
+    }
+   },
+   "thumbHash": "G0QFFQb4uXaYuVZZeYd5qDiNkLAo"
+  },
+  "mimeType": "image/png",
+  "originalFilename": "xfb_main event_1win.png",
+  "path": "images/orlf0i45/production/d605f0243602ca505f5913a11493c1563fd9a589-2100x2700.png",
+  "sha1hash": "d605f0243602ca505f5913a11493c1563fd9a589",
+  "size": 6814419,
+  "uploadId": "edcfe5537d5034a8d370ac2291f3755952683859",
+  "url": "https://cdn.sanity.io/images/orlf0i45/production/d605f0243602ca505f5913a11493c1563fd9a589-2100x2700.png"
  },
  {
   "_createdAt": "2026-10-01T21:42:26Z",
