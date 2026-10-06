@@ -2437,6 +2437,22 @@
   "title": "Straty thumbnail"
  },
  {
+  "_createdAt": "2026-10-05T21:50:15Z",
+  "_id": "file-0e8036edca56c2851484bb78576ff838cb6f4f41-mp4",
+  "_rev": "9DYqH0yXtNxkyo4VK8tUlE",
+  "_type": "sanity.fileAsset",
+  "_updatedAt": "2026-10-05T21:50:15Z",
+  "assetId": "0e8036edca56c2851484bb78576ff838cb6f4f41",
+  "extension": "mp4",
+  "mimeType": "video/mp4",
+  "originalFilename": "StorySaver.net-sinnersesports-Video-1780402513040.mp4",
+  "path": "files/orlf0i45/production/0e8036edca56c2851484bb78576ff838cb6f4f41.mp4",
+  "sha1hash": "0e8036edca56c2851484bb78576ff838cb6f4f41",
+  "size": 3780474,
+  "uploadId": "c0825c70bc5b0e25586e8e5c0f0b4090f3af57e3",
+  "url": "https://cdn.sanity.io/files/orlf0i45/production/0e8036edca56c2851484bb78576ff838cb6f4f41.mp4"
+ },
+ {
   "_createdAt": "2026-10-01T19:09:48Z",
   "_id": "file-3e44dfde240072d18ae93508507a10b6031d9268-mp4",
   "_rev": "A9n0LDXdBs2vlYx6JuCKN5",
@@ -2453,6 +2469,102 @@
   "url": "https://cdn.sanity.io/files/orlf0i45/production/3e44dfde240072d18ae93508507a10b6031d9268.mp4"
  },
  {
+  "_createdAt": "2026-10-05T21:50:25Z",
+  "_id": "file-4d2ae1cf9bfd4ac7078775667cc5dd2f54b4a95c-mp4",
+  "_rev": "9DYqH0yXtNxkyo4VK8tXlW",
+  "_type": "sanity.fileAsset",
+  "_updatedAt": "2026-10-05T21:50:25Z",
+  "assetId": "4d2ae1cf9bfd4ac7078775667cc5dd2f54b4a95c",
+  "extension": "mp4",
+  "mimeType": "video/mp4",
+  "originalFilename": "StorySaver.net-sinnersesports-Video-1780504429361.mp4",
+  "path": "files/orlf0i45/production/4d2ae1cf9bfd4ac7078775667cc5dd2f54b4a95c.mp4",
+  "sha1hash": "4d2ae1cf9bfd4ac7078775667cc5dd2f54b4a95c",
+  "size": 2443194,
+  "uploadId": "c2996ad3964af869fae4e56c1c86350868e28d7f",
+  "url": "https://cdn.sanity.io/files/orlf0i45/production/4d2ae1cf9bfd4ac7078775667cc5dd2f54b4a95c.mp4"
+ },
+ {
+  "_createdAt": "2026-10-05T21:50:23Z",
+  "_id": "file-51d1e4a7507d4eab59ced96b74c08a973edb4dab-mp4",
+  "_rev": "d9mV0P6innAzkqOAlSFun3",
+  "_type": "sanity.fileAsset",
+  "_updatedAt": "2026-10-05T21:50:23Z",
+  "assetId": "51d1e4a7507d4eab59ced96b74c08a973edb4dab",
+  "extension": "mp4",
+  "mimeType": "video/mp4",
+  "originalFilename": "StorySaver.net-sinnersesports-Video-1780497064467.mp4",
+  "path": "files/orlf0i45/production/51d1e4a7507d4eab59ced96b74c08a973edb4dab.mp4",
+  "sha1hash": "51d1e4a7507d4eab59ced96b74c08a973edb4dab",
+  "size": 1343823,
+  "uploadId": "8610dbbde747eec9c1db7ee1911f32accb6bc365",
+  "url": "https://cdn.sanity.io/files/orlf0i45/production/51d1e4a7507d4eab59ced96b74c08a973edb4dab.mp4"
+ },
+ {
+  "_createdAt": "2026-10-05T21:50:18Z",
+  "_id": "file-6cc49a39044e047164b38b94a5d2c49d51869d56-mp4",
+  "_rev": "9DYqH0yXtNxkyo4VK8tVMU",
+  "_type": "sanity.fileAsset",
+  "_updatedAt": "2026-10-05T21:50:18Z",
+  "assetId": "6cc49a39044e047164b38b94a5d2c49d51869d56",
+  "extension": "mp4",
+  "mimeType": "video/mp4",
+  "originalFilename": "StorySaver.net-sinnersesports-Video-1780421582065.mp4",
+  "path": "files/orlf0i45/production/6cc49a39044e047164b38b94a5d2c49d51869d56.mp4",
+  "sha1hash": "6cc49a39044e047164b38b94a5d2c49d51869d56",
+  "size": 3673531,
+  "uploadId": "7f2b89e0cd440eb9f1f59a236e64b47b9c80eea2",
+  "url": "https://cdn.sanity.io/files/orlf0i45/production/6cc49a39044e047164b38b94a5d2c49d51869d56.mp4"
+ },
+ {
+  "_createdAt": "2026-10-05T21:50:30Z",
+  "_id": "file-6cfce6abe4759a79a55dfb003cf04d068e113852-mp4",
+  "_rev": "d9mV0P6innAzkqOAlSFvYF",
+  "_type": "sanity.fileAsset",
+  "_updatedAt": "2026-10-05T21:50:30Z",
+  "assetId": "6cfce6abe4759a79a55dfb003cf04d068e113852",
+  "extension": "mp4",
+  "mimeType": "video/mp4",
+  "originalFilename": "StorySaver.net-sinnersesports-Video-1780402377930.mp4",
+  "path": "files/orlf0i45/production/6cfce6abe4759a79a55dfb003cf04d068e113852.mp4",
+  "sha1hash": "6cfce6abe4759a79a55dfb003cf04d068e113852",
+  "size": 7299158,
+  "uploadId": "bd2a736262ffb56049d76e4e8b2262adf9646d0b",
+  "url": "https://cdn.sanity.io/files/orlf0i45/production/6cfce6abe4759a79a55dfb003cf04d068e113852.mp4"
+ },
+ {
+  "_createdAt": "2026-10-05T21:50:19Z",
+  "_id": "file-713dbeda9ab1c9f38c94a67d7a80badd185d16c4-mp4",
+  "_rev": "d9mV0P6innAzkqOAlSFtgP",
+  "_type": "sanity.fileAsset",
+  "_updatedAt": "2026-10-05T21:50:19Z",
+  "assetId": "713dbeda9ab1c9f38c94a67d7a80badd185d16c4",
+  "extension": "mp4",
+  "mimeType": "video/mp4",
+  "originalFilename": "StorySaver.net-sinnersesports-Video-1780421584599.mp4",
+  "path": "files/orlf0i45/production/713dbeda9ab1c9f38c94a67d7a80badd185d16c4.mp4",
+  "sha1hash": "713dbeda9ab1c9f38c94a67d7a80badd185d16c4",
+  "size": 2329180,
+  "uploadId": "5f936d7429282562fe216d5c2579930e052e8435",
+  "url": "https://cdn.sanity.io/files/orlf0i45/production/713dbeda9ab1c9f38c94a67d7a80badd185d16c4.mp4"
+ },
+ {
+  "_createdAt": "2026-10-05T21:50:22Z",
+  "_id": "file-8a20e8aba0920f00bb6ee70c1184d24619e13a22-mp4",
+  "_rev": "NmMgYNjnGEkXUr2p2TUPig",
+  "_type": "sanity.fileAsset",
+  "_updatedAt": "2026-10-05T21:50:22Z",
+  "assetId": "8a20e8aba0920f00bb6ee70c1184d24619e13a22",
+  "extension": "mp4",
+  "mimeType": "video/mp4",
+  "originalFilename": "StorySaver.net-sinnersesports-Video-1780497063185.mp4",
+  "path": "files/orlf0i45/production/8a20e8aba0920f00bb6ee70c1184d24619e13a22.mp4",
+  "sha1hash": "8a20e8aba0920f00bb6ee70c1184d24619e13a22",
+  "size": 4420082,
+  "uploadId": "4a1c78691a18a3e1771d63d5c4b9292661889f6d",
+  "url": "https://cdn.sanity.io/files/orlf0i45/production/8a20e8aba0920f00bb6ee70c1184d24619e13a22.mp4"
+ },
+ {
   "_createdAt": "2026-10-01T23:08:43Z",
   "_id": "file-9edef1b9f79bc168e6cce38388305b10cbbd6556-mp4",
   "_rev": "A9n0LDXdBs2vlYx6Jv65s8",
@@ -2467,6 +2579,22 @@
   "size": 7610382,
   "uploadId": "55d40024d35663644b3d400a5521560b33ca54d8",
   "url": "https://cdn.sanity.io/files/orlf0i45/production/9edef1b9f79bc168e6cce38388305b10cbbd6556.mp4"
+ },
+ {
+  "_createdAt": "2026-10-05T21:50:13Z",
+  "_id": "file-eeb050b3f485268c82d03674bcf5ca44c138ecdc-mp4",
+  "_rev": "9DYqH0yXtNxkyo4VK8tU9y",
+  "_type": "sanity.fileAsset",
+  "_updatedAt": "2026-10-05T21:50:13Z",
+  "assetId": "eeb050b3f485268c82d03674bcf5ca44c138ecdc",
+  "extension": "mp4",
+  "mimeType": "video/mp4",
+  "originalFilename": "StorySaver.net-sinnersesports-Video-1780494310922.mp4",
+  "path": "files/orlf0i45/production/eeb050b3f485268c82d03674bcf5ca44c138ecdc.mp4",
+  "sha1hash": "eeb050b3f485268c82d03674bcf5ca44c138ecdc",
+  "size": 2396439,
+  "uploadId": "30c7b4c112f7b64405ae048ac7af9c8ea798dd65",
+  "url": "https://cdn.sanity.io/files/orlf0i45/production/eeb050b3f485268c82d03674bcf5ca44c138ecdc.mp4"
  },
  {
   "_createdAt": "2026-10-01T23:38:39Z",
@@ -9273,6 +9401,88 @@
   "size": 2709493,
   "uploadId": "7299a63e7b8903620b4bacd7f5d42ca7cdf89eb2",
   "url": "https://cdn.sanity.io/images/orlf0i45/production/eafa722a4f7427a1ebd55f26832073525109bfc8-1920x1080.png"
+ },
+ {
+  "_createdAt": "2026-10-05T21:46:59Z",
+  "_id": "image-eba1692e898bc9e7d6286add3d794474d23d49eb-2100x2700-png",
+  "_rev": "9DYqH0yXtNxkyo4VK8t3dI",
+  "_type": "sanity.imageAsset",
+  "_updatedAt": "2026-10-05T21:46:59Z",
+  "assetId": "eba1692e898bc9e7d6286add3d794474d23d49eb",
+  "extension": "png",
+  "metadata": {
+   "_type": "sanity.imageMetadata",
+   "blurHash": "dNHn4-?F$dxW~Bxs?FoIK7V^9vRn9|RS9ba$0KS1=_oy",
+   "dimensions": {
+    "_type": "sanity.imageDimensions",
+    "aspectRatio": 0.7777777777777778,
+    "height": 2700,
+    "width": 2100
+   },
+   "hasAlpha": true,
+   "isOpaque": true,
+   "lqip": "data:image/png;base64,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",
+   "palette": {
+    "_type": "sanity.imagePalette",
+    "darkMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#664431",
+     "foreground": "#fff",
+     "population": 8.65,
+     "title": "#fff"
+    },
+    "darkVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#653908",
+     "foreground": "#fff",
+     "population": 0.43,
+     "title": "#fff"
+    },
+    "dominant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#664431",
+     "foreground": "#fff",
+     "population": 8.65,
+     "title": "#fff"
+    },
+    "lightMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#d0b7b0",
+     "foreground": "#000",
+     "population": 0.45,
+     "title": "#fff"
+    },
+    "lightVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#e6b16a",
+     "foreground": "#000",
+     "population": 6,
+     "title": "#fff"
+    },
+    "muted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#9f805e",
+     "foreground": "#fff",
+     "population": 1.15,
+     "title": "#fff"
+    },
+    "vibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#e58d48",
+     "foreground": "#000",
+     "population": 4.72,
+     "title": "#fff"
+    }
+   },
+   "thumbHash": "GDkKFQKMWI57d0dnV4B7V/yLgd0H"
+  },
+  "mimeType": "image/png",
+  "originalFilename": "xfb_thankyou_major.png",
+  "path": "images/orlf0i45/production/eba1692e898bc9e7d6286add3d794474d23d49eb-2100x2700.png",
+  "sha1hash": "eba1692e898bc9e7d6286add3d794474d23d49eb",
+  "size": 11720031,
+  "uploadId": "45ed7327f13ccb437f54aa37c01369334fb55870",
+  "url": "https://cdn.sanity.io/images/orlf0i45/production/eba1692e898bc9e7d6286add3d794474d23d49eb-2100x2700.png"
  },
  {
   "_createdAt": "2026-10-01T21:54:33Z",
