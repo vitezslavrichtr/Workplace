@@ -1,4 +1,4 @@
-<title>Design Work Index</title>
+<title>Chill Design</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=Manufacturing+Consent&display=swap">
@@ -736,6 +736,10 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   line-height: normal;
 }
 .social-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* About's chips and tool tags darken like the round buttons (the magnifier): on hover with a
+   mouse, and briefly while pressed on phones (see the press feedback in the phone layout). */
+.ab .social-link, .ab-tag { transition: background-color .16s, color .16s; }
+@media (hover: hover) and (pointer: fine) { .ab .social-link:hover, .ab-tag:hover { background: #333; color: #fff; } }
 .big-logo { display: flex; justify-content: center; align-items: center; align-self: stretch; width: 100%; }
 .big-logo svg { display: block; width: 100%; height: auto; max-width: 100%; overflow: visible; }
 .big-logo text { fill: var(--ink); font-family: "Manufacturing Consent", "UnifrakturMaguntia", "Old English Text MT", serif; font-weight: 400; }
@@ -866,7 +870,6 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   .name-reel, .name-reel img, .name-reel img.is-on, .name-reel img.is-prev { transition: none; }
   .name-reel img.is-prev { opacity: 0; animation: none; }
 }
-.edu-lines { white-space: nowrap; }
 /* Desktop: equal column areas with equal gaps. Four across once each column
    can hold Education's longest line; below that, an even 2x2 grid. */
 @media (width >= 1180px) {
@@ -881,12 +884,13 @@ a.inline-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 }
 @media (width <= 599px) { .about-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 
-/* ---------- About (name, bio, experience, selected work, colophon, wordmark) ---------- */
-/* One column on every width: the name, the bio set large with two quiet doors (the map and
+/* ---------- About on phones (name, bio, experience, selected work, colophon, wordmark) ---------- */
+/* One column up to 800px: the name, the bio set large with two quiet doors (the map and
    the contact sheets), then experience, selected work, tools and education between the ruler's
-   ticks, and the wordmark with its sticker trail. The 404 page keeps the original columns. */
-.page.ab { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 48px; padding-top: 24px; }
-.ab > * { min-width: 0; }
+   ticks, and the wordmark with its sticker trail. Desktop keeps the original columns above
+   (see "About: desktop and phones" below), as does the 404 page. */
+@media (width <= 800px) { .page.ab { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 48px; padding-top: 24px; } }
+.ab > *, .ab-cols > * { min-width: 0; }
 @media (width <= 599px) { .page.ab { gap: 36px; padding-left: 16px; padding-right: 16px; } }
 .ab-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .ab-intro > .about-title { justify-self: start; }
@@ -972,9 +976,7 @@ button.ab-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 @media (width <= 599px) { .ab-colophon { grid-template-columns: minmax(0, 1fr); } }
 .ab-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 /* The wordmark closes the page; its letters lift under the cursor or a sideways finger. */
-.about-footer--finale { flex: none; margin-top: 0; padding-top: 56px; }
-/* The page grows with its content (the original About filled exactly one screen). */
-@media (width >= 801px) { .about-page.ab { min-height: auto; } .about-footer--finale, .about-footer--finale .about-footer-content { flex: none; min-height: auto; } }
+@media (width <= 800px) { .about-footer--finale { flex: none; margin-top: 0; padding-top: 56px; } }
 .wm-letter { transform: translateY(calc(var(--lift, 0) * -22.86px)); transition: transform .65s var(--ease-spring), filter .65s var(--ease-spring); }
 #wordmark.is-playing .wm-letter { filter: drop-shadow(0 calc(var(--lift, 0) * 11px) calc(var(--lift, 0) * 25px) rgba(0, 0, 0, calc(var(--lift, 0) * .14))); }
 @media (width <= 800px) { #wordmark { touch-action: pan-y; } }
@@ -1022,6 +1024,47 @@ button.ab-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 }
 @media (prefers-reduced-motion: reduce) {
   .ab-reveal, .ab-tile, .ab-tile-media, .ab-chev, .wm-letter, .ab-layer, .ab-sheet, .ab-mapcard, .ab-out, .ab-dots button { transition: none !important; }
+}
+
+/* ---------- About: desktop and phones ---------- */
+/* Desktop (≥801px) is the original About: four columns (2×2 below 1180px) from the rules
+   further up, the social chips and the wordmark filling the rest of the screen. From the phone
+   layout it takes the tools as tags, the education as one line with its code small, and the
+   green availability that opens the contact sheet (a centred dialog at this width). Phones
+   (≤800px) use the layout above; the columns row dissolves into the page's grid, so the name
+   and bio sit in it unchanged. */
+@media (width <= 800px) {
+  .about-content.ab-cols { display: contents; }
+  .ab-desk { display: none; }
+}
+@media (width >= 801px) {
+  .ab-cols > .ab-intro { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .ab-statement, .ab-rule, .ab-sec, .ab-colophon { display: none; }
+  .ab-content.flipped .ab-tags { justify-content: flex-end; }
+  .ab-cols .exp-entry, .ab-cols .ab-small { white-space: nowrap; }
+}
+/* Each role stays on one line: the Experience column is never narrower than its longest line,
+   and the other columns share what is left (all equal once there is room, from about 1600px). */
+@media (width >= 1180px) { .about-content.ab-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(min-content, 1fr) minmax(0, 1fr); } }
+@media (801px <= width < 1180px) { .about-content.ab-cols { grid-template-columns: minmax(min-content, 1fr) minmax(0, 1fr); } }
+/* Below 1500px the Tools column is tight: a hair less space between and inside the tags keeps
+   them to two rows (3 + 4) down to about 1385px. */
+@media (1180px <= width < 1500px) { .ab-content--tools .ab-tags { gap: 3px; } .ab-content--tools .ab-tag { padding-inline: 7px; } }
+/* Large screens: the columns' type grows a little with the window (16px up to 1360px, about
+   16.35px at 1440, 18.4 at 1920, 19 from 2048; headings and the code keep their proportions;
+   gentle at 1440 so Education stays on two lines and Tools in two rows), the tags and the
+   social chips from 1500px where the Tools column has room, and on large, tall windows the columns sit a little lower,
+   so the information keeps its weight against the wordmark. */
+@media (width >= 801px) {
+  .ab-cols { --ab-fs: clamp(16px, calc(10.07px + .436vw), 19px); padding-top: clamp(0px, min((100vw - 1440px) * .1, (100vh - 800px) * .25), 64px); }
+  .ab-cols .about-title { font-size: calc(var(--ab-fs) * 1.25); }
+  .ab-cols .about-description { font-size: var(--ab-fs); }
+  .ab-cols .ab-small { font-size: calc(var(--ab-fs) * .8125); }
+}
+@media (width >= 1500px) {
+  .ab { --ab-tag-fs: clamp(14px, calc(6.8125px + .479vw), 16.625px); }
+  .ab-cols .ab-tags, .ab .social-links { gap: calc(var(--ab-tag-fs) * 2 / 7); }
+  .ab-cols .ab-tag, .ab .social-link { font-size: var(--ab-tag-fs); padding: calc(var(--ab-tag-fs) * 2 / 7) calc(var(--ab-tag-fs) * 4 / 7); }
 }
 
 /* ---------- Color inversion ---------- */
@@ -1113,8 +1156,8 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
 }
 
 /* ---------- Touch, phone layout (≤800px) ---------- */
-/* Name reel, sticker stamping, press feedback and hold to peek; the scripts only run them for
-   touch and pen on this layout, so desktop and mouse use are unchanged. */
+/* Name reel, sticker stamping and hold to peek; the scripts only run them for touch and pen on
+   this layout, so desktop and mouse use are unchanged. Press feedback follows the block. */
 @media (width <= 800px) {
   /* touch-action needs a block: the name is an inline span, so its heading carries it. */
   .about-title:has(> .name-trigger) { touch-action: pan-y; }
@@ -1127,11 +1170,6 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   .social-links { position: relative; z-index: 3; }
   .trail-item { width: 48px; height: 48px; }
 
-  .social-link { transition: background-color .16s, color .16s; }
-  .arrow-button svg path { transition: fill .16s, stroke .16s; }
-  .wm-close-button.is-pressed, .arrow-button.is-pressed, .invert-toggle.is-pressed { background: #333; transition: none; }
-  .wm-close-button.is-pressed svg path, .arrow-button.is-pressed svg path, .invert-toggle.is-pressed svg path { fill: #fff; stroke: #fff; transition: none; }
-  .social-link.is-pressed { background: var(--ink-raised); color: var(--surface); transition: none; }
 
   .work-grid-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .work-grid-card--static.is-peek, .work-grid-card--static.is-peek:active { transform: scale(1.015); box-shadow: var(--shadow-hover); }
@@ -1140,6 +1178,13 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   .card-peek::after { left: calc(50% - var(--tip-shift, 0px)); }
 }
 @media (width > 800px) { .card-peek { display: none; } }
+/* Press feedback, for touch and pen at any width (phones and tablets): the hover look while
+   pressed, then a fade back. The script only sets .is-pressed for touch and pen. */
+.social-link { transition: background-color .16s, color .16s; }
+@media (width <= 800px), (hover: none) { .arrow-button svg path { transition: fill .16s, stroke .16s; } }
+.wm-close-button.is-pressed, .arrow-button.is-pressed, .invert-toggle.is-pressed { background: #333; transition: none; }
+.wm-close-button.is-pressed svg path, .arrow-button.is-pressed svg path, .invert-toggle.is-pressed svg path { fill: #fff; stroke: #fff; transition: none; }
+.social-link.is-pressed, .ab-tag.is-pressed { background: var(--ink-raised); color: var(--surface); transition: none; }
 @media (width <= 800px) and (prefers-reduced-motion: reduce) {
   .name-trigger.is-reel { top: 0; }
   .work-grid-card--static.is-peek, .work-grid-card--static.is-peek:active { transform: none; }
@@ -1210,11 +1255,30 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
 </main>
 
 <main class="page about-page ab" id="about-view">
-  <!-- About: the name, the bio with two quiet doors (map, contact), experience, selected work,
-       tools, education and the wordmark. See DESIGN-SYSTEM.md → About. -->
-  <div class="ab-intro">
-    <h2 class="about-title"><span class="name-trigger">Vítězslav Richtr<span class="exp-date name-tip" aria-hidden="true"><span class="name-reel" id="name-reel"></span></span></span></h2>
-    <p class="ab-statement">A <span class="geo-trigger ab-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="ab-sheet" data-sheet="0">Czech Republic<span class="exp-date geo-tip" aria-hidden="true" id="geo-tip-cz"></span></span>-based designer with over 6 years of experience across sports, esports, digital media, and YouTube thumbnails. <span class="ab-avail ab-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="ab-sheet" data-sheet="1"><span class="ab-nw"><i class="ab-avail-dot" aria-hidden="true"></i>Currently</span> available for new projects and collaborations.</span></p>
+  <!-- About. Desktop (≥801px): the original four columns (bio, education, experience, tools)
+       over the social chips and the wordmark. Phones (≤800px): the name, the bio with two quiet
+       doors (map, contact), experience, selected work, tools, education and the wordmark.
+       .ab-desk is desktop only; the sections after the columns are phone only, except the
+       sheet, which the availability opens on both.
+       See DESIGN-SYSTEM.md → About. -->
+  <div class="about-content ab-cols">
+    <div class="ab-intro">
+      <h2 class="about-title"><span class="name-trigger">Vítězslav Richtr<span class="exp-date name-tip" aria-hidden="true"><span class="name-reel" id="name-reel"></span></span></span></h2>
+      <p class="ab-statement">A <span class="geo-trigger ab-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="ab-sheet" data-sheet="0">Czech Republic<span class="exp-date geo-tip" aria-hidden="true" id="geo-tip-cz"></span></span>-based designer with over 6 years of experience across sports, esports, digital media, and YouTube thumbnails. <span class="ab-avail ab-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="ab-sheet" data-sheet="1"><span class="ab-nw"><i class="ab-avail-dot" aria-hidden="true"></i>Currently</span> available for new projects and collaborations.</span></p>
+      <p class="about-description ab-desk">A <span class="geo-trigger" tabindex="0" aria-describedby="geo-tip-desk">Czech Republic<span class="exp-date geo-tip" role="tooltip" id="geo-tip-desk"></span></span>-based designer with over 6 years of experience across sports, esports, digital media, and YouTube thumbnails. <span class="ab-avail ab-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="ab-sheet" data-sheet="1"><span class="ab-nw"><i class="ab-avail-dot" aria-hidden="true"></i>Currently</span> available for new projects and collaborations.</span></p>
+    </div>
+    <div class="ab-content flipped ab-content--education ab-desk">
+      <h2 class="about-title">Education</h2>
+      <p class="about-description">Litegra — High School Diploma in Graphic Design &amp; <span class="ab-nw">Packaging <span class="ab-small">82-41-M/05</span></span></p>
+    </div>
+    <div class="ab-content ab-content--experience ab-desk">
+      <h2 class="about-title">Experience</h2>
+      <p class="about-description"><span class="exp-entry" tabindex="0" aria-describedby="exp-date-1">SINNERS Esports: Senior Graphic Designer <span class="exp-date" role="tooltip" id="exp-date-1">Apr. 2022 – present</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-2">GMG Hockey: Sports Graphic Designer <span class="exp-date" role="tooltip" id="exp-date-2">Apr. 2024 – Jul. 2025</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-3">Streamers Clash: Digital &amp; Social Media Designer <span class="exp-date" role="tooltip" id="exp-date-3">Feb. 2025</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-4">Fortuna: Social Media Designer <span class="exp-date" role="tooltip" id="exp-date-4">Apr. 2025 – Jun. 2025</span></span><br><span class="exp-entry" tabindex="0" aria-describedby="exp-date-5">Prague Lions: Sports Graphic Designer <span class="exp-date" role="tooltip" id="exp-date-5">Jul. 2025 – Aug. 2025</span></span></p>
+    </div>
+    <div class="ab-content flipped ab-content--tools ab-desk">
+      <h2 class="about-title">Tools</h2>
+      <div class="ab-tags"><span class="ab-tag">Photoshop</span><span class="ab-tag">Illustrator</span><span class="ab-tag">After Effects</span><span class="ab-tag">Premiere Pro</span><span class="ab-tag">Figma</span><span class="ab-tag">Blender</span><span class="ab-tag">AI Tools</span></div>
+    </div>
   </div>
   <div class="ab-rule" aria-hidden="true"></div>
   <section class="ab-sec" aria-labelledby="ab-exp-h">
@@ -1240,6 +1304,12 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   <footer class="about-footer about-footer--finale" id="about-footer">
     <div class="about-footer-trail" aria-hidden="true" id="about-trail"></div>
     <div class="about-footer-content">
+      <div class="social-links ab-desk">
+        <a class="social-link" href="mailto:contact@chilldesign.net" title="contact@chilldesign.net">Mail</a>
+        <a class="social-link" href="https://www.linkedin.com/in/chillldesign/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="social-link" href="https://www.behance.net/chilldesign" target="_blank" rel="noopener noreferrer">Behance</a>
+        <a class="social-link" href="https://x.com/chillldesign" target="_blank" rel="noopener noreferrer">X</a>
+      </div>
       <div class="big-logo">
         <svg id="wordmark" viewBox="0 -205 1416 254" role="img" aria-label="Vítězslav Richtr"><text x="0" y="0" font-size="254">Vítězslav Richtr</text></svg>
       </div>
@@ -2538,17 +2608,20 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   // Load the face for the name's own letters (í, ě are in a separate subset), then measure.
   (document.fonts?.load ? document.fonts.load('254px "Manufacturing Consent"', WORDMARK_TEXT) : Promise.resolve()).then(fitWordmark, fitWordmark);
 
-  // Map tooltip: keep it inside the viewport; the arrow keeps pointing at the phrase.
-  const geoTrigger = document.querySelector('.geo-trigger');
-  const geoTip = geoTrigger.querySelector('.geo-tip');
-  function placeGeoTip() {
-    geoTip.style.setProperty('--tip-shift', '0px');
-    const r = geoTip.getBoundingClientRect(), margin = 8;
-    const shift = r.left < margin ? margin - r.left : r.right > innerWidth - margin ? innerWidth - margin - r.right : 0;
-    geoTip.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
-  }
-  geoTrigger.addEventListener('pointerenter', placeGeoTip);
-  geoTrigger.addEventListener('focus', placeGeoTip);
+  // Map tooltips ("Czech Republic" in the phone and the desktop bio): keep each inside the
+  // viewport; the arrow keeps pointing at the phrase.
+  const geoTips = [...document.querySelectorAll('.geo-trigger')].map(t => {
+    const tip = t.querySelector('.geo-tip');
+    const place = () => {
+      tip.style.setProperty('--tip-shift', '0px');
+      const r = tip.getBoundingClientRect(), margin = 8;
+      const shift = r.left < margin ? margin - r.left : r.right > innerWidth - margin ? innerWidth - margin - r.right : 0;
+      tip.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
+    };
+    t.addEventListener('pointerenter', place);
+    t.addEventListener('focus', place);
+    return tip;
+  });
 
   // Name reel: a fast loop of photos in the name's tooltip while it's hovered.
   const IMAGE_INTERVAL = 251; // ms each image stays up; the slideshow speed (was 228)
@@ -2853,7 +2926,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
 
   // "Czech Republic" keeps its map tooltip on hover devices: the sheet's map, small.
   const sheetMap = document.querySelector('.ab-mapcard .geo-map');
-  geoTip.innerHTML = `${sheetMap.outerHTML.replace(/cz-(outline|clip)/g, 'cz-tip-$1').replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"')}<span class="geo-coords">50.53688121535362, 14.131217676625836</span>`;
+  geoTips.forEach((tip, i) => { tip.innerHTML = `${sheetMap.outerHTML.replace(/cz-(outline|clip)/g, `cz-tip${i}-$1`).replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"')}<span class="geo-coords">50.53688121535362, 14.131217676625836</span>`; });
 
   // The two details behind the bio, in one sheet with two pages: the map (the whole map opens
   // Litoměřice in Google Maps) and the contact. Phones: a bottom sheet (swipe sideways between
@@ -2996,11 +3069,12 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     playClick();
     try { if (CAN_VIBRATE) navigator.vibrate(10); } catch (e) { /* refused */ }
   }
-  // Press: a round button or social chip shows its desktop hover look while the finger is down,
-  // for at least 120 ms, then fades back with its usual .16s transition.
-  const PRESSABLE = '.wm-close-button, .arrow-button:not(:disabled), .invert-toggle, .social-link, .ab-tile';
+  // Press: a round button, social chip or tool tag shows its desktop hover look while the finger
+  // is down, for at least 120 ms, then fades back with its usual .16s transition. Touch and pen
+  // at any width (phones and tablets); a mouse has the hover instead.
+  const PRESSABLE = '.wm-close-button, .arrow-button:not(:disabled), .invert-toggle, .social-link, .ab-tag, .ab-tile';
   document.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse' || !PHONE.matches) return;
+    if (e.pointerType === 'mouse') return;
     const el = e.target.closest(PRESSABLE);
     if (!el) return;
     el.classList.add('is-pressed');

@@ -309,8 +309,10 @@ Both states are built from existing pieces; they add no tokens of their own.
     photos as the hover reel; the photos load when the name nears the screen.
   - *Sticker stamping:* in the About footer a tap stamps one sticker (1.5 s), a sideways drag
     lays the trail (one per 30 px, 0.9 s each, 48 px). Vertical drags scroll; links stay links.
-  - *Press feedback:* round buttons and social chips show their desktop hover look while pressed,
-    at least 120 ms, fading back over .16 s. Disabled arrows don't react.
+  - *Press feedback:* round buttons, social chips and About's tool tags show their desktop hover
+    look while pressed, at least 120 ms, fading back over .16 s. Disabled arrows don't react.
+    Unlike the rest of this list it runs for touch and pen at every width, so tablets (iPad) in
+    the desktop layout get it too; a mouse keeps the hover.
   - *Hold to peek:* holding a card still for 350 ms lifts it (the hover look) and shows the
     project's title and year in the site's tooltip. Moving more than 8 px cancels; a short tap
     still opens; the release after a peek doesn't. Untitled Archive items don't peek.
@@ -320,8 +322,23 @@ Both states are built from existing pieces; they add no tokens of their own.
 
 ## 17. About page on chilldesign.net (current layout)
 
-Replaces the four-column About above on the site (`#about-view`, classes `ab-*` in
-`site/index.html`). The not-found view keeps the old layout.
+- **Desktop (≥801px):** the original About from section 13, unchanged: bio, Education,
+  Experience and Tools in four columns (2×2 below 1180px), the social chips (Mail, LinkedIn,
+  Behance, X) and the wordmark filling the rest of the screen, the hover tooltips (experience
+  dates, the "Czech Republic" map, the name reel). Changes: Tools are the rounded tags below,
+  right-aligned in their column; Education is one flowing line with its code small and muted
+  (the phone layout's treatment, at the column's 16px); each role stays on one line, so the
+  Experience column is never narrower than its longest line and the other three share what is
+  left; dates read "Apr. 2022 – present"; "Currently available…" in the bio is the green
+  availability (at the bio's size) and opens the contact sheet as a centred dialog. On big
+  screens the columns' type grows with the window (`--ab-fs`: 16px up to 1360px, ~16.35px at
+  1440, 18.4 at 1920, 19 from 2048; titles ×1.25, the code ×.8125), the tool tags and the
+  social chips from 1500px (14 → 16.6px, padding and gaps in proportion), and on large, tall windows the columns sit up
+  to 64px lower, so the empty band above the wordmark stays about 30% of the screen instead
+  of growing to 40%. Those columns are `.ab-cols` and `.ab-desk` in `site/index.html`.
+- **Phones (≤800px):** the layout below (`#about-view`, classes `ab-*`). `.ab-cols` dissolves into
+  the page's grid there and the `.ab-desk` parts are hidden; the name, the wordmark and the
+  sticker trail are shared by both. The not-found view keeps the old layout.
 
 - **Order:** the name (with its photo reel), the bio, Experience, Selected work, Tools and
   Education side by side, then the wordmark with the sticker trail. Sections are split by the
@@ -332,7 +349,7 @@ Replaces the four-column About above on the site (`#about-view`, classes `ab-*` 
   - *Currently available…* is the page's only colour: green `#12a012` dot and a 10% green wash,
     17% on hover. It opens the contact sheet.
 - **Sheet:** one dialog with two pages (map, contact) and dots. 440px wide (480 on the map
-  page), radius 24, centred over a 72% white veil on screens wider than 599px; Escape, the veil,
+  page), radius 24, centred over a 72% white veil at 600–800px; Escape, the veil,
   Close and ←/→ work. At ≤599px it is a bottom sheet (8px inset, up to 64vh) with a grabber:
   swipe sideways to change page, pull the grabber or title down (70px) to close.
 - **Map:** Czechia (Natural Earth 1:10m), the Ústí nad Labem Region (the union of its seven
@@ -346,7 +363,9 @@ Replaces the four-column About above on the site (`#about-view`, classes `ab-*` 
 - **Selected work:** the three newest projects in the *Case studies* category, as square tiles
   (radius 24) that open the viewer. On phones a sideways snap carousel. Hidden while there are
   no case studies.
-- **Tools:** one row of the site's rounded category tags, no groups. **Education:** one quiet line.
+- **Tools:** one row of the site's rounded category tags, no groups. Tags and contact chips take
+  the round buttons' hover (#333 fill, white text, .16 s) with a mouse, and the press feedback on
+  phones; size and position never change. **Education:** one quiet line.
 - **Wordmark:** each letter is its own `<text>`, placed with canvas `measureText` (kerning kept).
   Pointer over it (mouse) or a sideways drag (touch) lifts the nearest letters with a tick.
   Reduced motion: still.
