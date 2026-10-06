@@ -1047,6 +1047,9 @@ button.ab-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
    and the other columns share what is left (all equal once there is room, from about 1600px). */
 @media (width >= 1180px) { .about-content.ab-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(min-content, 1fr) minmax(0, 1fr); } }
 @media (801px <= width < 1180px) { .about-content.ab-cols { grid-template-columns: minmax(min-content, 1fr) minmax(0, 1fr); } }
+/* Below 1500px the Tools column is tight: a hair less space between and inside the tags keeps
+   them to two rows (3 + 4) down to about 1385px. */
+@media (1180px <= width < 1500px) { .ab-content--tools .ab-tags { gap: 3px; } .ab-content--tools .ab-tag { padding-inline: 7px; } }
 
 /* ---------- Color inversion ---------- */
 /* The round icon button, top right, centered on the primary ruler. Absolute, so it
