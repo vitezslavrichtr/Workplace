@@ -332,8 +332,8 @@ Both states are built from existing pieces; they add no tokens of their own.
   left; dates read "Apr. 2022 – present"; "Currently available…" in the bio is the green
   availability (at the bio's size) and opens the contact sheet as a centred dialog. On big
   screens the columns' type grows with the window (`--ab-fs`: 16px up to 1360px, ~16.35px at
-  1440, 18.4 at 1920, 19 from 2048; titles ×1.25, the code ×.8125), the tool tags from 1500px
-  (14 → 16.6px, padding and gaps in proportion), and on large, tall windows the columns sit up
+  1440, 18.4 at 1920, 19 from 2048; titles ×1.25, the code ×.8125), the tool tags and the
+  social chips from 1500px (14 → 16.6px, padding and gaps in proportion), and on large, tall windows the columns sit up
   to 64px lower, so the empty band above the wordmark stays about 30% of the screen instead
   of growing to 40%. Those columns are `.ab-cols` and `.ab-desk` in `site/index.html`.
 - **Phones (≤800px):** the layout below (`#about-view`, classes `ab-*`). `.ab-cols` dissolves into
