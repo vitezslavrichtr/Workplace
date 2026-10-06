@@ -50,7 +50,7 @@ const sheetState = page => page.evaluate(() => {
 
 try {
   /* ---------- Desktop: the original columns ---------- */
-  for (const [w, cols] of [[1440, 4], [1280, 4], [1180, 4], [1024, 2], [801, 2]]) {
+  for (const [w, cols] of [[2048, 4], [1920, 4], [1440, 4], [1280, 4], [1180, 4], [1024, 2], [801, 2]]) {
     const { ctx, page, errors } = await load('demo.html', { viewport: { width: w, height: 900 } });
     const d = await page.evaluate(() => {
       const shown = e => !!e && e.getClientRects().length > 0;
@@ -84,6 +84,8 @@ try {
     check(d.tags.length === 7 && d.tags.every(t => t.r === d.tags[0].r && t.r !== '0px') && Math.max(...d.tags.map(t => t.right)) === d.toolsRight, `${w}px: tools are the rounded tags, right-aligned in the last column`);
     check(JSON.stringify(d.chips) === JSON.stringify(['Mail', 'LinkedIn', 'Behance', 'X']) && d.wordmark, `${w}px: social chips over the wordmark`);
     check(!d.phoneParts.length, `${w}px: no phone-layout sections ${d.phoneParts.join(', ')}`);
+    const fs = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.ab-desk.about-description')).fontSize));
+    check(w <= 1360 ? fs === 16 : fs > 16 && fs <= 19, `${w}px: bio text ${fs}px (16px up to 1360px, growing to 19px at 2048px)`);
     // Tool tags and chips take the round buttons' hover (the magnifier's dark fill), same size.
     for (const q of ['.ab-content--tools .ab-tag', '#about-footer .social-link']) {
       const size = () => page.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return `${r.width}x${r.height}`; }, q);
@@ -103,8 +105,8 @@ try {
     await page.waitForTimeout(500);
     check(await page.evaluate(() => document.getElementById('ab-sheet').hidden), `${w}px: "Czech Republic" keeps its tooltip only (no sheet)`);
     // The green availability opens the contact sheet, as on phones.
-    const av = await page.evaluate(() => { const a = document.querySelector('.ab-desk .ab-avail'); return a && [getComputedStyle(a).backgroundColor, getComputedStyle(a).fontSize, !!a.querySelector('.ab-avail-dot')]; });
-    check(av && av[0] === 'rgba(18, 160, 18, 0.1)' && av[1] === '16px' && av[2], `${w}px: availability is the green bubble with its dot, at the bio's 16px`);
+    const av = await page.evaluate(() => { const a = document.querySelector('.ab-desk .ab-avail'); return a && [getComputedStyle(a).backgroundColor, getComputedStyle(a).fontSize === getComputedStyle(a.parentElement).fontSize, !!a.querySelector('.ab-avail-dot')]; });
+    check(av && av[0] === 'rgba(18, 160, 18, 0.1)' && av[1] && av[2], `${w}px: availability is the green bubble with its dot, at the bio's size`);
     await page.click('.ab-desk .ab-avail');
     await page.waitForTimeout(600);
     const st = await sheetState(page);

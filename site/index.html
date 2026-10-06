@@ -1050,6 +1050,22 @@ button.ab-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 /* Below 1500px the Tools column is tight: a hair less space between and inside the tags keeps
    them to two rows (3 + 4) down to about 1385px. */
 @media (1180px <= width < 1500px) { .ab-content--tools .ab-tags { gap: 3px; } .ab-content--tools .ab-tag { padding-inline: 7px; } }
+/* Large screens: the columns' type grows a little with the window (16px up to 1360px, about
+   16.35px at 1440, 18.4 at 1920, 19 from 2048; headings and the code keep their proportions;
+   gentle at 1440 so Education stays on two lines and Tools in two rows), the tags from
+   1500px where their column has room, and on large, tall windows the columns sit a little lower,
+   so the information keeps its weight against the wordmark. */
+@media (width >= 801px) {
+  .ab-cols { --ab-fs: clamp(16px, calc(10.07px + .436vw), 19px); padding-top: clamp(0px, min((100vw - 1440px) * .1, (100vh - 800px) * .25), 64px); }
+  .ab-cols .about-title { font-size: calc(var(--ab-fs) * 1.25); }
+  .ab-cols .about-description { font-size: var(--ab-fs); }
+  .ab-cols .ab-small { font-size: calc(var(--ab-fs) * .8125); }
+}
+@media (width >= 1500px) {
+  .ab-cols { --ab-tag-fs: clamp(14px, calc(6.8125px + .479vw), 16.625px); }
+  .ab-cols .ab-tags { gap: calc(var(--ab-tag-fs) * 2 / 7); }
+  .ab-cols .ab-tag { font-size: var(--ab-tag-fs); padding: calc(var(--ab-tag-fs) * 2 / 7) calc(var(--ab-tag-fs) * 4 / 7); }
+}
 
 /* ---------- Color inversion ---------- */
 /* The round icon button, top right, centered on the primary ruler. Absolute, so it
