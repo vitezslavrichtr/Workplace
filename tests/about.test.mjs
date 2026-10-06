@@ -101,7 +101,17 @@ try {
     check(await page.evaluate(() => { const t = document.getElementById('geo-tip-desk'); return +getComputedStyle(t).opacity === 1 && !!t.querySelector('.geo-district'); }), `${w}px: hovering "Czech Republic" shows the map`);
     await page.click('.ab-desk .geo-trigger');
     await page.waitForTimeout(500);
-    check(await page.evaluate(() => document.getElementById('ab-sheet').hidden), `${w}px: no sheets on desktop`);
+    check(await page.evaluate(() => document.getElementById('ab-sheet').hidden), `${w}px: "Czech Republic" keeps its tooltip only (no sheet)`);
+    // The green availability opens the contact sheet, as on phones.
+    const av = await page.evaluate(() => { const a = document.querySelector('.ab-desk .ab-avail'); return a && [getComputedStyle(a).backgroundColor, getComputedStyle(a).fontSize, !!a.querySelector('.ab-avail-dot')]; });
+    check(av && av[0] === 'rgba(18, 160, 18, 0.1)' && av[1] === '16px' && av[2], `${w}px: availability is the green bubble with its dot, at the bio's 16px`);
+    await page.click('.ab-desk .ab-avail');
+    await page.waitForTimeout(600);
+    const st = await sheetState(page);
+    check(st.open && st.title === 'Available' && st.page === 1, `${w}px: the bubble opens the contact sheet`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(600);
+    check(!(await sheetState(page)).open && await page.evaluate(() => document.activeElement?.classList.contains('ab-avail')), `${w}px: Escape closes it, focus back on the bubble`);
     check(!errors.length, `${w}px: no page errors ${errors.join(' | ')}`);
     await ctx.close();
   }

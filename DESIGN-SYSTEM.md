@@ -329,8 +329,9 @@ Both states are built from existing pieces; they add no tokens of their own.
   right-aligned in their column; Education is one flowing line with its code small and muted
   (the phone layout's treatment, at the column's 16px); each role stays on one line, so the
   Experience column is never narrower than its longest line and the other three share what is
-  left; dates read "Apr. 2022 – present". Those columns are `.ab-cols` and `.ab-desk` in
-  `site/index.html`.
+  left; dates read "Apr. 2022 – present"; "Currently available…" in the bio is the green
+  availability (at the bio's 16px) and opens the contact sheet as a centred dialog. Those
+  columns are `.ab-cols` and `.ab-desk` in `site/index.html`.
 - **Phones (≤800px):** the layout below (`#about-view`, classes `ab-*`). `.ab-cols` dissolves into
   the page's grid there and the `.ab-desk` parts are hidden; the name, the wordmark and the
   sticker trail are shared by both. The not-found view keeps the old layout.
