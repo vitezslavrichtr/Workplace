@@ -584,6 +584,98 @@
   "title": "SINNERS x ROG back to school"
  },
  {
+  "_createdAt": "2026-10-12T22:55:53Z",
+  "_id": "33aa4877-4ba5-494a-b072-fb68639a805b",
+  "_rev": "w6dxIbU7uqwmxAcfDDgoPR",
+  "_type": "project",
+  "_updatedAt": "2026-10-12T23:12:42Z",
+  "alsoInArchive": false,
+  "categories": [
+   {
+    "_key": "4c6947a970c9",
+    "_ref": "category-esports",
+    "_type": "reference"
+   }
+  ],
+  "cover": {
+   "_type": "image",
+   "crisp": false
+  },
+  "date": "2026-10-02",
+  "kind": "project",
+  "media": [
+   {
+    "_key": "c1374abe6d84",
+    "_type": "mediaImage",
+    "asset": {
+     "_ref": "image-18dead5edf3222fae14562e8f8499691900ce5e5-2100x2700-png",
+     "_type": "reference"
+    },
+    "crisp": false,
+    "hideInGrid": false
+   },
+   {
+    "_key": "102efc914218",
+    "_type": "mediaImage",
+    "asset": {
+     "_ref": "image-034cd09401d488aaf780c29fbf5a07c002d2534d-2100x2700-png",
+     "_type": "reference"
+    },
+    "crisp": false,
+    "hideInGrid": false
+   },
+   {
+    "_key": "6e056f1cf1ad",
+    "_type": "mediaImage",
+    "asset": {
+     "_ref": "image-64dccb4c4b3a68946f9b44d0cb1abacbb16aa620-2100x2700-png",
+     "_type": "reference"
+    },
+    "crisp": false,
+    "hideInGrid": false
+   },
+   {
+    "_key": "5a266eda7193",
+    "_type": "mediaImage",
+    "asset": {
+     "_ref": "image-cd5e9dc475f8845d95176a8d4e12f5258b426e49-2100x2700-png",
+     "_type": "reference"
+    },
+    "crisp": false,
+    "hideInGrid": false
+   },
+   {
+    "_key": "a5a35467cd29",
+    "_type": "mediaImage",
+    "asset": {
+     "_ref": "image-4a3b7ca3c2b15c704607930c8612b269d8e516c7-2100x2700-png",
+     "_type": "reference"
+    },
+    "crisp": false,
+    "hideInGrid": false
+   },
+   {
+    "_key": "9e552e7bb17d",
+    "_type": "mediaImage",
+    "asset": {
+     "_ref": "image-1d4aaf749c765648ca99ed55441b4fc05f4804b6-1080x1920-png",
+     "_type": "reference"
+    },
+    "crisp": false,
+    "hideInGrid": false
+   }
+  ],
+  "orderRank": "0|000000:",
+  "subcategories": [
+   {
+    "_key": "ce799f9864b2",
+    "_ref": "subcategory-esports-counter-strike-2",
+    "_type": "reference"
+   }
+  ],
+  "title": "SINNERS at ROG JOURNEY Autumn"
+ },
+ {
   "_createdAt": "2026-10-01T21:30:47Z",
   "_id": "34740c48-ec7a-4faa-8492-659372dd9145",
   "_rev": "A9n0LDXdBs2vlYx6JufHFT",
@@ -701,6 +793,48 @@
   ],
   "orderRank": "0|000000:",
   "title": "Please dont forget my eyes"
+ },
+ {
+  "_createdAt": "2026-10-12T22:48:12Z",
+  "_id": "3684a2d8-bdf5-4a51-adbc-4c6529122de8",
+  "_rev": "NgklD0inJT2CW1AuiJesQ9",
+  "_type": "project",
+  "_updatedAt": "2026-10-12T22:48:47Z",
+  "alsoInArchive": false,
+  "categories": [
+   {
+    "_key": "f3eb05486ea3",
+    "_ref": "category-thumbnails",
+    "_type": "reference"
+   }
+  ],
+  "cover": {
+   "_type": "image",
+   "crisp": false
+  },
+  "date": "2026-10-12",
+  "kind": "project",
+  "media": [
+   {
+    "_key": "5ab5cac4b860",
+    "_type": "mediaImage",
+    "asset": {
+     "_ref": "image-eef31cffd6fdb9861d5c2372092dc7143ce4dcfd-1920x1080-png",
+     "_type": "reference"
+    },
+    "crisp": false,
+    "hideInGrid": false
+   }
+  ],
+  "orderRank": "0|000000:",
+  "subcategories": [
+   {
+    "_key": "201679491647",
+    "_ref": "subcategory-thumbnails-irl",
+    "_type": "reference"
+   }
+  ],
+  "title": "Straty thumbnail concept"
  },
  {
   "_createdAt": "2026-10-06T12:42:27Z",
@@ -2785,6 +2919,54 @@
   "title": "SINNERS merch promo"
  },
  {
+  "_createdAt": "2026-10-12T22:51:25Z",
+  "_id": "c801dc4f-9e54-477d-b3ec-d671052f8347",
+  "_rev": "w6dxIbU7uqwmxAcfDDThds",
+  "_system": {
+   "base": {
+    "id": "c801dc4f-9e54-477d-b3ec-d671052f8347",
+    "rev": "w6dxIbU7uqwmxAcfDDTX0R"
+   }
+  },
+  "_type": "project",
+  "_updatedAt": "2026-10-12T22:54:20Z",
+  "alsoInArchive": false,
+  "categories": [
+   {
+    "_key": "6a733d821765",
+    "_ref": "category-esports",
+    "_type": "reference"
+   }
+  ],
+  "cover": {
+   "_type": "image",
+   "crisp": false
+  },
+  "date": "2026-10-08",
+  "kind": "project",
+  "media": [
+   {
+    "_key": "bc2f0c60332d",
+    "_type": "mediaImage",
+    "asset": {
+     "_ref": "image-6475ae07a2710fb1549dd6099ae3d381e3012e3c-2100x2700-png",
+     "_type": "reference"
+    },
+    "crisp": false,
+    "hideInGrid": false
+   }
+  ],
+  "orderRank": "0|000000:",
+  "subcategories": [
+   {
+    "_key": "6bd8dd016ea1",
+    "_ref": "subcategory-esports-counter-strike-2",
+    "_type": "reference"
+   }
+  ],
+  "title": "SINNERS @ CCT #10 Playoffs"
+ },
+ {
   "_createdAt": "2026-10-01T02:51:03Z",
   "_id": "category-3d",
   "_rev": "2GfNSnrwagITwuZ5fNUcaV",
@@ -4063,6 +4245,88 @@
   "size": 1262711,
   "uploadId": "fb096eb048bd65f2d30fd6f7b90a9d9876424923",
   "url": "https://cdn.sanity.io/images/orlf0i45/production/02e5252867d6f3b596f8e39573ad208ceff0b997-1080x1350.png"
+ },
+ {
+  "_createdAt": "2026-10-12T22:57:24Z",
+  "_id": "image-034cd09401d488aaf780c29fbf5a07c002d2534d-2100x2700-png",
+  "_rev": "djyvbLBj5jCRKENaFlIJVm",
+  "_type": "sanity.imageAsset",
+  "_updatedAt": "2026-10-12T22:57:24Z",
+  "assetId": "034cd09401d488aaf780c29fbf5a07c002d2534d",
+  "extension": "png",
+  "metadata": {
+   "_type": "sanity.imageMetadata",
+   "blurHash": "d18yuEGHxc~B1b|x5k^P0K0{=J9uTJs9-p5700={vz0}",
+   "dimensions": {
+    "_type": "sanity.imageDimensions",
+    "aspectRatio": 0.7777777777777778,
+    "height": 2700,
+    "width": 2100
+   },
+   "hasAlpha": true,
+   "isOpaque": true,
+   "lqip": "data:image/png;base64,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",
+   "palette": {
+    "_type": "sanity.imagePalette",
+    "darkMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#72403e",
+     "foreground": "#fff",
+     "population": 0.33,
+     "title": "#fff"
+    },
+    "darkVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#6c1616",
+     "foreground": "#fff",
+     "population": 4.42,
+     "title": "#fff"
+    },
+    "dominant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#6c1616",
+     "foreground": "#fff",
+     "population": 4.42,
+     "title": "#fff"
+    },
+    "lightMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#c9beb4",
+     "foreground": "#000",
+     "population": 0.03,
+     "title": "#fff"
+    },
+    "lightVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#eb5453",
+     "foreground": "#fff",
+     "population": 0.61,
+     "title": "#fff"
+    },
+    "muted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#a86c5a",
+     "foreground": "#fff",
+     "population": 2.62,
+     "title": "#fff"
+    },
+    "vibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#bd1013",
+     "foreground": "#fff",
+     "population": 1.82,
+     "title": "#fff"
+    }
+   },
+   "thumbHash": "SDgGDQR2OpSWJpV2mJCol4KwNgh7"
+  },
+  "mimeType": "image/png",
+  "originalFilename": "xfb_schedule_journey_autumn.png",
+  "path": "images/orlf0i45/production/034cd09401d488aaf780c29fbf5a07c002d2534d-2100x2700.png",
+  "sha1hash": "034cd09401d488aaf780c29fbf5a07c002d2534d",
+  "size": 9612110,
+  "uploadId": "c26eba184324e0e555e87f31f8979649f5313d40",
+  "url": "https://cdn.sanity.io/images/orlf0i45/production/034cd09401d488aaf780c29fbf5a07c002d2534d-2100x2700.png"
  },
  {
   "_createdAt": "2026-10-06T12:32:04Z",
@@ -5377,6 +5641,88 @@
   "url": "https://cdn.sanity.io/images/orlf0i45/production/16fb1bfc359857aafae65e2a1f2c59f9b9ad0d7e-1080x1350.png"
  },
  {
+  "_createdAt": "2026-10-12T22:56:22Z",
+  "_id": "image-18dead5edf3222fae14562e8f8499691900ce5e5-2100x2700-png",
+  "_rev": "djyvbLBj5jCRKENaFlGuAY",
+  "_type": "sanity.imageAsset",
+  "_updatedAt": "2026-10-12T22:56:22Z",
+  "assetId": "18dead5edf3222fae14562e8f8499691900ce5e5",
+  "extension": "png",
+  "metadata": {
+   "_type": "sanity.imageMetadata",
+   "blurHash": "d5Au%FAX0yr?0K#m-pxGOYbb#-R+.8WCRjjF00a{}tSg",
+   "dimensions": {
+    "_type": "sanity.imageDimensions",
+    "aspectRatio": 0.7777777777777778,
+    "height": 2700,
+    "width": 2100
+   },
+   "hasAlpha": true,
+   "isOpaque": true,
+   "lqip": "data:image/png;base64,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",
+   "palette": {
+    "_type": "sanity.imagePalette",
+    "darkMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#503933",
+     "foreground": "#fff",
+     "population": 1.73,
+     "title": "#fff"
+    },
+    "darkVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#751617",
+     "foreground": "#fff",
+     "population": 6.49,
+     "title": "#fff"
+    },
+    "dominant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#bd4546",
+     "foreground": "#fff",
+     "population": 6.79,
+     "title": "#fff"
+    },
+    "lightMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#f1e8e2",
+     "foreground": "#000",
+     "population": 2.87,
+     "title": "#000"
+    },
+    "lightVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#dc9d9d",
+     "foreground": "#000",
+     "population": 0,
+     "title": "#fff"
+    },
+    "muted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#7c4e44",
+     "foreground": "#fff",
+     "population": 3.56,
+     "title": "#fff"
+    },
+    "vibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#bd4546",
+     "foreground": "#fff",
+     "population": 6.79,
+     "title": "#fff"
+    }
+   },
+   "thumbHash": "ikgGDQRFaIOIV4eHh3DaaSDAFANc"
+  },
+  "mimeType": "image/png",
+  "originalFilename": "xfb_broadcast_journey_autumn.png",
+  "path": "images/orlf0i45/production/18dead5edf3222fae14562e8f8499691900ce5e5-2100x2700.png",
+  "sha1hash": "18dead5edf3222fae14562e8f8499691900ce5e5",
+  "size": 9924490,
+  "uploadId": "fb16e261fa3c52bcf70e2ae1a865cff86798be8b",
+  "url": "https://cdn.sanity.io/images/orlf0i45/production/18dead5edf3222fae14562e8f8499691900ce5e5-2100x2700.png"
+ },
+ {
   "_createdAt": "2026-10-01T22:50:18Z",
   "_id": "image-1966cf177e1bcb5349e4eb501465387b477e233a-1920x1080-png",
   "_rev": "eCtUu7uoV7G6qeYoE12R1T",
@@ -5703,6 +6049,88 @@
   "size": 9629193,
   "uploadId": "26f57814dd6479a6be3265d8feed8fa6ca1a8dac",
   "url": "https://cdn.sanity.io/images/orlf0i45/production/1d466f026b0c148f3ff1d7313b6e94254af1b2b5-2100x2700.png"
+ },
+ {
+  "_createdAt": "2026-10-12T23:11:25Z",
+  "_id": "image-1d4aaf749c765648ca99ed55441b4fc05f4804b6-1080x1920-png",
+  "_rev": "w6dxIbU7uqwmxAcfDDg0HB",
+  "_type": "sanity.imageAsset",
+  "_updatedAt": "2026-10-12T23:11:25Z",
+  "assetId": "1d4aaf749c765648ca99ed55441b4fc05f4804b6",
+  "extension": "png",
+  "metadata": {
+   "_type": "sanity.imageMetadata",
+   "blurHash": "c383bJGY0~0y;3ELRpE}}sR%$jtk57Ef-9",
+   "dimensions": {
+    "_type": "sanity.imageDimensions",
+    "aspectRatio": 0.5625,
+    "height": 1920,
+    "width": 1080
+   },
+   "hasAlpha": true,
+   "isOpaque": true,
+   "lqip": "data:image/png;base64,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",
+   "palette": {
+    "_type": "sanity.imagePalette",
+    "darkMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#48242c",
+     "foreground": "#fff",
+     "population": 0.03,
+     "title": "#fff"
+    },
+    "darkVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#6f070f",
+     "foreground": "#fff",
+     "population": 3.37,
+     "title": "#fff"
+    },
+    "dominant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#6f070f",
+     "foreground": "#fff",
+     "population": 3.37,
+     "title": "#fff"
+    },
+    "lightMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#c0acb1",
+     "foreground": "#000",
+     "population": 0.2,
+     "title": "#fff"
+    },
+    "lightVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#d66e72",
+     "foreground": "#fff",
+     "population": 0.01,
+     "title": "#fff"
+    },
+    "muted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#a8755f",
+     "foreground": "#fff",
+     "population": 2.68,
+     "title": "#fff"
+    },
+    "vibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#c4244c",
+     "foreground": "#fff",
+     "population": 0.01,
+     "title": "#fff"
+    }
+   },
+   "thumbHash": "iDgGDAY2BmlYxoY5tplDsDcGmw=="
+  },
+  "mimeType": "image/png",
+  "originalFilename": "ig_gameday_journey_autumn.png",
+  "path": "images/orlf0i45/production/1d4aaf749c765648ca99ed55441b4fc05f4804b6-1080x1920.png",
+  "sha1hash": "1d4aaf749c765648ca99ed55441b4fc05f4804b6",
+  "size": 3481707,
+  "uploadId": "9f0fb6618b43b9d066589b4c6ae542fd16329bea",
+  "url": "https://cdn.sanity.io/images/orlf0i45/production/1d4aaf749c765648ca99ed55441b4fc05f4804b6-1080x1920.png"
  },
  {
   "_createdAt": "2026-10-01T19:40:28Z",
@@ -8247,6 +8675,88 @@
   "url": "https://cdn.sanity.io/images/orlf0i45/production/460274381c831d1c8810e479ac17114effbb3dee-2100x2700.png"
  },
  {
+  "_createdAt": "2026-10-12T23:11:37Z",
+  "_id": "image-4a3b7ca3c2b15c704607930c8612b269d8e516c7-2100x2700-png",
+  "_rev": "djyvbLBj5jCRKENaFlR8fe",
+  "_type": "sanity.imageAsset",
+  "_updatedAt": "2026-10-12T23:11:37Z",
+  "assetId": "4a3b7ca3c2b15c704607930c8612b269d8e516c7",
+  "extension": "png",
+  "metadata": {
+   "_type": "sanity.imageMetadata",
+   "blurHash": "d37T^CRj0#Io00xuRjW;KPM{-Uj[~Cozozs-00Rk^ixE",
+   "dimensions": {
+    "_type": "sanity.imageDimensions",
+    "aspectRatio": 0.7777777777777778,
+    "height": 2700,
+    "width": 2100
+   },
+   "hasAlpha": true,
+   "isOpaque": true,
+   "lqip": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAaCAYAAAC3g3x9AAAACXBIWXMAAC4jAAAuIwF4pT92AAAFQklEQVRIiV2V21PjVhKH/TAzUGDZkixZ8kW+SpbvN2zwBQxjg83AQAADnpl4CMnWhK1J7aYqu5VUZbfytrX7tvsff1vnGKhJHtqnVbK+8+s+3acD6+vrvHr1ipcvX0p78eLFyn+1ehbvfmdra8/+H79ZX18nEN7YQN3cRFNV9EiEiDQDTdcJBoNsbGzIVVEUaaqqYZqm/F8wqMh3qqoSDqtsbm4SsIJB0rqOl8tTLJUpFHzyeZdUOi0/EhCxQTQaJWIYxONxPNcjk84QNaMkE0nKpTJ+wceyLAJRRSGpR8im0uTyLo6TwrZjmNHoaueQgqHrmJEIuq5jmAaJRIJkMomTdMjn81SrNWq1OoVCgYCqKOjhMLqmyQ8ERA2HCYfDWBGNSsqmlYvjJS1sK4qmaWiqRsyO4TgOsVhMKhNKRWSBUCi0gjyCxKppulTVcFPcvW7zcNjh7U6Vuu9iPSpf5ToifZEWIUA8B4QjQzEMubvwxeFYhsF+o8gv8wm/3R7y59M9jnttsk4SVdMk4I8WCoVWCsWpWbb9DBbPdtRk3Crz27tj/v3xhL9djbkcbeNl03LD56jU35tUaNu2PD0Jsm2Z9EQ8Tr9W5KerCf9avuEv5wdMe23cXJaoZT3nWxM5/cIC4kcAnhIs/JTjkEw6lLwci3GPn2+nfHcyYtiuk8tm5f9Evr4E6SJVuk5AhChKIJ1Ok0qlpC+gsXicRCLOTrXI7bjH2V6Hmu/K07QsWwKfIPoXFhBhCkgmk5FQ4ct8RgxZSinDoO4kaKQS5KwotmHIQhdAIcZ4tKdTlwpF/oQ6qdBxsGJxVD2CEVTwNkM0lTCNkEpN1chrOlFRVqb5XOCWZT2DV8DHHApgzvXI+UVMy8ZSFJqKykDRaIdUtlSdphbBEdCoRTqTIZfLSag4zFXriSp/hImQy/UGta0uVjwhFVaCYVqKSiGkUg5rNFSdnB4hHouRzWbxXFe2n/AFIyBgogdd18URCj2PcrWGl8+SsaJUTZOmaZKPGJQiEdpmlG4uzbBZptuoUPR9PK8gGV7BI+B5Ht1Oh3q9vjppJ8l+p8V3ZxM+jHe42K4za1UZVQqcNIpcd6p8mvb56XrKzeEu9XJJ9rDruavLoVj02Wq3abVaUmUhm2Ux3uN/n5f899Ocn+dj7qcD7iY7/Hg24u8XB/x6M+Ef72Z8PRvRrFbwfZ9KtUK5XCYgII1Gg16vJ9eK73My7PHP5RX/ub/gx9Mh73fr3AzqfD3e4eN0yN10yPJol9mgS7NWYzAYcHb2lvF4TEDcf7u7e3z4sOTNmxP6vT5vjg75080lD1dvedtvMSxlGZZcjvrbnB8fMT874eJkxmB7m97ODovbBQ8P33N5eUlAVP14csjnH/7K5dWc8XjC7WLB/d0di/kV/W6Hul9gu1zh7OiIb+4+8vmHz3x7f8/+/j7T2TGfvn9gufzIZDJZXQ4Fv8je6IBGs0WtVmP/4IDpdCrXSqVKPpOhms+z3+tx8dU5y+WS6+trGdnk8Ij5/IbZ7JjhcJeAmFRKKCTnhWgd0YpPl4Uw0UUx2yadSOBls1QrFdpbW2xtdWi3t+j1+oxGI0ajfV6/fk1AjEMxrcQtbZpR2fii2IUfi8XlrSMGlut6iBLz/SKVao1ms0Wn22Vvb8Rkcsh0OuP09JTA2tqaBAqFdixOPJ6Uq2XHSDopMtkc2Vwer+DjF0sSJlLT7W4zGA45PJpyfv4V8/k1i8W7FVCEvbG5iaKE5HwNP80VYzU+YzH7+YoTZVYqV6TCfr8vD0IA379/z/39Pf8HT0zo33I7eMgAAAAASUVORK5CYII=",
+   "palette": {
+    "_type": "sanity.imagePalette",
+    "darkMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#5c322a",
+     "foreground": "#fff",
+     "population": 0.27,
+     "title": "#fff"
+    },
+    "darkVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#65101c",
+     "foreground": "#fff",
+     "population": 0.67,
+     "title": "#fff"
+    },
+    "dominant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#9b6f5b",
+     "foreground": "#fff",
+     "population": 2.96,
+     "title": "#fff"
+    },
+    "lightMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#aab9c3",
+     "foreground": "#000",
+     "population": 0.02,
+     "title": "#fff"
+    },
+    "lightVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#d4988c",
+     "foreground": "#000",
+     "population": 0.01,
+     "title": "#fff"
+    },
+    "muted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#9b6f5b",
+     "foreground": "#fff",
+     "population": 2.96,
+     "title": "#fff"
+    },
+    "vibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#9f112c",
+     "foreground": "#fff",
+     "population": 0.13,
+     "title": "#fff"
+    }
+   },
+   "thumbHash": "CQgGDQJVhqCGeZWnmHGamAeHdHA4"
+  },
+  "mimeType": "image/png",
+  "originalFilename": "xfb_defeat_journey_autumn.png",
+  "path": "images/orlf0i45/production/4a3b7ca3c2b15c704607930c8612b269d8e516c7-2100x2700.png",
+  "sha1hash": "4a3b7ca3c2b15c704607930c8612b269d8e516c7",
+  "size": 7396821,
+  "uploadId": "7edfc51f1618b30f91cf56a411d727ba3a1d6b00",
+  "url": "https://cdn.sanity.io/images/orlf0i45/production/4a3b7ca3c2b15c704607930c8612b269d8e516c7-2100x2700.png"
+ },
+ {
   "_createdAt": "2026-10-06T13:44:00Z",
   "_id": "image-509b1c607a16fa4ca073f4c27204b3d4e4b52c8d-2100x2700-png",
   "_rev": "d9mV0P6innAzkqOAljYGsh",
@@ -9231,6 +9741,88 @@
   "url": "https://cdn.sanity.io/images/orlf0i45/production/63ccbcdfbb92304d5752b5aa32892c0d4a693055-1080x1920.png"
  },
  {
+  "_createdAt": "2026-10-12T22:52:36Z",
+  "_id": "image-6475ae07a2710fb1549dd6099ae3d381e3012e3c-2100x2700-png",
+  "_rev": "w6dxIbU7uqwmxAcfDDTX7Z",
+  "_type": "sanity.imageAsset",
+  "_updatedAt": "2026-10-12T22:52:36Z",
+  "assetId": "6475ae07a2710fb1549dd6099ae3d381e3012e3c",
+  "extension": "png",
+  "metadata": {
+   "_type": "sanity.imageMetadata",
+   "blurHash": "d9B_lG0cr]~C]-AZJ6]:0e-pogIT5j=f$PAW7f#8ODof",
+   "dimensions": {
+    "_type": "sanity.imageDimensions",
+    "aspectRatio": 0.7777777777777778,
+    "height": 2700,
+    "width": 2100
+   },
+   "hasAlpha": true,
+   "isOpaque": true,
+   "lqip": "data:image/png;base64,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",
+   "palette": {
+    "_type": "sanity.imagePalette",
+    "darkMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#482d27",
+     "foreground": "#fff",
+     "population": 0.64,
+     "title": "#fff"
+    },
+    "darkVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#9c0d26",
+     "foreground": "#fff",
+     "population": 1.16,
+     "title": "#fff"
+    },
+    "dominant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#c6051e",
+     "foreground": "#fff",
+     "population": 8.63,
+     "title": "#fff"
+    },
+    "lightMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#d9d3de",
+     "foreground": "#000",
+     "population": 5.34,
+     "title": "#000"
+    },
+    "lightVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#f07d99",
+     "foreground": "#000",
+     "population": 0.13,
+     "title": "#fff"
+    },
+    "muted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#a75d4a",
+     "foreground": "#fff",
+     "population": 0.46,
+     "title": "#fff"
+    },
+    "vibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#c6051e",
+     "foreground": "#fff",
+     "population": 8.63,
+     "title": "#fff"
+    }
+   },
+   "thumbHash": "C0gKFQaAO3eWNYlWiWaYh3QbAKhD"
+  },
+  "mimeType": "image/png",
+  "originalFilename": "xfb_gameday_cct.png",
+  "path": "images/orlf0i45/production/6475ae07a2710fb1549dd6099ae3d381e3012e3c-2100x2700.png",
+  "sha1hash": "6475ae07a2710fb1549dd6099ae3d381e3012e3c",
+  "size": 7922687,
+  "uploadId": "3f7d16de522c4117e623a38923f76004d710045a",
+  "url": "https://cdn.sanity.io/images/orlf0i45/production/6475ae07a2710fb1549dd6099ae3d381e3012e3c-2100x2700.png"
+ },
+ {
   "_createdAt": "2026-10-06T13:45:10Z",
   "_id": "image-649bbe5ac027a47712838f48d2788f47a0210132-1080x1920-png",
   "_rev": "d9mV0P6innAzkqOAljYdIl",
@@ -9311,6 +9903,88 @@
   "size": 3926665,
   "uploadId": "cf71b2fe61432ee1dad26fd28a2a62b032268513",
   "url": "https://cdn.sanity.io/images/orlf0i45/production/649bbe5ac027a47712838f48d2788f47a0210132-1080x1920.png"
+ },
+ {
+  "_createdAt": "2026-10-12T22:57:49Z",
+  "_id": "image-64dccb4c4b3a68946f9b44d0cb1abacbb16aa620-2100x2700-png",
+  "_rev": "w6dxIbU7uqwmxAcfDDWmZd",
+  "_type": "sanity.imageAsset",
+  "_updatedAt": "2026-10-12T22:57:49Z",
+  "assetId": "64dccb4c4b3a68946f9b44d0cb1abacbb16aa620",
+  "extension": "png",
+  "metadata": {
+   "_type": "sanity.imageMetadata",
+   "blurHash": "d196L55R-;?v3U:+AC}t0K9@=J57o}wvx]5700TdVYrr",
+   "dimensions": {
+    "_type": "sanity.imageDimensions",
+    "aspectRatio": 0.7777777777777778,
+    "height": 2700,
+    "width": 2100
+   },
+   "hasAlpha": true,
+   "isOpaque": true,
+   "lqip": "data:image/png;base64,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",
+   "palette": {
+    "_type": "sanity.imagePalette",
+    "darkMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#44222c",
+     "foreground": "#fff",
+     "population": 0.05,
+     "title": "#fff"
+    },
+    "darkVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#450708",
+     "foreground": "#fff",
+     "population": 7.34,
+     "title": "#fff"
+    },
+    "dominant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#450708",
+     "foreground": "#fff",
+     "population": 7.34,
+     "title": "#fff"
+    },
+    "lightMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#b9b2b6",
+     "foreground": "#000",
+     "population": 0.34,
+     "title": "#fff"
+    },
+    "lightVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#db9f9d",
+     "foreground": "#000",
+     "population": 0,
+     "title": "#fff"
+    },
+    "muted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#8a848c",
+     "foreground": "#fff",
+     "population": 0.03,
+     "title": "#fff"
+    },
+    "vibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#b74643",
+     "foreground": "#fff",
+     "population": 6.48,
+     "title": "#fff"
+    }
+   },
+   "thumbHash": "STgGDQSDOoWnBZaFmYF3eYSwRQhr"
+  },
+  "mimeType": "image/png",
+  "originalFilename": "xfb_results_journey_autumnx.png",
+  "path": "images/orlf0i45/production/64dccb4c4b3a68946f9b44d0cb1abacbb16aa620-2100x2700.png",
+  "sha1hash": "64dccb4c4b3a68946f9b44d0cb1abacbb16aa620",
+  "size": 9643618,
+  "uploadId": "1e864cf46319b1d5c4188462c9815fb67055da0e",
+  "url": "https://cdn.sanity.io/images/orlf0i45/production/64dccb4c4b3a68946f9b44d0cb1abacbb16aa620-2100x2700.png"
  },
  {
   "_createdAt": "2026-10-01T23:25:59Z",
@@ -14561,6 +15235,88 @@
   "url": "https://cdn.sanity.io/images/orlf0i45/production/cca00341247709c22ee945ae78c35ae7985d962a-2100x2700.png"
  },
  {
+  "_createdAt": "2026-10-12T23:11:53Z",
+  "_id": "image-cd5e9dc475f8845d95176a8d4e12f5258b426e49-2100x2700-png",
+  "_rev": "NgklD0inJT2CW1AuiJkRqH",
+  "_type": "sanity.imageAsset",
+  "_updatedAt": "2026-10-12T23:11:53Z",
+  "assetId": "cd5e9dc475f8845d95176a8d4e12f5258b426e49",
+  "extension": "png",
+  "metadata": {
+   "_type": "sanity.imageMetadata",
+   "blurHash": "d28DOyGY0f9]00+vAZniK5Ef]nof~qxG-oxF00I:^QxZ",
+   "dimensions": {
+    "_type": "sanity.imageDimensions",
+    "aspectRatio": 0.7777777777777778,
+    "height": 2700,
+    "width": 2100
+   },
+   "hasAlpha": true,
+   "isOpaque": true,
+   "lqip": "data:image/png;base64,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",
+   "palette": {
+    "_type": "sanity.imagePalette",
+    "darkMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#73453e",
+     "foreground": "#fff",
+     "population": 3.58,
+     "title": "#fff"
+    },
+    "darkVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#6c070f",
+     "foreground": "#fff",
+     "population": 2.5,
+     "title": "#fff"
+    },
+    "dominant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#73453e",
+     "foreground": "#fff",
+     "population": 3.58,
+     "title": "#fff"
+    },
+    "lightMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#deb4c4",
+     "foreground": "#000",
+     "population": 0.01,
+     "title": "#fff"
+    },
+    "lightVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#d58c7f",
+     "foreground": "#000",
+     "population": 0.03,
+     "title": "#fff"
+    },
+    "muted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#a4695d",
+     "foreground": "#fff",
+     "population": 2.65,
+     "title": "#fff"
+    },
+    "vibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#c43454",
+     "foreground": "#fff",
+     "population": 0,
+     "title": "#fff"
+    }
+   },
+   "thumbHash": "SCgGDQRHdoKGWpa3qHC5eELAJwV8"
+  },
+  "mimeType": "image/png",
+  "originalFilename": "xfb_victory_journey_autumn2-0.png",
+  "path": "images/orlf0i45/production/cd5e9dc475f8845d95176a8d4e12f5258b426e49-2100x2700.png",
+  "sha1hash": "cd5e9dc475f8845d95176a8d4e12f5258b426e49",
+  "size": 9602862,
+  "uploadId": "6a0c0cdcc337e5e87e2f64f873583709cfb50183",
+  "url": "https://cdn.sanity.io/images/orlf0i45/production/cd5e9dc475f8845d95176a8d4e12f5258b426e49-2100x2700.png"
+ },
+ {
   "_createdAt": "2026-10-02T00:11:46Z",
   "_id": "image-cfd3ebef5c79bb7d3779a25f83b4286afbd74acc-1080x1350-png",
   "_rev": "eCtUu7uoV7G6qeYoE1Epnp",
@@ -16199,6 +16955,88 @@
   "size": 11720031,
   "uploadId": "45ed7327f13ccb437f54aa37c01369334fb55870",
   "url": "https://cdn.sanity.io/images/orlf0i45/production/eba1692e898bc9e7d6286add3d794474d23d49eb-2100x2700.png"
+ },
+ {
+  "_createdAt": "2026-10-12T22:48:25Z",
+  "_id": "image-eef31cffd6fdb9861d5c2372092dc7143ce4dcfd-1920x1080-png",
+  "_rev": "djyvbLBj5jCRKENaFl7RH4",
+  "_type": "sanity.imageAsset",
+  "_updatedAt": "2026-10-12T22:48:25Z",
+  "assetId": "eef31cffd6fdb9861d5c2372092dc7143ce4dcfd",
+  "extension": "png",
+  "metadata": {
+   "_type": "sanity.imageMetadata",
+   "blurHash": "MZJHm@?uIVIUJU.Tx_WAV[be5[wtIrNe%M",
+   "dimensions": {
+    "_type": "sanity.imageDimensions",
+    "aspectRatio": 1.7777777777777777,
+    "height": 1080,
+    "width": 1920
+   },
+   "hasAlpha": true,
+   "isOpaque": true,
+   "lqip": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAALCAYAAAB/Ca1DAAAACXBIWXMAAC4jAAAuIwF4pT92AAADMklEQVQokQXBbVDTBQDA4T9Wd11Zfequ84t98Lq8SyxKjhNM1DzeDnkR5mAjhidzYBu40caQwYBTxtsabQsGOGDpJkOGKDDRSBFQZB47X4jBQkA75TrT6+pDV9mv5xGqb/2H4dZL6gMvcc3/w/nZVcxdHuqabXhGbzCx+Jzx5b/xL//LwMJf2K4uojZ1IpYeISU1nc/3JxGXLiGxsossTxjBen0N28QansATgr/8ycr6bwTmgkxN32RhaZml1adM3l1l/ME6l+ZWabR386Uoi5S4z0jaGcXe6EjiY6JIOihBUteLUN9m46TVhqvfx8O1x/z+xwtWHi2yshbixfNnLP/8EO/5IXr6BnEPDWCqVnM4IYaM6K2Idm4jd1ckB3Z8SMruGGRFJQhVxmK0umK6OtsJL4UIP5hhzGvGP2Dlp/k5QqElerrPUFtXQ4tFj8mQT0XufspSd1MrTqZNkc2JrL1IEqLJy0tAaG0qp81qYuLaOKvLi8ycs+MtiKf9SCJet5PbwXsMD4/R2txMY7USc7mUHn0hF2s13DBXcc9Rw2WjgpaCRFTZUQg+8ymuec+yFl7i1yePCfafZlSeRq/iEN87O/CNjtHnHaTHYsX99XEuqI8yY6nhkc/Js1EXT8+ZCTaVMqzIpD1pO8JoSyUjtgam/BcJ379L+M40gQtnmfR5+ME/gr3NgaasHKOymP5SGderFEx/Y2DBaWbd08rCtzr8mhw84j04vohEOG3JpEWXjKlUittSz82rI8wHA9yfnWKoz4O6RElGZgLH5LE4GuPp/k6Gua4CV7mWH40qBtW5dBxOpkWWhiJHimCo34RW/R4loi0Ycvdgr1Lj67Qy4mjCatCgKsxAqfqYk82baXBGk9+oZ5e8A1G2jrKsTLQZCVTmiSlS1PJJfh+C8sQGSnSvUVr4NmWizegPxXCqIJnOY2n0anJwN0lxuT7F0vs+MpOYLXIPb6Zf4d24Gj7YnkpMXA77sk1skwzxlmgWoUgroKqI4LjuFTTyjZRlbMKYtpUzRfHMmmSEBtSMjezDYI9ix1E9b6RfJiJ1kohYO69+9BUbYxt454Cf1w/eZkPWHf4HsoE6OA8OyU0AAAAASUVORK5CYII=",
+   "palette": {
+    "_type": "sanity.imagePalette",
+    "darkMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#4f372c",
+     "foreground": "#fff",
+     "population": 6.69,
+     "title": "#fff"
+    },
+    "darkVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#0a3886",
+     "foreground": "#fff",
+     "population": 1.6,
+     "title": "#fff"
+    },
+    "dominant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#0652c9",
+     "foreground": "#fff",
+     "population": 6.79,
+     "title": "#fff"
+    },
+    "lightMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#d6a5a1",
+     "foreground": "#000",
+     "population": 1.07,
+     "title": "#fff"
+    },
+    "lightVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#fc84ac",
+     "foreground": "#000",
+     "population": 0,
+     "title": "#fff"
+    },
+    "muted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#ad6f62",
+     "foreground": "#fff",
+     "population": 6.39,
+     "title": "#fff"
+    },
+    "vibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#0652c9",
+     "foreground": "#fff",
+     "population": 6.79,
+     "title": "#fff"
+    }
+   },
+   "thumbHash": "YggKJIhPdGe/dmmEZnt7FHBoBQ=="
+  },
+  "mimeType": "image/png",
+  "originalFilename": "Straty concept thumbnail.png",
+  "path": "images/orlf0i45/production/eef31cffd6fdb9861d5c2372092dc7143ce4dcfd-1920x1080.png",
+  "sha1hash": "eef31cffd6fdb9861d5c2372092dc7143ce4dcfd",
+  "size": 4370232,
+  "uploadId": "ec519a4c924f8be7ba847bed3c4eff8b11d2c1b4",
+  "url": "https://cdn.sanity.io/images/orlf0i45/production/eef31cffd6fdb9861d5c2372092dc7143ce4dcfd-1920x1080.png"
  },
  {
   "_createdAt": "2026-10-01T21:54:33Z",
