@@ -27,7 +27,7 @@ described plainly. "Ozvy" takes plural verbs throughout ("Ozvy připomenou", "Oz
 | Bezpečnost a data | `#data` | Four principles that follow from GDPR, no technical claims |
 | Časté otázky | `#faq` | Six questions |
 | Kontakt | `#kontakt` | Contact card with copyable e-mail and phone |
-| Footer | | Product, cooperation and legal links, company details |
+| Footer | | Statement and e-mail, three link columns, the oversized `ozvy` wordmark, copyright and company details |
 
 The return calculator only multiplies the visitor's inputs (customers × return rate × spend, one
 visit per customer). The defaults (300 customers, 2 500 Kč, 10 %) are labelled as an example and
@@ -73,6 +73,21 @@ of `<body>`:
 
 When final artwork exists, replace `#os-shape`, `#os-body` and the `eyes-*` groups.
 
+## Footer
+
+Modelled on the composition of the Bolt footer the brief referenced (boltapp.com itself was
+blocked by this environment's network policy, so the work followed the supplied screenshot):
+
+- A top row with the brand statement left and the e-mail right. The e-mail sits in a pill that
+  takes the place of Bolt's "Get updates" field; it is a plain `mailto:` link, not a form.
+- Three link columns on the thirds of the width (Ozvy, Spolupráce, Podpora). They link only to
+  sections on this page and to the phone number.
+- The temporary `ozvy` wordmark at display size (Brand White, up to about 310px), centred over a
+  low Dark Gradient 1 glow. It is decorative (`aria-hidden`); swap it for the final logo later.
+- A hairline divider and one quiet row: copyright with company details, and "Zpět nahoru".
+- Phones: the statement, e-mail and pill stack; the columns go two-up; the wordmark scales to
+  about 70% of the screen width.
+
 ## Motion and performance
 
 - One orchestrated moment on load: the months fill in, Oswald pings, and the SMS lands. Every
@@ -91,8 +106,10 @@ All of these are visible on the page and marked with comments in `index.html`:
   (contact card and footer).
 - **Company details** in the footer: "Název společnosti s.r.o., IČO 000 00 000, Ulice 1,
   000 00 Město".
-- **Legal pages** linked from the footer don't exist yet: `obchodni-podminky.html`,
-  `ochrana-osobnich-udaju.html`, `zpracovani-udaju.html`, `cookies.html`.
+- **Legal pages** (Obchodní podmínky, Ochrana osobních údajů, Zásady cookies) don't exist yet,
+  so the footer doesn't link to them. A comment in the footer's bottom row marks where they go.
+- **Social profiles** and a **newsletter** don't exist, so the footer has neither. A comment in
+  the CSS holds the styles for a `.foot__social` list to add under the footer statement.
 - **App mock-up** in "Jak to funguje" uses invented data and says so. Swap it for real
   screenshots when the app exists.
 - **Logo and fonts**: see above.
