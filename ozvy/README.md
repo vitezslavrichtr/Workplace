@@ -20,7 +20,7 @@ described plainly. "Ozvy" takes plural verbs throughout ("Ozvy připomenou", "Oz
 | Hero | `#top` | "Zákazníci zapomínají. Ozvy ne.", a time strip from the March visit to the September SMS, Oswald, the SMS |
 | Jak to funguje | `#jak` | A mock-up of the app's reminder list, then three steps |
 | Pro koho | `#pro-koho` | Tabs per trade: the year's reminder rhythm and a sample SMS |
-| Ukázka SMS | `#ukazka` | The SMS, annotated part by part |
+| Ukázka SMS | `#ukazka` | Five parts of a good reminder, next to a sample conversation: the reminder from the business (grey) and the customer's reply (blue), in the style of iMessage. Hovering a part highlights it in the message |
 | Výhody | `#vyhody` | A to-do list that checks itself off, three benefits |
 | Návratnost | `#navratnost` | A calculator: the visitor's own customers, spend and return rate → estimated revenue |
 | Pilot | `#pilot` | Four steps: call, setup, running, evaluation |
@@ -110,8 +110,11 @@ The copy describes how the service would work. Check these against the real prod
 - Pilot: four steps, evaluated together at the end, length and price agreed per business.
 - Data: Ozvy acts as processor under a data processing agreement, uses data only for reminders,
   deletes or returns it at the end, writes only to the business's own customers, and every
-  message has an opt-out. The sample SMS uses "Odepište STOP", which assumes replies can be
-  received.
+  message has an opt-out.
+- The sample conversation shows the customer replying to the reminder, which assumes replies reach
+  the business. The sample reminder itself has no opt-out line, while point 5 next to it, the
+  data section and the FAQ say every message has one: add a line (for example "Další
+  připomínky nechcete? Odepište STOP.") or adjust those texts.
 - Reminders like these are likely commercial messages under zákon č. 480/2004 Sb. (consent or
   the existing-customer exception, sender identified, a free opt-out in every message). Have the
   final wording and process reviewed.

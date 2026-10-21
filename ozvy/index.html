@@ -59,7 +59,7 @@
     radial-gradient(52% 46% at 92% 6%, rgba(209, 216, 250, .95) 0%, transparent 70%),
     radial-gradient(44% 40% at 4% 98%, rgba(197, 191, 255, .55) 0%, transparent 72%),
     var(--brand-white);
-  /* Light Gradient 3 is drawn in .anatomy, where its height follows the phone. */
+  /* Light Gradient 3 is drawn in .anatomy, where its height follows the conversation. */
 
   --font-display: "Agrandir Narrow", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -403,31 +403,35 @@ p { text-wrap: pretty; }
     var(--brand-white);
 }
 .anatomy__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; margin-top: clamp(40px, 5vw, 64px); }
-.anatomy__phone { order: 2; display: grid; justify-items: center; }
-.phone {
-  width: min(100%, 25rem); justify-self: center; border-radius: 40px; padding: 10px; background: var(--bolt-black);
-  box-shadow: 0 50px 80px -40px rgba(16, 16, 60, .55), 0 0 0 1px rgba(16, 16, 60, .06);
-}
-.phone__screen { border-radius: 31px; background: #fff; overflow: hidden; }
-.phone__bar { display: grid; justify-items: center; gap: 6px; padding: 22px 16px 14px; border-bottom: 1px solid var(--gray-800); }
-.phone__av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--light-purple); color: var(--medium-black); font-weight: 600; font-size: .9375rem; }
-.phone__name { font-weight: 600; font-size: .9375rem; color: var(--bolt-black); }
-.phone__body { padding: 18px 16px 26px; display: grid; gap: 10px; }
-.phone__stamp { text-align: center; font-size: .75rem; color: var(--gray-300); font-weight: 600; }
-.sms { padding: 14px 16px; border-radius: 20px 20px 20px 6px; background: var(--gray-800); color: var(--bolt-black); font-size: 1rem; line-height: 1.55; max-width: 92%; }
-.sms mark { background: transparent; color: inherit; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-color .2s ease, box-shadow .2s ease; }
-.sms .n, .notes .n {
+/* A two-message conversation in the style of iMessage: the reminder, then the customer's reply.
+   Tails are inline SVG, so they work over any background; the shadow is a drop-shadow on the
+   whole bubble, tail included. */
+.anatomy__chat { order: 2; display: grid; justify-items: center; }
+.chat { width: min(100%, 28rem); display: grid; }
+.chat__meta { font-size: var(--text-micro); font-weight: 600; color: var(--gray-300); font-variant-numeric: tabular-nums; }
+.chat__meta--time { margin: 0 0 8px 18px; }
+.chat__meta--read { justify-self: end; margin: 6px 6px 0 0; }
+.msg { position: relative; padding: 13px 18px 14px; border-radius: 22px; font-size: 1.0625rem; line-height: 1.42; overflow-wrap: break-word; }
+.msg__tail { position: absolute; bottom: -2px; width: 24px; height: 28px; fill: currentColor; }
+.msg__text { text-wrap: pretty; }
+.msg--in { justify-self: start; max-width: 90%; background: var(--gray-800); color: var(--bolt-black); border-bottom-left-radius: 8px; filter: drop-shadow(0 1px 1px rgba(16, 16, 60, .05)) drop-shadow(0 14px 22px rgba(16, 16, 60, .1)); }
+.msg--in .msg__tail { left: -10px; color: var(--gray-800); }
+.msg--out { justify-self: end; max-width: 74%; margin-top: 18px; background: var(--mid-blue); color: #fff; border-bottom-right-radius: 8px; filter: drop-shadow(0 14px 22px rgba(0, 108, 255, .22)); }
+.msg--out .msg__tail { right: -10px; color: var(--mid-blue); transform: scaleX(-1); }
+.msg mark { background: transparent; color: inherit; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-color .2s ease, box-shadow .2s ease; }
+.msg__text[data-active="1"] mark[data-n="1"], .msg__text[data-active="2"] mark[data-n="2"], .msg__text[data-active="3"] mark[data-n="3"], .msg__text[data-active="4"] mark[data-n="4"] { background: var(--light-cyan); box-shadow: 0 0 0 3px var(--light-cyan); }
+.notes .n {
   display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin-right: .3em; border-radius: 50%;
   background: var(--bolt-blue); color: var(--brand-white); font-size: .68em; font-weight: 600; vertical-align: .18em; line-height: 1;
 }
-.sms[data-active="1"] mark[data-n="1"], .sms[data-active="2"] mark[data-n="2"], .sms[data-active="3"] mark[data-n="3"], .sms[data-active="4"] mark[data-n="4"], .sms[data-active="5"] mark[data-n="5"] { background: var(--light-cyan); box-shadow: 0 0 0 3px var(--light-cyan); }
 .notes { list-style: none; display: grid; gap: 6px; }
 .note-item { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 14px 16px; border-radius: 18px; transition: background-color .2s ease; cursor: default; }
 .note-item .n { grid-row: span 2; margin-top: .25em; font-size: .8125rem; width: 1.75rem; height: 1.75rem; vertical-align: 0; }
 .note-item b { font-size: 1.0625rem; line-height: 1.35; }
 .note-item p { color: var(--gray-300); font-size: var(--text-small); line-height: 1.5; }
 .note-item.is-active { background: rgba(255, 255, 255, .72); }
-.anatomy__fine { margin-top: 18px; font-size: var(--text-micro); color: var(--gray-200); text-align: center; }
+.anatomy__fine { margin-top: 30px; font-size: var(--text-micro); color: var(--gray-200); text-align: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Day band: benefits ---------- */
 .benefits__grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(32px, 6vw, 96px); align-items: center; margin-top: clamp(40px, 5vw, 64px); }
@@ -545,9 +549,7 @@ p { text-wrap: pretty; }
   .hero__grid { grid-template-columns: minmax(0, 1fr); }
   .hero__copy { padding-block: 24px 0; }
   .stage { max-width: 560px; width: 100%; justify-self: center; }
-  .panel, .anatomy__grid, .benefits__grid, .roi__grid, .faq__grid, .contact__grid { grid-template-columns: minmax(0, 1fr); }
-  .anatomy__phone { order: 0; }
-  .anatomy { --g3-y: 34%; }
+  .panel, .benefits__grid, .roi__grid, .faq__grid, .contact__grid { grid-template-columns: minmax(0, 1fr); }
   .app__body { grid-template-columns: minmax(0, 1fr); }
   .app__side { display: none; }
   .steps { grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -556,6 +558,11 @@ p { text-wrap: pretty; }
   .faq__head { position: static; }
   .foot__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .foot__about { grid-column: 1 / -1; }
+}
+@media (width <= 860px) {
+  .anatomy__grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .anatomy { --g3-y: 82%; }
+  .chat { width: min(100%, 30rem); }
 }
 @media (width <= 680px) {
   .row { grid-template-columns: minmax(0, 1fr) auto 6.8rem; }
@@ -567,6 +574,9 @@ p { text-wrap: pretty; }
   .app__filter { display: none; }
 }
 @media (width <= 620px) {
+  .msg { font-size: 1rem; padding: 12px 16px 13px; }
+  .msg--in { max-width: 94%; }
+  .msg--out { max-width: 84%; }
   .task { grid-template-columns: auto 1fr; }
   .task__tag { display: none; }
   .hero__actions .btn { flex: 1 1 auto; }
@@ -880,18 +890,18 @@ p { text-wrap: pretty; }
         <p class="lead">Krátká a&nbsp;srozumitelná připomínka od firmy, kterou zákazník zná. Každá část zprávy má svůj účel.</p>
       </div>
       <div class="anatomy__grid">
-        <div class="anatomy__phone">
-          <div class="phone" aria-label="Ilustrační ukázka SMS" role="group">
-            <div class="phone__screen">
-              <div class="phone__bar">
-                <span class="phone__av" aria-hidden="true">AN</span>
-                <span class="phone__name">Autoservis Novák</span>
-              </div>
-              <div class="phone__body">
-                <p class="phone__stamp">Dnes 9:00</p>
-                <p class="sms" id="sms"><mark data-n="1"><span class="n" aria-hidden="true">1</span>Dobrý den, pane Dvořáku,</mark> <mark data-n="2"><span class="n" aria-hidden="true">2</span>od servisu vaší Octavie uběhlo půl roku.</mark> <mark data-n="3"><span class="n" aria-hidden="true">3</span>Nechcete se před zimou stavit na kontrolu?</mark> <mark data-n="4"><span class="n" aria-hidden="true">4</span>Ozvěte se nám. Autoservis Novák.</mark> <mark data-n="5"><span class="n" aria-hidden="true">5</span>Další připomínky nechcete? Odepište STOP.</mark></p>
-              </div>
+        <div class="anatomy__chat">
+          <div class="chat" role="group" aria-label="Ilustrační ukázka konverzace">
+            <p class="chat__meta chat__meta--time">Dnes 9:00</p>
+            <div class="msg msg--in">
+              <p class="msg__text" id="sms"><span class="sr-only">Autoservis Novák píše: </span><mark data-n="1">Dobrý den, pane Dvořáku,</mark><br><mark data-n="2">od vaší poslední servisní prohlídky uplynulo 6&nbsp;měsíců.</mark> <mark data-n="3">Nechcete se objednat na další&nbsp;kontrolu?</mark><br><mark data-n="4">Rádi vám nabídneme termín, který vám bude&nbsp;vyhovovat.<br>Autoservis Novák</mark></p>
+              <svg class="msg__tail" viewBox="0 0 24 28" aria-hidden="true" focusable="false"><path d="M10 0V13C10 20.5 6.2 25.4 0 28C6.6 28.5 12.2 26.6 15.6 23.4C17.6 25.2 20.6 26 24 26V0Z"/></svg>
             </div>
+            <div class="msg msg--out">
+              <p class="msg__text"><span class="sr-only">Zákazník odpovídá: </span>Dobrý den,<br>ano, rád bych se objednal. Jaké máte volné&nbsp;termíny?</p>
+              <svg class="msg__tail" viewBox="0 0 24 28" aria-hidden="true" focusable="false"><path d="M10 0V13C10 20.5 6.2 25.4 0 28C6.6 28.5 12.2 26.6 15.6 23.4C17.6 25.2 20.6 26 24 26V0Z"/></svg>
+            </div>
+            <p class="chat__meta chat__meta--read">Přečteno 9:02</p>
           </div>
           <p class="anatomy__fine">Ilustrační ukázka. Firma i&nbsp;zákazník jsou vymyšlení.</p>
         </div>
