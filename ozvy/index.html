@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Ozvy</title>
-<meta name="description" content="Ozvy pošle vašim zákazníkům SMS ve chvíli, kdy je čas přijít znovu. Na servis, na střih nebo na kontrolu. Automaticky.">
+<meta name="description" content="Ozvy připomenou vašim zákazníkům, že je čas vrátit se na servis, kontrolu nebo další návštěvu. Automaticky a vaším jménem.">
 <meta name="theme-color" content="#020A18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 440 380'%3E%3Cpath d='M200 0C262 0 300 40 322 86C380 96 401 140 401 190C401 290 340 340 246 340H154C60 340-1 290-1 190C-1 140 20 96 78 86C100 40 138 0 200 0Z' fill='%2310103C' stroke='%23B688FF' stroke-width='22'/%3E%3Cellipse cx='164' cy='214' rx='26' ry='46' fill='%23F8F6FE'/%3E%3Cellipse cx='236' cy='214' rx='26' ry='46' fill='%23F8F6FE'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,8 +22,8 @@
 @font-face { font-family: "Agrandir Narrow"; font-weight: 700; font-display: swap; src: local("Agrandir Narrow Bold"), local("AgrandirNarrow-Bold"); }
 
 /* ---------- Tokens ----------
-   Layout: one customer's year, top to bottom. Night bands show what Ozvy does in the background,
-   day bands show what the business owner sees. Left-aligned editorial type on a 1200px wrap. */
+   Layout: night bands show what Ozvy does in the background, day bands show what the business
+   owner sees and decides. Left-aligned editorial type on a 1200px wrap. */
 :root {
   /* Primary palette (Brand Guidelines §3) */
   --bolt-black: #020A18;
@@ -66,8 +66,8 @@
   --display-stretch: 90%;
 
   --text-hero: clamp(3.1rem, 1.85rem + 5.3vw, 6.6rem);
-  --text-h2: clamp(2.3rem, 1.55rem + 3.1vw, 4.4rem);
-  --text-h3: clamp(1.45rem, 1.2rem + .9vw, 1.95rem);
+  --text-h2: clamp(2rem, 1.45rem + 2.3vw, 3.5rem);
+  --text-h3: clamp(1.3rem, 1.15rem + .6vw, 1.65rem);
   --text-lead: clamp(1.125rem, 1.05rem + .32vw, 1.3rem);
   --text-body: 1.0625rem;
   --text-small: .9375rem;
@@ -75,8 +75,9 @@
 
   --gutter: clamp(16px, 4.5vw, 56px);
   --wrap: 1200px;
-  --band-y: clamp(80px, 9.5vw, 136px);
+  --band-y: clamp(72px, 8.5vw, 120px);
   --r-tile: 28px;
+  --r-card: 20px;
   --r-bubble: 22px;
 
   --ease-out: cubic-bezier(.23, 1, .32, 1);
@@ -104,7 +105,7 @@ body {
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--bolt-black); }
 a { color: inherit; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 svg { display: block; }
 strong, b { font-weight: 600; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
@@ -126,6 +127,7 @@ strong, b { font-weight: 600; }
 .band { position: relative; padding-block: var(--band-y); }
 .night { color: var(--brand-white); }
 .day { color: var(--bolt-black); background: var(--brand-white); }
+.day + .day { padding-top: calc(var(--band-y) * .4); }
 
 /* ---------- Type ---------- */
 .display {
@@ -133,18 +135,22 @@ strong, b { font-weight: 600; }
   font-stretch: var(--display-stretch);
   font-weight: 700;
   letter-spacing: -.018em;
-  line-height: .95;
+  line-height: .98;
   text-wrap: balance;
 }
 .h-hero { font-size: var(--text-hero); line-height: .92; letter-spacing: -.024em; }
 .h2 { font-size: var(--text-h2); }
-.h3 { font-size: var(--text-h3); line-height: 1.04; letter-spacing: -.012em; }
+.h3 { font-size: var(--text-h3); line-height: 1.1; letter-spacing: -.01em; }
 .subline { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 500; letter-spacing: -.01em; }
 .lead { font-size: var(--text-lead); line-height: 1.5; text-wrap: pretty; }
 .night .lead { color: var(--gray-600); }
 .day .lead { color: var(--gray-300); }
 .hl-night { color: var(--cyan); }
 p { text-wrap: pretty; }
+.head { display: grid; gap: 18px; max-width: 46rem; }
+.caption { font-size: var(--text-micro); }
+.day .caption { color: var(--gray-300); }
+.night .caption { color: var(--gray-600); }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -152,21 +158,22 @@ p { text-wrap: pretty; }
   min-height: 52px; padding: 0 26px; border-radius: 999px;
   font-size: 1rem; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap;
   transition: transform .16s var(--ease-out), background-color .2s ease, color .2s ease, box-shadow .2s ease;
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .btn:active { transform: scale(.97); }
-.btn--cyan { background: var(--cyan); color: var(--bolt-black); box-shadow: 0 0 0 0 rgba(104, 216, 252, 0); }
+.btn--cyan { background: var(--cyan); color: var(--bolt-black); }
+.btn--blue { background: var(--bolt-blue); color: var(--brand-white); }
 .btn--ghost { color: var(--brand-white); box-shadow: inset 0 0 0 1.5px rgba(248, 246, 254, .28); }
 .btn--sm { min-height: 42px; padding: 0 18px; font-size: .9375rem; }
 @media (hover: hover) and (pointer: fine) {
   .btn--cyan:hover { background: var(--light-cyan); box-shadow: 0 10px 34px -10px rgba(104, 216, 252, .7); }
+  .btn--blue:hover { background: #2a52f0; box-shadow: 0 10px 30px -12px rgba(19, 62, 227, .8); }
   .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px rgba(248, 246, 254, .7); }
 }
 
 /* ---------- Navigation ---------- */
 .nav {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
-  transition: background-color .3s ease, color .3s ease, box-shadow .3s ease;
+  transition: color .3s ease, box-shadow .3s ease;
 }
 .nav::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
@@ -176,7 +183,7 @@ p { text-wrap: pretty; }
 }
 .nav.is-stuck::before { opacity: 1; }
 .nav[data-tone="day"] { color: var(--bolt-black); }
-.nav[data-tone="day"]::before { background: rgba(248, 246, 254, .78); }
+.nav[data-tone="day"]::before { background: rgba(248, 246, 254, .8); }
 .nav[data-tone="day"].is-stuck { box-shadow: 0 1px 0 rgba(16, 16, 60, .08); }
 .nav__inner { display: flex; align-items: center; gap: 24px; min-height: 72px; }
 /* Temporary wordmark: the final Ozvy logo is not designed yet. Swap this element for the logo. */
@@ -186,9 +193,9 @@ p { text-wrap: pretty; }
   color: var(--brand-white); padding-block: 8px 11px; transition: color .3s ease;
 }
 .nav[data-tone="day"] .wordmark { color: var(--bolt-blue); }
-.nav__links { display: flex; gap: 4px; list-style: none; }
+.nav__links { display: flex; gap: 2px; list-style: none; }
 .nav__links a {
-  display: block; padding: 10px 14px; border-radius: 999px; font-size: .9375rem; font-weight: 600;
+  display: block; padding: 10px 13px; border-radius: 999px; font-size: .9375rem; font-weight: 600;
   text-decoration: none; opacity: .82; transition: opacity .2s ease, background-color .2s ease;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -201,7 +208,7 @@ p { text-wrap: pretty; }
 .nav__menu-btn span + span { margin-top: 5px; }
 .nav__menu-btn[aria-expanded="true"] span:first-child { transform: translateY(3.5px) rotate(45deg); }
 .nav__menu-btn[aria-expanded="true"] span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
-@media (width <= 760px) {
+@media (width <= 1020px) {
   .nav__inner { gap: 12px; min-height: 64px; }
   .nav__cta { margin-left: auto; }
   .nav__menu-btn { display: grid; order: 3; margin: 0 -10px 0 -4px; }
@@ -216,8 +223,8 @@ p { text-wrap: pretty; }
   .nav__links a { padding: 14px 4px; font-size: 1.125rem; opacity: 1; border-radius: 0; }
   .nav__links li + li a { box-shadow: inset 0 1px 0 rgba(182, 187, 207, .18); }
 }
-@media (width > 760px) { .nav__panel { display: contents; } .nav__panel[hidden] { display: contents; } .nav__panel > nav { margin-left: auto; } }
-@media (width <= 760px) { html:not(.js) .nav__menu-btn, html:not(.js) .nav__panel { display: none; } }
+@media (width > 1020px) { .nav__panel { display: contents; } .nav__panel[hidden] { display: contents; } .nav__panel > nav { margin-left: auto; } }
+@media (width <= 1020px) { html:not(.js) .nav__menu-btn, html:not(.js) .nav__panel { display: none; } }
 
 /* ---------- Oswald ----------
    Body and face are separate layers: blinks and mood changes repaint only the small face SVG,
@@ -247,12 +254,11 @@ p { text-wrap: pretty; }
 .oswald[data-mood="thinking"] { --m-thinking: 1; }
 .oswald[data-mood="tired"] { --m-tired: 1; }
 .oswald[data-mood="wink"] { --m-wink: 1; }
-.on-light { --os-halo: .28; --os-floor: .5; }
 
 /* Echo: Oswald's own outline, sent outwards when he "speaks" (ozvěna = echo). */
 .echo { position: absolute; inset: 0; pointer-events: none; }
 .echo svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; }
-.echo use { fill: none; stroke: var(--echo, var(--purple)); stroke-width: 5; }
+.echo use { fill: none; stroke: var(--echo, var(--cyan)); stroke-width: 5; }
 .is-pinging .echo svg { animation: echo 1.9s var(--ease-out) both; }
 .is-pinging .echo svg:nth-child(2) { animation-delay: .22s; }
 .is-pinging .echo svg:nth-child(3) { animation-delay: .44s; }
@@ -274,7 +280,7 @@ p { text-wrap: pretty; }
 .stage__os { grid-area: os; position: relative; z-index: 1; margin-right: -2cqi; }
 .stage__os .oswald { --os-w: min(80cqi, 500px); }
 .stage__glow { position: absolute; inset: 18% -10% -6% 4%; background: radial-gradient(50% 50% at 50% 55%, rgba(67, 34, 170, .55), transparent 70%); pointer-events: none; }
-.oswald-btn { position: relative; display: block; border-radius: 40%; -webkit-tap-highlight-color: transparent; }
+.oswald-btn { position: relative; display: block; border-radius: 40%; }
 .oswald-btn:focus-visible { outline-offset: -12%; }
 
 /* An incoming SMS, styled like a phone notification. */
@@ -313,58 +319,50 @@ p { text-wrap: pretty; }
 @keyframes month-on { from { color: var(--gray-300); } }
 @keyframes note-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
 
-/* ---------- Day band: why and how ---------- */
-.day--soft { background: var(--grad-light-1); }
-.insight { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(24px, 5vw, 80px); align-items: end; }
-.insight__text { display: grid; gap: 28px; max-width: 54rem; }
-.insight__statement { font-size: clamp(1.9rem, 1.3rem + 2.5vw, 3.5rem); line-height: 1.04; text-wrap: balance; }
-.insight__statement span { display: block; color: var(--bolt-blue); }
-.insight__text .lead { max-width: 38rem; }
-.insight .oswald { --os-w: clamp(120px, 16vw, 200px); }
-
-.steps-head { display: grid; gap: 18px; margin-top: clamp(96px, 13vw, 180px); max-width: 44rem; }
-.steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.6vw, 36px); margin-top: clamp(40px, 5vw, 64px); position: relative; }
-.step { display: flex; flex-direction: column; gap: 14px; }
-.step__art { position: relative; aspect-ratio: 5 / 4; border-radius: var(--r-tile); overflow: hidden; margin-bottom: 10px; display: grid; place-items: center; }
-.step__n { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; font-size: 1.15rem; line-height: 1; color: var(--bolt-blue); display: flex; align-items: center; gap: 10px; }
-.step__n b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--bolt-blue); color: var(--brand-white); font-weight: 700; font-size: 1.05rem; }
-.step > p:last-child { color: var(--gray-300); max-width: 30rem; }
-
-.art--list { background: #fff; box-shadow: 0 1px 0 rgba(16, 16, 60, .04), 0 24px 48px -32px rgba(16, 16, 60, .35); }
-.people { list-style: none; width: 84%; display: grid; gap: 10px; }
-.person { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--gray-950); }
-.person__av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: .8125rem; font-weight: 600; color: var(--medium-black); }
-.person__name { font-size: .9375rem; font-weight: 600; line-height: 1.25; min-width: 0; }
-.person__name small { display: block; font-size: .8125rem; font-weight: 500; color: var(--gray-300); }
-.person__when { font-size: .75rem; font-weight: 600; color: var(--gray-300); white-space: nowrap; }
-
-.art--night { background: var(--grad-dark-1); }
-.art--night .oswald { --os-w: 64%; }
-.art--night .chip { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); }
-.chip {
-  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px; border-radius: 999px;
-  background: rgba(248, 246, 254, .1); color: var(--brand-white); font-size: .8125rem; font-weight: 600; white-space: nowrap;
-  box-shadow: inset 0 0 0 1px rgba(248, 246, 254, .16);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+/* ---------- How it works: the app, then three steps ---------- */
+.how { background: var(--grad-light-1); }
+.app {
+  margin-top: clamp(40px, 5vw, 64px); border-radius: var(--r-card); background: #fff; overflow: hidden;
+  box-shadow: 0 1px 0 rgba(16, 16, 60, .05), 0 0 0 1px rgba(16, 16, 60, .06), 0 50px 90px -50px rgba(16, 16, 60, .5);
+  font-size: .875rem; color: var(--bolt-black);
 }
-.chip svg { color: var(--cyan); }
+.app__bar { display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 18px; border-bottom: 1px solid var(--gray-800); }
+.app__dots { display: flex; gap: 6px; }
+.app__dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--gray-700); }
+.app__brand { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; font-size: 1.2rem; letter-spacing: -.03em; color: var(--bolt-blue); }
+.app__org { margin-left: auto; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.app__org i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--light-purple); color: var(--medium-black); font-style: normal; font-size: .75rem; }
+.app__body { display: grid; grid-template-columns: 200px minmax(0, 1fr); }
+.app__side { padding: 18px 12px; background: var(--gray-950); border-right: 1px solid var(--gray-800); display: grid; gap: 2px; align-content: start; list-style: none; }
+.app__side li { padding: 9px 12px; border-radius: 10px; color: var(--gray-300); font-weight: 600; }
+.app__side .is-on { background: rgba(19, 62, 227, .09); color: var(--bolt-blue); }
+.app__main { padding: clamp(18px, 2.4vw, 28px); display: grid; gap: 20px; min-width: 0; }
+.app__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.app__title { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; font-size: 1.45rem; letter-spacing: -.015em; }
+.app__filter { padding: 7px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--gray-700); font-weight: 600; color: var(--gray-300); white-space: nowrap; }
+.app__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stat { padding: 14px 16px; border-radius: 14px; background: var(--gray-950); }
+.stat b { display: block; font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: 1.7rem; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--gray-300); font-size: .8125rem; font-weight: 600; }
+.rows { display: grid; }
+.row { display: grid; grid-template-columns: 1.3fr 1.1fr .9fr .9fr 7.5rem; gap: 12px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--gray-900); font-variant-numeric: tabular-nums; }
+.row--head { padding-top: 0; color: var(--gray-300); font-size: .75rem; font-weight: 600; border-bottom-color: var(--gray-800); }
+.row b { font-weight: 600; }
+.row small { display: none; color: var(--gray-300); font-size: .75rem; }
+.row > span:not(:first-child) { color: var(--gray-200); }
+.state { justify-self: start; padding: 4px 10px; border-radius: 999px; font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.state--plan { background: var(--gray-900); color: var(--gray-200); }
+.state--sent { background: rgba(19, 62, 227, .1); color: var(--bolt-blue); }
+.state--out { box-shadow: inset 0 0 0 1px var(--gray-700); color: var(--gray-300); }
+.app-caption { margin-top: 14px; }
 
-.art--diary { background: #fff; box-shadow: 0 1px 0 rgba(16, 16, 60, .04), 0 24px 48px -32px rgba(16, 16, 60, .35); }
-.diary { width: 84%; display: grid; gap: 8px; }
-.diary__day { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px; font-size: .8125rem; font-weight: 600; color: var(--gray-300); }
-.diary__day b { font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: 1.35rem; color: var(--bolt-black); letter-spacing: -.01em; }
-.slot { display: grid; grid-template-columns: 3.2em 1fr; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; font-size: .875rem; line-height: 1.3; background: var(--gray-950); color: var(--gray-300); font-variant-numeric: tabular-nums; }
-.slot span:last-child { font-weight: 600; }
-.slot--booked { background: var(--bolt-blue); color: var(--brand-white); }
-.slot--booked small { display: block; font-weight: 500; opacity: .8; font-size: .75rem; }
-
-.loop { margin-top: 28px; display: flex; align-items: center; gap: 14px; color: var(--gray-300); font-size: var(--text-small); }
-.loop svg { flex: none; color: var(--bolt-blue); }
-.loop__line { flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--light-purple), var(--light-blue)); }
+.steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 44px); margin-top: clamp(48px, 6vw, 72px); }
+.step { display: grid; gap: 12px; align-content: start; }
+.step__n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--bolt-blue); color: var(--brand-white); font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; font-size: 1.05rem; line-height: 1; }
+.step p { color: var(--gray-300); max-width: 30rem; }
 
 /* ---------- Night band: rhythm by trade ---------- */
 .rhythm { background: radial-gradient(60% 70% at 100% 0%, rgba(0, 60, 211, .35), transparent 70%), radial-gradient(50% 60% at 0% 100%, rgba(67, 34, 170, .35), transparent 70%), var(--bolt-black); }
-.rhythm__head { display: grid; gap: 18px; max-width: 46rem; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(36px, 4vw, 52px); }
 .tab {
   padding: 11px 20px; border-radius: 999px; font-size: .9375rem; font-weight: 600; color: var(--gray-600);
@@ -376,7 +374,7 @@ p { text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) { .tab[aria-selected="false"]:hover { color: var(--brand-white); box-shadow: inset 0 0 0 1.5px rgba(182, 187, 207, .5); } }
 .panel { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: stretch; }
 .panel__year { border-radius: var(--r-tile); padding: clamp(22px, 3vw, 36px); background: rgba(16, 16, 60, .72); box-shadow: inset 0 0 0 1px rgba(182, 187, 207, .1); display: grid; gap: 28px; align-content: space-between; min-width: 0; }
-.panel__rule { font-size: var(--text-h3); line-height: 1.12; color: var(--brand-white); }
+.panel__rule { font-size: var(--text-h3); line-height: 1.15; color: var(--brand-white); }
 .year { container-type: inline-size; position: relative; padding-top: 40px; }
 .year__line { height: 2px; border-radius: 2px; background: rgba(182, 187, 207, .2); }
 .year__months { display: grid; grid-template-columns: repeat(12, 1fr); list-style: none; margin-top: 12px; text-align: center; font-size: .75rem; font-weight: 600; color: var(--gray-500); }
@@ -390,8 +388,6 @@ p { text-wrap: pretty; }
 .dot::before { content: ""; position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 0 5px rgba(104, 216, 252, .16), 0 0 18px rgba(104, 216, 252, .7); }
 .dot span { position: absolute; bottom: 14px; left: 0; transform: translateX(-50%); font-size: .75rem; font-weight: 600; color: var(--cyan); white-space: nowrap; }
 .panel__sms { position: relative; border-radius: var(--r-tile); padding: clamp(22px, 3vw, 32px); background: var(--grad-dark-2); display: grid; align-content: space-between; gap: 20px; overflow: hidden; min-width: 0; }
-.panel__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.panel__top .oswald { --os-w: clamp(76px, 8vw, 104px); margin: -6px -6px -18px 0; }
 .panel__label { font-size: var(--text-micro); font-weight: 600; color: rgba(248, 246, 254, .78); }
 .bubble { position: relative; max-width: 22rem; padding: 14px 16px; border-radius: 20px 20px 20px 6px; background: var(--brand-white); color: var(--bolt-black); font-size: var(--text-small); line-height: 1.45; box-shadow: 0 20px 40px -24px rgba(2, 10, 24, .8); }
 .bubble__from { display: block; margin-bottom: 4px; font-size: var(--text-micro); font-weight: 600; color: var(--bolt-blue); }
@@ -408,8 +404,6 @@ p { text-wrap: pretty; }
 }
 .anatomy__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; margin-top: clamp(40px, 5vw, 64px); }
 .anatomy__phone { order: 2; display: grid; justify-items: center; }
-.anatomy__phone .anatomy__fine { padding-left: 0; text-align: center; }
-.anatomy__head { display: grid; gap: 18px; max-width: 44rem; }
 .phone {
   width: min(100%, 25rem); justify-self: center; border-radius: 40px; padding: 10px; background: var(--bolt-black);
   box-shadow: 0 50px 80px -40px rgba(16, 16, 60, .55), 0 0 0 1px rgba(16, 16, 60, .06);
@@ -427,19 +421,17 @@ p { text-wrap: pretty; }
   background: var(--bolt-blue); color: var(--brand-white); font-size: .68em; font-weight: 600; vertical-align: .18em; line-height: 1;
 }
 .sms[data-active="1"] mark[data-n="1"], .sms[data-active="2"] mark[data-n="2"], .sms[data-active="3"] mark[data-n="3"], .sms[data-active="4"] mark[data-n="4"], .sms[data-active="5"] mark[data-n="5"] { background: var(--light-cyan); box-shadow: 0 0 0 3px var(--light-cyan); }
-.notes { list-style: none; display: grid; gap: 6px; counter-reset: n; }
+.notes { list-style: none; display: grid; gap: 6px; }
 .note-item { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 14px 16px; border-radius: 18px; transition: background-color .2s ease; cursor: default; }
 .note-item .n { grid-row: span 2; margin-top: .25em; font-size: .8125rem; width: 1.75rem; height: 1.75rem; vertical-align: 0; }
 .note-item b { font-size: 1.0625rem; line-height: 1.35; }
 .note-item p { color: var(--gray-300); font-size: var(--text-small); line-height: 1.5; }
 .note-item.is-active { background: rgba(255, 255, 255, .72); }
-.anatomy__fine { margin-top: 18px; font-size: var(--text-micro); color: var(--gray-200); padding-left: 16px; }
+.anatomy__fine { margin-top: 18px; font-size: var(--text-micro); color: var(--gray-200); text-align: center; }
 
 /* ---------- Day band: benefits ---------- */
-.benefits { background: var(--brand-white); }
-.anatomy + .benefits { padding-top: calc(var(--band-y) * .35); }
-.benefits__grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(32px, 6vw, 96px); align-items: start; margin-top: clamp(40px, 5vw, 64px); }
-.todo { border-radius: var(--r-tile); background: #fff; padding: clamp(22px, 3vw, 32px); box-shadow: 0 1px 0 rgba(16, 16, 60, .04), 0 40px 70px -46px rgba(16, 16, 60, .45); position: relative; }
+.benefits__grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(32px, 6vw, 96px); align-items: center; margin-top: clamp(40px, 5vw, 64px); }
+.todo { border-radius: var(--r-tile); background: #fff; padding: clamp(22px, 3vw, 32px); box-shadow: 0 1px 0 rgba(16, 16, 60, .04), 0 40px 70px -46px rgba(16, 16, 60, .45); }
 .todo__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--gray-800); }
 .todo__title { font-size: 1.35rem; }
 .todo__count { font-size: var(--text-micro); font-weight: 600; color: var(--gray-300); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -455,54 +447,135 @@ p { text-wrap: pretty; }
 .task.is-done .task__box path { stroke-dashoffset: 0; }
 .task.is-done .task__what b { color: var(--gray-300); text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--gray-500); }
 .task.is-done .task__tag { opacity: 1; transform: none; }
-.todo__foot { display: flex; align-items: center; gap: 12px; padding-top: 16px; font-size: var(--text-small); color: var(--gray-300); min-height: 64px; }
-.todo__foot .oswald { --os-w: 64px; margin: -8px 0 -10px -6px; }
-.gains { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 3.4vw, 44px) clamp(20px, 3vw, 40px); }
-.gain { display: grid; gap: 10px; align-content: start; }
-.gain .h3 { font-size: clamp(1.35rem, 1.15rem + .55vw, 1.65rem); }
-.gain svg { color: var(--bolt-blue); }
-.gain p { color: var(--gray-300); }
+.todo__foot { display: flex; align-items: center; gap: 10px; padding-top: 16px; font-size: var(--text-small); color: var(--gray-300); }
+.todo__foot svg { flex: none; color: var(--gray-500); transition: color .25s ease; }
+.todo.is-finished .todo__foot svg { color: var(--bolt-blue); }
+.gains { list-style: none; display: grid; gap: clamp(28px, 3.4vw, 40px); }
+.gain { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: start; }
+.gain svg { grid-row: span 2; margin-top: 4px; color: var(--bolt-blue); }
+.gain p { color: var(--gray-300); max-width: 32rem; }
 
-/* ---------- Night band: next step ---------- */
-.cta { background: var(--grad-dark-1); overflow: clip; text-align: center; }
-.cta__inner { display: grid; justify-items: center; gap: 26px; }
-.cta .oswald { --os-w: clamp(180px, 24vw, 280px); margin-bottom: 6px; }
-.cta .lead { max-width: 36rem; }
-.cta__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 6px; }
+/* ---------- Night band: return on investment ---------- */
+.roi { background: radial-gradient(60% 80% at 0% 0%, rgba(19, 62, 227, .32), transparent 70%), var(--medium-black); }
+.roi__grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.calc { border-radius: var(--r-tile); padding: clamp(22px, 3vw, 36px); background: rgba(2, 10, 24, .55); box-shadow: inset 0 0 0 1px rgba(182, 187, 207, .14); display: grid; gap: 26px; }
+.field { display: grid; gap: 10px; }
+.field__top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.field label { font-weight: 600; color: var(--brand-white); }
+.field output { font-weight: 600; color: var(--cyan); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.range { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; border-radius: 999px; }
+.range::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--cyan) var(--p, 50%), rgba(182, 187, 207, .22) var(--p, 50%)); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--brand-white); box-shadow: 0 0 0 5px rgba(104, 216, 252, .3); }
+.range::-moz-range-track { height: 6px; border-radius: 6px; background: rgba(182, 187, 207, .22); }
+.range::-moz-range-progress { height: 6px; border-radius: 6px; background: var(--cyan); }
+.range::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--brand-white); box-shadow: 0 0 0 5px rgba(104, 216, 252, .3); }
+.calc__result { padding-top: 22px; border-top: 1px solid rgba(182, 187, 207, .16); display: grid; gap: 6px; }
+.calc__result span { font-size: var(--text-small); color: var(--gray-600); }
+.calc__sum { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; font-size: clamp(2.4rem, 1.8rem + 2.4vw, 3.6rem); line-height: 1; letter-spacing: -.02em; color: var(--cyan); font-variant-numeric: tabular-nums; }
+
+/* ---------- Day band: pilot ---------- */
+.pilot__steps { --pgap: clamp(20px, 2.6vw, 36px); list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--pgap); margin-top: clamp(40px, 5vw, 64px); }
+.pilot__step:not(:last-child)::after { content: ""; position: absolute; left: 46px; right: calc(-1 * var(--pgap) + 12px); top: 17px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--light-purple), var(--light-blue)); }
+.pilot__step { position: relative; display: grid; gap: 12px; align-content: start; }
+.pilot__step p { color: var(--gray-300); }
+.pilot__foot { margin-top: clamp(36px, 4vw, 52px); display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding: 22px 26px; border-radius: var(--r-card); background: var(--gray-950); box-shadow: inset 0 0 0 1px var(--gray-800); }
+.pilot__foot p { color: var(--gray-300); flex: 1 1 18rem; }
+
+/* ---------- Night band: security and data ---------- */
+.data { background: var(--bolt-black); box-shadow: inset 0 1px 0 rgba(182, 187, 207, .08); }
+.rules { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: clamp(40px, 5vw, 56px); }
+.rule { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 6px 18px; padding: clamp(20px, 2.6vw, 28px); border-radius: var(--r-card); background: rgba(16, 16, 60, .6); box-shadow: inset 0 0 0 1px rgba(182, 187, 207, .1); }
+.rule__icon { grid-row: span 2; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(104, 216, 252, .1); color: var(--cyan); }
+.rule p { color: var(--gray-600); }
+
+/* ---------- Day band: FAQ ---------- */
+.faq__grid { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+.faq__head { position: sticky; top: 104px; display: grid; gap: 18px; }
+.qa { border-bottom: 1px solid var(--gray-800); }
+.qa:first-child { border-top: 1px solid var(--gray-800); }
+.qa summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; cursor: pointer; list-style: none; font-weight: 600; font-size: 1.0625rem; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary i { flex: none; position: relative; width: 28px; height: 28px; border-radius: 50%; background: var(--gray-950); box-shadow: inset 0 0 0 1px var(--gray-800); }
+.qa summary i::before, .qa summary i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; border-radius: 2px; background: var(--bolt-blue); transition: transform .25s var(--ease-out); }
+.qa summary i::after { transform: rotate(90deg); }
+.qa[open] summary i::after { transform: rotate(0deg); }
+.qa p { padding: 0 48px 22px 0; color: var(--gray-300); max-width: 40rem; }
+@media (hover: hover) and (pointer: fine) { .qa summary:hover { color: var(--bolt-blue); } }
+
+/* ---------- Night band: contact ---------- */
+.contact { background: var(--grad-dark-1); overflow: clip; }
+.contact__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.contact__text { display: grid; gap: 24px; justify-items: start; }
+.contact .oswald { --os-w: clamp(140px, 15vw, 190px); margin-bottom: -4px; }
+.card {
+  border-radius: var(--r-tile); padding: clamp(22px, 3vw, 34px); background: rgba(248, 246, 254, .97); color: var(--bolt-black);
+  box-shadow: 0 40px 80px -40px rgba(2, 10, 24, .9); display: grid; gap: 22px;
+}
+.card__label { font-size: var(--text-micro); font-weight: 600; color: var(--gray-300); }
+.person { display: flex; align-items: center; gap: 14px; }
+.person__av { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--light-purple); color: var(--medium-black); font-weight: 600; flex: none; }
+.person b { display: block; font-size: 1.125rem; line-height: 1.3; }
+.person span { color: var(--gray-300); font-size: var(--text-small); }
+.lines { display: grid; border-top: 1px solid var(--gray-800); }
+.line { display: grid; grid-template-columns: 5.5rem 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--gray-800); }
+.line dt { color: var(--gray-300); font-size: var(--text-small); }
+.line dd { font-weight: 600; user-select: all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.copy { padding: 6px 12px; border-radius: 999px; font-size: .8125rem; font-weight: 600; color: var(--bolt-blue); background: rgba(19, 62, 227, .08); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .copy:hover { background: rgba(19, 62, 227, .14); } }
+.card__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.card__actions .btn--ghost { color: var(--bolt-black); box-shadow: inset 0 0 0 1.5px var(--gray-700); }
+@media (hover: hover) and (pointer: fine) { .card__actions .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px var(--gray-500); } }
 
 /* ---------- Footer ---------- */
-.foot { background: var(--bolt-black); color: var(--gray-600); padding-block: 56px calc(40px + env(safe-area-inset-bottom, 0px)); font-size: var(--text-small); box-shadow: inset 0 1px 0 rgba(182, 187, 207, .1); }
-.foot__grid { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 32px 48px; align-items: start; }
-.foot .wordmark { font-size: 2.2rem; }
-.foot__about { display: grid; gap: 14px; max-width: 24rem; }
-.foot__links { list-style: none; display: grid; gap: 0; }
-.foot__links a { display: block; padding-block: 8px; text-decoration: none; }
-@media (hover: hover) and (pointer: fine) { .foot__links a:hover { color: var(--brand-white); } }
-.foot .oswald { --os-w: 88px; }
-.foot__base { margin-top: 40px; padding-top: 22px; box-shadow: inset 0 1px 0 rgba(182, 187, 207, .1); font-size: var(--text-micro); color: var(--gray-500); }
+.foot { background: var(--bolt-black); color: var(--gray-600); padding-block: 64px calc(36px + env(safe-area-inset-bottom, 0px)); font-size: var(--text-small); box-shadow: inset 0 1px 0 rgba(182, 187, 207, .1); }
+.foot__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 36px 40px; align-items: start; }
+.foot .wordmark { font-size: 2.2rem; display: inline-block; }
+.foot__about { display: grid; gap: 14px; max-width: 22rem; }
+.foot__about a { text-decoration: none; }
+.foot__contact { list-style: none; }
+.foot__contact a { display: inline-block; padding-block: 5px; }
+.foot__col h3 { font-size: var(--text-micro); font-weight: 600; color: var(--brand-white); margin-bottom: 8px; letter-spacing: .01em; }
+.foot__col ul { list-style: none; }
+.foot__col a { display: block; padding-block: 6px; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .foot__col a:hover, .foot__about a:hover { color: var(--brand-white); } }
+.foot__base { margin-top: 48px; padding-top: 22px; box-shadow: inset 0 1px 0 rgba(182, 187, 207, .1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: var(--text-micro); color: var(--gray-500); }
 
 /* ---------- Narrow screens ---------- */
 @media (width <= 980px) {
   .hero__grid { grid-template-columns: minmax(0, 1fr); }
   .hero__copy { padding-block: 24px 0; }
   .stage { max-width: 560px; width: 100%; justify-self: center; }
-  .panel, .anatomy__grid, .benefits__grid { grid-template-columns: minmax(0, 1fr); }
+  .panel, .anatomy__grid, .benefits__grid, .roi__grid, .faq__grid, .contact__grid { grid-template-columns: minmax(0, 1fr); }
   .anatomy__phone { order: 0; }
   .anatomy { --g3-y: 34%; }
-  .steps { grid-template-columns: minmax(0, 1fr); gap: 48px; }
-  .step__art { aspect-ratio: 16 / 10; max-width: 560px; }
-  .loop { display: none; }
+  .app__body { grid-template-columns: minmax(0, 1fr); }
+  .app__side { display: none; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .pilot__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
+  .pilot__step::after { display: none; }
+  .faq__head { position: static; }
+  .foot__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .foot__about { grid-column: 1 / -1; }
+}
+@media (width <= 680px) {
+  .row { grid-template-columns: minmax(0, 1fr) auto 6.8rem; }
+  .row > :nth-child(2), .row > :nth-child(3) { display: none; }
+  .row small { display: block; }
+  .app__stats { gap: 8px; }
+  .stat { padding: 12px; }
+  .stat b { font-size: 1.35rem; }
+  .app__filter { display: none; }
 }
 @media (width <= 620px) {
-  .insight { grid-template-columns: minmax(0, 1fr); }
-  .insight .oswald { justify-self: end; margin-top: -8px; }
-  .gains { grid-template-columns: minmax(0, 1fr); }
   .task { grid-template-columns: auto 1fr; }
   .task__tag { display: none; }
-  .foot__grid { grid-template-columns: minmax(0, 1fr) auto; }
-  .foot__grid .oswald { grid-row: 1; grid-column: 2; }
   .hero__actions .btn { flex: 1 1 auto; }
   .year__months li:nth-child(even) { visibility: hidden; }
+  .pilot__steps, .rules { grid-template-columns: minmax(0, 1fr); }
+  .foot__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .line { grid-template-columns: 4.5rem 1fr; }
+  .line .copy { grid-column: 2; justify-self: start; }
+  .app__org span { display: none; }
 }
 
 /* ---------- Reduced motion ---------- */
@@ -584,7 +657,8 @@ p { text-wrap: pretty; }
       </g>
     </g>
 
-    <!-- Expressions, from the "Výrazy" row of the mascot sheet. Eye centres sit at x ±36 around (200, 218). -->
+    <!-- Expressions, from the "Výrazy" row of the mascot sheet. Eye centres sit at x ±36 around (200, 218).
+         The page uses open, excited and happy; the rest are kept for future use. -->
     <g id="eyes-open" fill="url(#os-eye)"><ellipse cx="-36" rx="22" ry="40"/><ellipse cx="36" rx="22" ry="40"/></g>
     <g id="eyes-happy" fill="none" stroke="#F8F6FE" stroke-width="13" stroke-linecap="round"><path d="M-64 12 Q-36 -34 -8 12"/><path d="M8 12 Q36 -34 64 12"/></g>
     <g id="eyes-excited" fill="url(#os-eye)"><path d="M-36 -40 C-32 -12 -24 -4 4 0 C-24 4 -32 12 -36 40 C-40 12 -48 4 -76 0 C-48 -4 -40 -12 -36 -40Z"/><path d="M36 -40 C40 -12 48 -4 76 0 C48 4 40 12 36 40 C32 12 24 4 -4 0 C24 -4 32 -12 36 -40Z"/></g>
@@ -621,11 +695,13 @@ p { text-wrap: pretty; }
         <ul class="nav__links">
           <li><a href="#jak">Jak to funguje</a></li>
           <li><a href="#pro-koho">Pro koho</a></li>
-          <li><a href="#ukazka">Ukázka SMS</a></li>
+          <li><a href="#navratnost">Návratnost</a></li>
+          <li><a href="#pilot">Pilot</a></li>
+          <li><a href="#faq">Otázky</a></li>
         </ul>
       </nav>
     </div>
-    <a class="btn btn--cyan btn--sm nav__cta" href="#zajem">Chci vyzkoušet</a>
+    <a class="btn btn--cyan btn--sm nav__cta" href="#kontakt">Domluvit pilot</a>
   </div>
 </header>
 
@@ -636,9 +712,9 @@ p { text-wrap: pretty; }
     <div class="wrap hero__grid">
       <div class="hero__copy">
         <h1 class="display h-hero">Zákazníci zapomínají. <span class="hl-night"><span translate="no">Ozvy</span>&nbsp;ne.</span></h1>
-        <p class="lead">Ozvy pošle vašim zákazníkům SMS ve chvíli, kdy je čas přijít znovu. Na servis, na střih nebo na kontrolu. Vy se mezitím věnujete práci.</p>
+        <p class="lead">Ozvy připomenou vašim zákazníkům, že je čas vrátit se na servis, kontrolu nebo další návštěvu. Automaticky a&nbsp;vaším jménem.</p>
         <div class="hero__actions">
-          <a class="btn btn--cyan" href="#zajem">Chci vyzkoušet Ozvy</a>
+          <a class="btn btn--cyan" href="#kontakt">Domluvit pilot</a>
           <a class="btn btn--ghost" href="#jak">Jak to funguje</a>
         </div>
       </div>
@@ -659,14 +735,14 @@ p { text-wrap: pretty; }
           <div class="stage__glow" aria-hidden="true"></div>
           <button class="oswald-btn" type="button" aria-label="Oswald, maskot Ozvy. Klikněte a ozve se.">
             <span class="oswald" data-mood="open" style="--lx: -10px">
-              <span class="echo" style="--echo: var(--cyan)" aria-hidden="true">
+              <span class="echo" aria-hidden="true">
                 <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
                 <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
                 <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
               </span>
               <span class="oswald__float">
                 <svg viewBox="-50 -50 500 440" aria-hidden="true" focusable="false"><use href="#os-body"/></svg>
-                <svg class="oswald__face" viewBox="-50 -50 500 440" aria-hidden="true" focusable="false"><use href="#os-face"/></svg>
+                <svg viewBox="-50 -50 500 440" aria-hidden="true" focusable="false"><use href="#os-face"/></svg>
               </span>
             </span>
           </button>
@@ -689,87 +765,78 @@ p { text-wrap: pretty; }
     </div>
   </section>
 
-  <!-- Why, then how -->
-  <section class="band day day--soft" id="jak" data-tone="day" aria-labelledby="jak-title">
+  <!-- How it works: the app, then three steps -->
+  <section class="band day how" id="jak" data-tone="day" aria-labelledby="jak-title">
     <div class="wrap">
-      <div class="insight">
-        <div class="insight__text">
-          <p class="subline insight__statement">Když se zákazník dlouho neukáže, nemusí to znamenat, že odešel jinam. <span>Možná jen zapomněl.</span></p>
-          <p class="lead">Připomenout se každému zvlášť ale v&nbsp;běžném provozu nikdo nestíhá. Ozvy to dělá za vás.</p>
-        </div>
-        <span class="oswald on-light" data-mood="thinking" style="--lx: 18px; --ly: -16px" aria-hidden="true">
-          <span class="oswald__float">
-            <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-body"/></svg>
-            <svg class="oswald__face" viewBox="-50 -50 500 440" focusable="false"><use href="#os-face"/></svg>
-          </span>
-        </span>
+      <div class="head">
+        <h2 class="display h2" id="jak-title">Tři kroky k&nbsp;návratu zákazníků.</h2>
+        <p class="lead">Udržet přehled o&nbsp;každém zákazníkovi je při běžném provozu prakticky nemožné. Ozvy hlídají správný okamžik a&nbsp;připomenou se za vás.</p>
       </div>
 
-      <div class="steps-head">
-        <h2 class="display h2" id="jak-title">Tři kroky. Žádná věda.</h2>
-        <p class="lead">Ozvy pracuje se zákazníky, které už máte. Nikoho nového shánět nemusíte.</p>
+      <!-- Product UI mock-up with invented data. Replace with real screenshots when the app exists. -->
+      <div class="app" role="img" aria-label="Ukázka rozhraní Ozvy: přehled naplánovaných a odeslaných připomínek autoservisu">
+        <div class="app__bar" aria-hidden="true">
+          <span class="app__dots"><i></i><i></i><i></i></span>
+          <span class="app__brand" translate="no">ozvy</span>
+          <span class="app__org"><span>Autoservis Novák</span><i>AN</i></span>
+        </div>
+        <div class="app__body" aria-hidden="true">
+          <ul class="app__side">
+            <li>Přehled</li>
+            <li>Zákazníci</li>
+            <li class="is-on">Připomínky</li>
+            <li>Texty zpráv</li>
+            <li>Nastavení</li>
+          </ul>
+          <div class="app__main">
+            <div class="app__head">
+              <span class="app__title">Připomínky</span>
+              <span class="app__filter">Září 2026</span>
+            </div>
+            <div class="app__stats">
+              <div class="stat"><b>12</b><span>naplánováno na tento týden</span></div>
+              <div class="stat"><b>46</b><span>odesláno v&nbsp;září</span></div>
+              <div class="stat"><b>1</b><span>odhlášení</span></div>
+            </div>
+            <div class="rows">
+              <div class="row row--head"><span>Zákazník</span><span>Služba</span><span>Poslední návštěva</span><span>Odeslání</span><span>Stav</span></div>
+              <div class="row"><span><b>Petr Dvořák</b><small>Servis vozidla</small></span><span>Servis vozidla</span><span>14. 3. 2026</span><span>15. 9., 9:00</span><span class="state state--plan">Naplánováno</span></div>
+              <div class="row"><span><b>Eva Horáková</b><small>STK</small></span><span>STK</span><span>2. 11. 2024</span><span>15. 9., 9:00</span><span class="state state--plan">Naplánováno</span></div>
+              <div class="row"><span><b>Martin Svoboda</b><small>Přezutí</small></span><span>Přezutí</span><span>4. 4. 2026</span><span>11. 9., 9:00</span><span class="state state--sent">Odesláno</span></div>
+              <div class="row"><span><b>Lucie Marková</b><small>Výměna oleje</small></span><span>Výměna oleje</span><span>9. 3. 2026</span><span>9. 9., 9:00</span><span class="state state--sent">Odesláno</span></div>
+              <div class="row"><span><b>Karel Novotný</b><small>Geometrie</small></span><span>Geometrie</span><span>21. 2. 2026</span><span>8. 9., 9:00</span><span class="state state--out">Odhlášeno</span></div>
+            </div>
+          </div>
+        </div>
       </div>
+      <p class="caption app-caption">Ukázka rozhraní. Firma, zákazníci i&nbsp;čísla jsou vymyšlené.</p>
 
       <ol class="steps">
         <li class="step">
-          <div class="step__art art--list" aria-hidden="true">
-            <ul class="people">
-              <li class="person"><span class="person__av" style="background: var(--light-purple)">PD</span><span class="person__name">Petr Dvořák<small>servis, Octavia</small></span><span class="person__when">bře</span></li>
-              <li class="person"><span class="person__av" style="background: var(--light-cyan)">JK</span><span class="person__name">Jana Králová<small>barva a střih</small></span><span class="person__when">čvc</span></li>
-              <li class="person"><span class="person__av" style="background: var(--light-pink)">TB</span><span class="person__name">Tomáš Beneš<small>střih</small></span><span class="person__when">srp</span></li>
-            </ul>
-          </div>
-          <p class="step__n"><b>1</b></p>
-          <h3 class="display h3">Máte zákazníky</h3>
-          <p>Lidi, kteří u&nbsp;vás už byli. Znáte jejich číslo a&nbsp;víte, kdy přišli a&nbsp;na co.</p>
+          <span class="step__n" aria-hidden="true">1</span>
+          <h3 class="display h3">Začněte se zákazníky, které už znáte.</h3>
+          <p>Stačí kontakt, datum poslední návštěvy a&nbsp;typ služby. Údaje převezmeme z&nbsp;evidence, kterou už vedete.</p>
         </li>
         <li class="step">
-          <div class="step__art art--night" aria-hidden="true">
-            <span class="oswald" data-mood="excited">
-              <span class="echo" style="--echo: var(--cyan)">
-                <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
-                <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
-                <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
-              </span>
-              <span class="oswald__float">
-                <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-body"/></svg>
-                <svg class="oswald__face" viewBox="-50 -50 500 440" focusable="false"><use href="#os-face"/></svg>
-              </span>
-            </span>
-            <span class="chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>SMS odeslána, 9:00</span>
-          </div>
-          <p class="step__n"><b>2</b></p>
-          <h3 class="display h3"><span translate="no">Ozvy</span> se jim ozve</h3>
-          <p>Když je čas na další návštěvu, dostanou od vás krátkou SMS. Podepsanou vaší firmou, napsanou lidsky. Vy na to nemusíte myslet.</p>
+          <span class="step__n" aria-hidden="true">2</span>
+          <h3 class="display h3"><span translate="no">Ozvy</span> se ozvou ve správný čas.</h3>
+          <p>Pro každou službu nastavíte, po jaké době se má zákazníkovi připomenout. Zpráva odejde automaticky a&nbsp;vaším jménem.</p>
         </li>
         <li class="step">
-          <div class="step__art art--diary" aria-hidden="true">
-            <div class="diary">
-              <p class="diary__day"><b>Čtvrtek</b> 18.&nbsp;září</p>
-              <p class="slot"><span>8:00</span><span>Výměna oleje</span></p>
-              <p class="slot slot--booked"><span>10:30</span><span>Petr Dvořák<small>kontrola před zimou</small></span></p>
-              <p class="slot"><span>13:00</span><span>volno</span></p>
-            </div>
-          </div>
-          <p class="step__n"><b>3</b></p>
-          <h3 class="display h3">Mají důvod se vrátit</h3>
-          <p>Připomínka přijde ve chvíli, kdy dává smysl. Zákazníkovi pak stačí zavolat a&nbsp;objednat se. Rozhodnutí je na něm, důvod se vrátit ale má.</p>
+          <span class="step__n" aria-hidden="true">3</span>
+          <h3 class="display h3">Zákazník má důvod se vrátit.</h3>
+          <p>Připomínka přijde ve chvíli, kdy dává smysl. Zákazníkovi pak stačí zavolat a&nbsp;objednat se.</p>
         </li>
       </ol>
-      <p class="loop">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
-        <span>Po další návštěvě to celé začne znovu.</span>
-        <span class="loop__line" aria-hidden="true"></span>
-      </p>
     </div>
   </section>
 
   <!-- Each trade has its own rhythm -->
   <section class="band night rhythm" id="pro-koho" data-tone="night" aria-labelledby="pro-koho-title">
     <div class="wrap">
-      <div class="rhythm__head">
-        <h2 class="display h2" id="pro-koho-title">Hodí se všude, kam se lidé vracejí.</h2>
-        <p class="lead">Každý obor má jiný rytmus. Připomínka by měla přijít ve chvíli, která dává smysl právě u&nbsp;vás.</p>
+      <div class="head">
+        <h2 class="display h2" id="pro-koho-title">Pro podniky, kam se zákazníci pravidelně vracejí.</h2>
+        <p class="lead">Každý obor má jiný rytmus návštěv. Připomínka přichází ve chvíli, která odpovídá vaší službě.</p>
       </div>
 
       <div class="tabs" role="tablist" aria-label="Obory">
@@ -777,7 +844,7 @@ p { text-wrap: pretty; }
         <button class="tab" role="tab" id="tab-barber" aria-selected="false" aria-controls="trade-panel" data-trade="barber" tabindex="-1">Barbershop</button>
         <button class="tab" role="tab" id="tab-salon" aria-selected="false" aria-controls="trade-panel" data-trade="salon" tabindex="-1">Kadeřnictví</button>
         <button class="tab" role="tab" id="tab-beauty" aria-selected="false" aria-controls="trade-panel" data-trade="beauty" tabindex="-1">Kosmetika</button>
-        <button class="tab" role="tab" id="tab-more" aria-selected="false" aria-controls="trade-panel" data-trade="more" tabindex="-1">A další</button>
+        <button class="tab" role="tab" id="tab-more" aria-selected="false" aria-controls="trade-panel" data-trade="more" tabindex="-1">A&nbsp;další</button>
       </div>
 
       <div class="panel" id="trade-panel" role="tabpanel" aria-labelledby="tab-auto" tabindex="0">
@@ -797,15 +864,7 @@ p { text-wrap: pretty; }
           </div>
         </div>
         <div class="panel__sms">
-          <div class="panel__top">
-            <p class="panel__label" data-slot="label">Ukázka zprávy</p>
-            <span class="oswald" data-mood="curious" style="--lx: -16px; --ly: 12px" aria-hidden="true">
-              <span class="oswald__float">
-                <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-body"/></svg>
-                <svg class="oswald__face" viewBox="-50 -50 500 440" focusable="false"><use href="#os-face"/></svg>
-              </span>
-            </span>
-          </div>
+          <p class="panel__label" data-slot="label">Ukázka zprávy</p>
           <p class="bubble" data-slot="sms"><span class="bubble__from">Autoservis Novák</span>Dobrý den, blíží se zima a&nbsp;s&nbsp;ní přezouvání. Volné termíny máme i&nbsp;tento týden. Ozvěte se nám.</p>
           <p class="panel__others" data-slot="others" hidden>Pneuservis, myčka, čistírna, servis kol, optika, tetovací studio nebo psí salon. Všude, kde se služba po čase opakuje.</p>
         </div>
@@ -816,9 +875,9 @@ p { text-wrap: pretty; }
   <!-- The message itself -->
   <section class="band day anatomy" id="ukazka" data-tone="day" aria-labelledby="ukazka-title">
     <div class="wrap">
-      <div class="anatomy__head">
-        <h2 class="display h2" id="ukazka-title">Takhle se <span translate="no">Ozvy</span> ozve.</h2>
-        <p class="lead">Krátká zpráva, kterou zákazník za pět vteřin přečte a&nbsp;ví, co dál. Žádný leták, normální připomínka od firmy, kterou zná.</p>
+      <div class="head">
+        <h2 class="display h2" id="ukazka-title">Tak může vypadat zpráva od <span translate="no">Ozvy</span>.</h2>
+        <p class="lead">Krátká a&nbsp;srozumitelná připomínka od firmy, kterou zákazník zná. Každá část zprávy má svůj účel.</p>
       </div>
       <div class="anatomy__grid">
         <div class="anatomy__phone">
@@ -847,10 +906,13 @@ p { text-wrap: pretty; }
     </div>
   </section>
 
-  <!-- What the owner gets -->
+  <!-- What the owner saves -->
   <section class="band day benefits" id="vyhody" data-tone="day" aria-labelledby="vyhody-title">
     <div class="wrap">
-      <h2 class="display h2" id="vyhody-title">Méně obvolávání. Víc šancí, že se vrátí.</h2>
+      <div class="head">
+        <h2 class="display h2" id="vyhody-title">Méně obvolávání. Víc šancí, že se vrátí.</h2>
+        <p class="lead">Připomínky přestanou být úkolem navíc. Odcházejí automaticky a&nbsp;vy máte přehled.</p>
+      </div>
       <div class="benefits__grid">
         <div class="todo" aria-label="Ukázka: seznam zákazníků, kterým je potřeba se ozvat">
           <div class="todo__head">
@@ -859,92 +921,251 @@ p { text-wrap: pretty; }
           </div>
           <ul>
             <li class="task"><span class="task__box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="task__what"><b>Petr Dvořák</b><span>kontrola před zimou</span></span><span class="task__tag">SMS odeslána</span></li>
-            <li class="task"><span class="task__box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="task__what"><b>Jana Králová</b><span>barva, uběhly dva měsíce</span></span><span class="task__tag">SMS odeslána</span></li>
-            <li class="task"><span class="task__box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="task__what"><b>Tomáš Beneš</b><span>střih, už pět týdnů</span></span><span class="task__tag">SMS odeslána</span></li>
             <li class="task"><span class="task__box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="task__what"><b>Eva Horáková</b><span>STK končí v&nbsp;listopadu</span></span><span class="task__tag">SMS odeslána</span></li>
+            <li class="task"><span class="task__box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="task__what"><b>Martin Svoboda</b><span>přezutí na zimu</span></span><span class="task__tag">SMS odeslána</span></li>
+            <li class="task"><span class="task__box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="task__what"><b>Lucie Marková</b><span>výměna oleje po půl roce</span></span><span class="task__tag">SMS odeslána</span></li>
           </ul>
-          <div class="todo__foot">
-            <span class="oswald on-light" data-mood="tired" aria-hidden="true">
-              <span class="oswald__float">
-                <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-body"/></svg>
-                <svg class="oswald__face" viewBox="-50 -50 500 440" focusable="false"><use href="#os-face"/></svg>
-              </span>
-            </span>
-            <span data-todo-foot>Ručně to znamená čtyři telefonáty po zavíračce.</span>
-          </div>
+          <p class="todo__foot">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg>
+            <span data-todo-foot>Ručně to jsou čtyři telefonáty navíc.</span>
+          </p>
         </div>
 
         <ul class="gains">
           <li class="gain">
             <svg width="34" height="30" viewBox="-20 -20 440 380" aria-hidden="true"><use href="#cloud-icon"/></svg>
-            <h3 class="display h3">Ušetříte večery</h3>
-            <p>Obvolávat zákazníky po zavíračce už nemusíte. Připomínky odcházejí samy, i&nbsp;když máte plné ruce práce.</p>
+            <h3 class="display h3">Méně času stráveného obvoláváním.</h3>
+            <p>Připomínky odcházejí automaticky. Telefon zvednete, až když se zákazník ozve sám.</p>
           </li>
           <li class="gain">
             <svg width="34" height="30" viewBox="-20 -20 440 380" aria-hidden="true"><use href="#cloud-icon"/></svg>
-            <h3 class="display h3">Nikoho nevynecháte</h3>
-            <p>Ozvete se i&nbsp;lidem, na které byste v&nbsp;běžném shonu zapomněli. Každý dostane připomínku, když na něj přijde řada.</p>
+            <h3 class="display h3">Na žádného zákazníka se nezapomene.</h3>
+            <p>Připomínku dostane každý, na koho přijde řada, i&nbsp;v&nbsp;sezóně, kdy nestíháte.</p>
           </li>
           <li class="gain">
             <svg width="34" height="30" viewBox="-20 -20 440 380" aria-hidden="true"><use href="#cloud-icon"/></svg>
-            <h3 class="display h3">Ve správnou chvíli</h3>
-            <p>Zpráva přijde, když je na řadě další návštěva. Zákazník ji pak bere jako službu, ne jako reklamu.</p>
-          </li>
-          <li class="gain">
-            <svg width="34" height="30" viewBox="-20 -20 440 380" aria-hidden="true"><use href="#cloud-icon"/></svg>
-            <h3 class="display h3">Vaším jménem</h3>
-            <p>SMS je podepsaná vaší firmou a&nbsp;napsaná tak, jak byste ji napsali sami. Krátce a&nbsp;bez reklamních frází.</p>
+            <h3 class="display h3">Máte přehled.</h3>
+            <p>Vidíte, komu a&nbsp;kdy připomínka odešla a&nbsp;co je naplánované dál.</p>
           </li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- Next step -->
-  <section class="band night cta" id="zajem" data-tone="night" aria-labelledby="zajem-title">
-    <div class="wrap cta__inner">
-      <span class="oswald" data-mood="happy" aria-hidden="true">
-        <span class="echo">
-          <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
-          <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
-          <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+  <!-- Return on investment, from the visitor's own numbers -->
+  <section class="band night roi" id="navratnost" data-tone="night" aria-labelledby="navratnost-title">
+    <div class="wrap roi__grid">
+      <div class="head">
+        <h2 class="display h2" id="navratnost-title">Spočítejte si přínos na vlastních číslech.</h2>
+        <p class="lead">Zadejte, kolik zákazníků se k&nbsp;vám delší dobu nevrátilo a&nbsp;kolik u&nbsp;vás průměrně utratí. Výpočet je orientační, skutečný podíl návratů ověříme v&nbsp;pilotu.</p>
+      </div>
+      <form class="calc" id="calc" aria-label="Kalkulačka vrácených tržeb">
+        <div class="field">
+          <div class="field__top"><label for="calc-customers">Zákazníci, kteří se delší dobu nevrátili</label><output for="calc-customers" id="out-customers">300</output></div>
+          <input class="range" type="range" id="calc-customers" name="customers" min="50" max="2000" step="10" value="300" style="--p: 12.82%">
+        </div>
+        <div class="field">
+          <div class="field__top"><label for="calc-spend">Průměrná útrata za návštěvu</label><output for="calc-spend" id="out-spend">2&nbsp;500&nbsp;Kč</output></div>
+          <input class="range" type="range" id="calc-spend" name="spend" min="300" max="10000" step="100" value="2500" style="--p: 22.68%">
+        </div>
+        <div class="field">
+          <div class="field__top"><label for="calc-rate">Kolik z&nbsp;nich se po připomínce vrátí</label><output for="calc-rate" id="out-rate">10&nbsp;%</output></div>
+          <input class="range" type="range" id="calc-rate" name="rate" min="1" max="30" step="1" value="10" style="--p: 31.03%">
+        </div>
+        <div class="calc__result" aria-live="polite">
+          <span>Odhad vrácených tržeb</span>
+          <output class="calc__sum" id="out-sum" for="calc-customers calc-spend calc-rate">75&nbsp;000&nbsp;Kč</output>
+          <span id="out-detail">30 návratů × 2&nbsp;500&nbsp;Kč. Počítáme jednu návštěvu na zákazníka.</span>
+        </div>
+        <p class="caption">Výchozí čísla jsou jen příklad. Nejde o&nbsp;slib výsledku.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- How a pilot runs -->
+  <section class="band day" id="pilot" data-tone="day" aria-labelledby="pilot-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="display h2" id="pilot-title">Jak probíhá pilot.</h2>
+        <p class="lead">Ozvy si nejdřív vyzkoušíte na vlastních zákaznících. Na konci uvidíte, jak připomínky fungují právě u&nbsp;vás.</p>
+      </div>
+      <ol class="pilot__steps">
+        <li class="pilot__step">
+          <span class="step__n" aria-hidden="true">1</span>
+          <h3 class="display h3">Úvodní hovor</h3>
+          <p>Projdeme, jak u&nbsp;vás funguje objednávání a&nbsp;po jaké době se zákazníci obvykle vracejí.</p>
+        </li>
+        <li class="pilot__step">
+          <span class="step__n" aria-hidden="true">2</span>
+          <h3 class="display h3">Nastavení</h3>
+          <p>Převezmeme seznam zákazníků, připravíme s&nbsp;vámi texty zpráv a&nbsp;určíme, kdy se mají posílat.</p>
+        </li>
+        <li class="pilot__step">
+          <span class="step__n" aria-hidden="true">3</span>
+          <h3 class="display h3">Provoz</h3>
+          <p>Připomínky odcházejí automaticky. V&nbsp;přehledu vidíte, komu a&nbsp;kdy zpráva odešla.</p>
+        </li>
+        <li class="pilot__step">
+          <span class="step__n" aria-hidden="true">4</span>
+          <h3 class="display h3">Vyhodnocení</h3>
+          <p>Společně porovnáme, kolik zákazníků se po připomínce vrátilo, a&nbsp;rozhodnete se, jestli pokračovat.</p>
+        </li>
+      </ol>
+      <div class="pilot__foot">
+        <p>Délku pilotu a&nbsp;cenu domluvíme podle velikosti vašeho podniku.</p>
+        <a class="btn btn--blue" href="#kontakt">Domluvit pilot</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security and data: principles only -->
+  <section class="band night data" id="data" data-tone="night" aria-labelledby="data-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="display h2" id="data-title">Bezpečnost a&nbsp;data.</h2>
+        <p class="lead">Údaje o&nbsp;zákaznících jsou vaše. Používáme je jen k&nbsp;tomu, abychom za vás odeslali připomínky.</p>
+      </div>
+      <ul class="rules">
+        <li class="rule">
+          <span class="rule__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg></span>
+          <h3 class="display h3">Data patří vám</h3>
+          <p>Údaje o&nbsp;zákaznících používáme jen k&nbsp;odesílání vašich připomínek. Na konci spolupráce je smažeme, nebo vám je předáme.</p>
+        </li>
+        <li class="rule">
+          <span class="rule__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span>
+          <h3 class="display h3">Smlouva o&nbsp;zpracování</h3>
+          <p>Spolupráci upravuje smlouva o&nbsp;zpracování osobních údajů podle GDPR. Vy jste správce, Ozvy zpracovatel.</p>
+        </li>
+        <li class="rule">
+          <span class="rule__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg></span>
+          <h3 class="display h3">Jen vaši zákazníci</h3>
+          <p>Píšeme jen lidem, kteří u&nbsp;vás už byli. Žádné nakoupené databáze ani nabídky třetích stran.</p>
+        </li>
+        <li class="rule">
+          <span class="rule__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 4M14 8.5l-4 4"/></svg></span>
+          <h3 class="display h3">Odhlášení v&nbsp;každé zprávě</h3>
+          <p>Kdo připomínky nechce, jednoduše je zruší. Další zprávy už mu nepřijdou.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="band day" id="faq" data-tone="day" aria-labelledby="faq-title">
+    <div class="wrap faq__grid">
+      <div class="faq__head">
+        <h2 class="display h2" id="faq-title">Časté otázky.</h2>
+        <p class="lead">Nenašli jste odpověď? <a href="#kontakt">Napište nám</a>.</p>
+      </div>
+      <div class="faq__list">
+        <details class="qa">
+          <summary><span>Pro jaké podniky se <span translate="no">Ozvy</span> hodí?</span><i aria-hidden="true"></i></summary>
+          <p>Pro služby, ke kterým se zákazníci po čase vracejí: autoservisy a&nbsp;pneuservisy, kadeřnictví a&nbsp;barbershopy, kosmetiku, čistírny a&nbsp;podobně. Důležité je, že víte, kdy u&nbsp;vás zákazník naposledy byl.</p>
+        </details>
+        <details class="qa">
+          <summary><span>Jaké údaje o&nbsp;zákaznících potřebujete?</span><i aria-hidden="true"></i></summary>
+          <p>Kontakt, datum poslední návštěvy a&nbsp;o&nbsp;jakou službu šlo. Během pilotu je převezmeme z&nbsp;evidence, kterou už vedete.</p>
+        </details>
+        <details class="qa">
+          <summary><span>Nebudou zákazníci zprávy brát jako spam?</span><i aria-hidden="true"></i></summary>
+          <p>Zprávy chodí jen lidem, kteří u&nbsp;vás už byli, ve chvíli, kdy je na řadě další návštěva, a&nbsp;vždy pod jménem vaší firmy. Každá obsahuje možnost odhlášení.</p>
+        </details>
+        <details class="qa">
+          <summary><span>Můžu texty zpráv upravit?</span><i aria-hidden="true"></i></summary>
+          <p>Ano. Texty připravujeme společně s&nbsp;vámi, aby odpovídaly tomu, jak se svými zákazníky mluvíte.</p>
+        </details>
+        <details class="qa">
+          <summary><span>Jak je to s&nbsp;GDPR?</span><i aria-hidden="true"></i></summary>
+          <p>Údaje vašich zákazníků zpracováváme jako zpracovatel na základě smlouvy o&nbsp;zpracování osobních údajů. Píšeme jen vašim stávajícím zákazníkům a&nbsp;v&nbsp;každé zprávě je odhlášení. Konkrétní nastavení s&nbsp;vámi projdeme před spuštěním.</p>
+        </details>
+        <details class="qa">
+          <summary><span>Kolik to stojí?</span><i aria-hidden="true"></i></summary>
+          <p>Cenu domluvíme podle počtu zákazníků a&nbsp;rozsahu pilotu. Napište nám a&nbsp;připravíme nabídku.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact. PLACEHOLDER DETAILS: name, role, e-mail and phone below (and in the footer) are
+       stand-ins; replace them with the real contact before launch. -->
+  <section class="band night contact" id="kontakt" data-tone="night" aria-labelledby="kontakt-title">
+    <div class="wrap contact__grid">
+      <div class="contact__text">
+        <span class="oswald" data-mood="happy" aria-hidden="true">
+          <span class="echo">
+            <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+            <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+            <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+          </span>
+          <span class="oswald__float">
+            <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-body"/></svg>
+            <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-face"/></svg>
+          </span>
         </span>
-        <span class="oswald__float">
-          <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-body"/></svg>
-          <svg class="oswald__face" viewBox="-50 -50 500 440" focusable="false"><use href="#os-face"/></svg>
-        </span>
-      </span>
-      <h2 class="display h2" id="zajem-title">Vy podnikáte. My se <span class="hl-night">ozveme.</span></h2>
-      <p class="lead">Chcete Ozvy vyzkoušet, nebo jen zjistit, jestli se hodí i&nbsp;k&nbsp;vám? Napište nám pár řádků o&nbsp;svém podniku. Ozveme se, jak jinak.</p>
-      <div class="cta__actions">
-        <!-- Contact address is a placeholder (reserved .example domain); replace before launch. -->
-        <a class="btn btn--cyan" href="mailto:ahoj@ozvy.example?subject=Chci%20vyzkou%C5%A1et%20Ozvy" data-contact>Napsat nám</a>
+        <h2 class="display h2" id="kontakt-title">Vy se věnujete práci. <span translate="no">Ozvy</span> hlídají návraty zákazníků.</h2>
+        <p class="lead">Domluvme si krátký hovor. Ukážeme vám, jak by připomínky fungovaly u&nbsp;vás, a&nbsp;navrhneme pilot.</p>
+      </div>
+      <div class="card">
+        <p class="card__label">Kontakt pro piloty</p>
+        <div class="person">
+          <span class="person__av" aria-hidden="true">JP</span>
+          <div><b>Jméno Příjmení</b><span>Obchod a&nbsp;piloty</span></div>
+        </div>
+        <dl class="lines">
+          <div class="line"><dt>E-mail</dt><dd id="contact-email">ahoj@ozvy.example</dd><button class="copy" type="button" data-copy="contact-email">Kopírovat</button></div>
+          <div class="line"><dt>Telefon</dt><dd id="contact-phone">+420&nbsp;000&nbsp;000&nbsp;000</dd><button class="copy" type="button" data-copy="contact-phone">Kopírovat</button></div>
+        </dl>
+        <div class="card__actions">
+          <a class="btn btn--blue" href="mailto:ahoj@ozvy.example?subject=Pilot%20Ozvy">Napsat e-mail</a>
+          <a class="btn btn--ghost" href="tel:+420000000000">Zavolat</a>
+        </div>
+        <p class="caption" role="status" aria-live="polite" data-copy-status></p>
       </div>
     </div>
   </section>
 </main>
 
+<!-- Footer. The legal pages and company details are placeholders to be written and filled in. -->
 <footer class="foot" data-tone="night">
   <div class="wrap">
     <div class="foot__grid">
       <div class="foot__about">
         <a class="wordmark" href="#top" aria-label="Ozvy, zpět nahoru" translate="no">ozvy</a>
-        <p>Automatické SMS připomínky pro firmy, ke kterým se lidé vracejí.</p>
+        <p>Automatické SMS připomínky pro firmy, ke kterým se zákazníci vracejí.</p>
+        <ul class="foot__contact"><li><a href="mailto:ahoj@ozvy.example">ahoj@ozvy.example</a></li><li><a href="tel:+420000000000">+420&nbsp;000&nbsp;000&nbsp;000</a></li></ul>
       </div>
-      <ul class="foot__links">
-        <li><a href="#jak">Jak to funguje</a></li>
-        <li><a href="#pro-koho">Pro koho</a></li>
-        <li><a href="#ukazka">Ukázka SMS</a></li>
-        <li><a href="#zajem">Napsat nám</a></li>
-      </ul>
-      <span class="oswald" data-mood="wink" aria-hidden="true">
-        <span class="oswald__float">
-          <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-body"/></svg>
-          <svg class="oswald__face" viewBox="-50 -50 500 440" focusable="false"><use href="#os-face"/></svg>
-        </span>
-      </span>
+      <div class="foot__col">
+        <h3>Produkt</h3>
+        <ul>
+          <li><a href="#jak">Jak to funguje</a></li>
+          <li><a href="#pro-koho">Pro koho</a></li>
+          <li><a href="#ukazka">Ukázka SMS</a></li>
+          <li><a href="#navratnost">Návratnost</a></li>
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h3>Spolupráce</h3>
+        <ul>
+          <li><a href="#pilot">Pilot</a></li>
+          <li><a href="#data">Bezpečnost a&nbsp;data</a></li>
+          <li><a href="#faq">Časté otázky</a></li>
+          <li><a href="#kontakt">Kontakt</a></li>
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h3>Právní informace</h3>
+        <ul>
+          <li><a href="obchodni-podminky.html">Obchodní podmínky</a></li>
+          <li><a href="ochrana-osobnich-udaju.html">Ochrana osobních údajů</a></li>
+          <li><a href="zpracovani-udaju.html">Smlouva o&nbsp;zpracování údajů</a></li>
+          <li><a href="cookies.html">Zásady cookies</a></li>
+        </ul>
+      </div>
     </div>
-    <p class="foot__base">© 2026 Ozvy</p>
+    <div class="foot__base">
+      <span>© 2026 <span translate="no">Ozvy</span></span>
+      <span>Provozovatel: Název společnosti s.r.o., IČO 000&nbsp;00&nbsp;000, Ulice 1, 000&nbsp;00 Město</span>
+    </div>
   </div>
 </footer>
 
@@ -954,7 +1175,7 @@ p { text-wrap: pretty; }
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  // ---------- Navigation: tone follows the band under it; compact menu on phones
+  // ---------- Navigation: tone follows the band under it; compact menu on narrow screens
   const nav = $('.nav');
   const bands = $$('main > [data-tone], footer[data-tone]');
   let toneIO;
@@ -972,7 +1193,7 @@ p { text-wrap: pretty; }
   addEventListener('scroll', stuck, { passive: true }); stuck();
 
   const menuBtn = $('.nav__menu-btn'), panel = $('#nav-panel');
-  const narrow = matchMedia('(width <= 760px)');
+  const narrow = matchMedia('(width <= 1020px)');
   const setMenu = open => { menuBtn.setAttribute('aria-expanded', open); panel.hidden = !open; };
   const syncMenu = () => { if (narrow.matches) setMenu(false); else { panel.hidden = false; menuBtn.setAttribute('aria-expanded', 'false'); } };
   narrow.addEventListener('change', syncMenu); syncMenu();
@@ -994,7 +1215,7 @@ p { text-wrap: pretty; }
     if ((blinks.get(os) || 0) >= 3) return;
     timers.set(os, setTimeout(() => {
       if (!live.has(os) || document.hidden) return;
-      if (['open', 'curious', 'excited'].includes(os.dataset.mood)) { blink(os); blinks.set(os, (blinks.get(os) || 0) + 1); }
+      if (['open', 'excited'].includes(os.dataset.mood)) { blink(os); blinks.set(os, (blinks.get(os) || 0) + 1); }
       schedule(os);
     }, 1400 + Math.random() * 2200));
   };
@@ -1030,30 +1251,30 @@ p { text-wrap: pretty; }
     heroOs._mood = setTimeout(() => { heroOs.dataset.mood = 'open'; }, 1400);
   });
 
-  // ---------- Pings that answer the page: step 2 and the closing section, once each
+  // ---------- The contact Oswald pings once when the section comes into view
   const once = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting) { ping(e.target); once.unobserve(e.target); }
   }, { threshold: .6 });
-  $$('.art--night .oswald, .cta .oswald').forEach(os => once.observe(os));
+  $$('.contact .oswald').forEach(os => once.observe(os));
 
   // ---------- Trades: rhythm across a year and a sample SMS
   const W = (w) => w / 52;                // week of the year → position on the strip
   const M = (m) => (m - .5) / 12;          // month (1–12) → centre of its column
   const TRADES = {
     auto: {
-      rule: 'Přezutí na jaře a na podzim, servis jednou do roka. A připomínka STK dřív, než propadne.',
+      rule: 'Přezutí na jaře a na podzim, servis jednou do roka. A připomínka STK dřív, než propadne.',
       dots: [[M(3.5), 'přezutí'], [M(6), 'servis'], [M(8.2), 'STK'], [M(10.5), 'přezutí']],
       from: 'Autoservis Novák',
-      sms: 'Dobrý den, blíží se zima a s ní přezouvání. Volné termíny máme i tento týden. Ozvěte se nám.',
+      sms: 'Dobrý den, blíží se zima a s ní přezouvání. Volné termíny máme i tento týden. Ozvěte se nám.',
     },
     barber: {
-      rule: 'Střih zhruba každých pět týdnů. Kdo se dlouho neukáže, tomu Ozvy připomene, že už je čas.',
+      rule: 'Střih zhruba každých pět týdnů. Kdo se dlouho neukáže, tomu Ozvy připomenou, že už je čas.',
       dots: Array.from({ length: 10 }, (_, i) => [W(2 + i * 5)]),
       from: 'Barber Pepa',
-      sms: 'Čau Tome, od posledního střihu je to pět týdnů. Kdy se stavíš? Volno mám ve čtvrtek odpoledne.',
+      sms: 'Ahoj Tome, od posledního střihu je to pět týdnů. Kdy se stavíš? Volno mám ve čtvrtek odpoledne.',
     },
     salon: {
-      rule: 'Barva a střih zhruba po dvou měsících, než odrostou kořínky.',
+      rule: 'Barva a střih zhruba po dvou měsících, než odrostou kořínky.',
       dots: Array.from({ length: 6 }, (_, i) => [W(4 + i * 8.6)]),
       from: 'Salon Iveta',
       sms: 'Dobrý den, paní Králová, od posledního barvení uběhly dva měsíce. Chcete si domluvit termín?',
@@ -1065,7 +1286,7 @@ p { text-wrap: pretty; }
       sms: 'Dobrý den, je to šest týdnů od vašeho ošetření pleti. Pokud chcete navázat, ozvěte se nám.',
     },
     more: {
-      rule: 'Stačí, aby se k vám lidé po čase vraceli. Ozvy jim připomene, že je zase čas.',
+      rule: 'Stačí, aby se k vám lidé po čase vraceli. Ozvy jim připomenou, že je zase čas.',
       dots: [],
     },
   };
@@ -1116,8 +1337,8 @@ p { text-wrap: pretty; }
 
   // ---------- To-do list that checks itself off
   const todo = $('.todo'), tasks = $$('.task', todo);
-  const count = $('[data-todo-count]'), foot = $('[data-todo-foot]'), todoOs = $('.todo .oswald');
-  const finish = () => { count.textContent = 'hotovo'; foot.textContent = 'S Ozvy odešly připomínky samy. Vy jste byli u práce.'; todoOs.dataset.mood = 'happy'; };
+  const count = $('[data-todo-count]'), foot = $('[data-todo-foot]');
+  const finish = () => { count.textContent = 'hotovo'; foot.textContent = 'Připomínky odešly automaticky.'; todo.classList.add('is-finished'); };
   const todoIO = new IntersectionObserver(entries => {
     if (!entries.some(e => e.isIntersecting)) return;
     todoIO.disconnect();
@@ -1130,6 +1351,36 @@ p { text-wrap: pretty; }
     }, 500 + i * 520));
   }, { threshold: .55 });
   todoIO.observe(todo);
+
+  // ---------- Return calculator: the visitor's own numbers, nothing promised
+  const calc = $('#calc');
+  const num = new Intl.NumberFormat('cs-CZ');
+  const kc = n => `${num.format(n)} Kč`;
+  const returnsWord = n => n === 1 ? 'návrat' : n >= 2 && n <= 4 ? 'návraty' : 'návratů';
+  const update = () => {
+    const customers = +calc.customers.value, spend = +calc.spend.value, rate = +calc.rate.value;
+    for (const input of [calc.customers, calc.spend, calc.rate]) {
+      input.style.setProperty('--p', `${((input.value - input.min) / (input.max - input.min)) * 100}%`);
+    }
+    const back = Math.round(customers * rate / 100);
+    $('#out-customers').textContent = num.format(customers);
+    $('#out-spend').textContent = kc(spend);
+    $('#out-rate').textContent = `${rate} %`;
+    $('#out-sum').textContent = kc(back * spend);
+    $('#out-detail').textContent = `${num.format(back)} ${returnsWord(back)} × ${kc(spend)}. Počítáme jednu návštěvu na zákazníka.`;
+  };
+  calc.addEventListener('input', update);
+  calc.addEventListener('submit', e => e.preventDefault());
+  update();
+
+  // ---------- Copy contact details (falls back to selecting the text)
+  const copyStatus = $('[data-copy-status]');
+  $$('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
+    const el = document.getElementById(btn.dataset.copy);
+    const text = el.textContent.replace(/ /g, ' ');
+    try { await navigator.clipboard.writeText(text); copyStatus.textContent = `Zkopírováno: ${text}`; }
+    catch { getSelection().selectAllChildren(el); copyStatus.textContent = 'Text je označený, zkopírujte ho zkratkou Ctrl+C nebo ⌘C.'; }
+  }));
 })();
 </script>
 </body>
