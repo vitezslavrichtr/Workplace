@@ -531,10 +531,12 @@ p { text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) { .card__actions .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px var(--gray-500); } }
 
 /* ---------- Footer ----------
-   The composition of the Bolt footer from the brief, measured from its screenshot (2000px wide)
-   and adapted to Ozvy: social squares and an updates field on top, link columns starting at 0,
+   The Bolt footer from the brief, measured from its screenshot (2000px wide) and its markup,
+   adapted to Ozvy: social squares and an updates field on top, link columns starting at 0,
    34.7 and 68.6 % of the width, the wordmark centred at about a fifth of the width, and a
-   full-width divider above the copyright row. */
+   full-width divider above the copyright row. Motion from the same markup: an arrow slides in
+   before a hovered link, and a shine sweeps across the badge. Bolt's stylesheet wasn't
+   available, so durations and easing are set to match the rest of this page. */
 .foot { --fpad: clamp(16px, 4.25vw, 85px); --fill: #252A41; background: var(--bolt-black); color: var(--gray-500); border-top: 1px solid #161C2C; font-size: .875rem; }
 .foot a { color: inherit; text-decoration: none; }
 .foot__in { padding-left: max(var(--fpad), env(safe-area-inset-left, 0px)); padding-right: max(var(--fpad), env(safe-area-inset-right, 0px)); }
@@ -554,8 +556,24 @@ p { text-wrap: pretty; }
 .foot__nav { display: grid; grid-template-columns: 34.7% 33.9% minmax(0, 1fr); gap: 32px 0; padding-top: 85px; }
 .foot__h { font-size: 1.0625rem; font-weight: 500; line-height: 1.3; color: var(--brand-white); margin-bottom: 12px; }
 .foot__nav ul { list-style: none; }
-.foot__nav a { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; line-height: 24px; transition: color .2s ease; }
-.foot__badge { padding: 2px 6px; white-space: nowrap; border-radius: 999px; background: var(--mid-blue); color: #fff; font-size: .5625rem; font-weight: 700; line-height: 1.25; letter-spacing: .03em; text-transform: uppercase; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); }
+.foot__nav a {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 8' fill='none' stroke='%23000' stroke-width='1.33'%3E%3Cpath d='M0 4h9.6M6.3.5 9.8 4 6.3 7.5'/%3E%3C/svg%3E");
+  position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; line-height: 24px; transition: color .2s ease;
+}
+.foot__nav a::before {
+  content: ""; position: absolute; left: 0; top: 8px; width: 11px; height: 8px; background: currentColor;
+  -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat;
+  opacity: 0; transform: translateX(-8px); transition: opacity .2s ease, transform .3s var(--ease-out);
+}
+.foot__nav a > span { transition: transform .3s var(--ease-out); }
+.foot__badge { position: relative; overflow: hidden; padding: 2px 6px; white-space: nowrap; border-radius: 999px; background: var(--mid-blue); color: #fff; font-size: .5625rem; font-weight: 700; line-height: 1.25; letter-spacing: .03em; text-transform: uppercase; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); }
+.foot__swipes { position: absolute; inset: 0; transform: translateX(calc(-100% - 4px)); pointer-events: none; }
+.foot__swipes span { position: absolute; top: -3px; bottom: -3px; background: rgba(255, 255, 255, .5); transform: skewX(-20deg); }
+.foot__swipes span:first-child { right: 7px; width: 9px; }
+.foot__swipes span:last-child { right: 0; width: 3px; }
+.foot__badge.is-shining .foot__swipes { animation: foot-swipe 1.4s cubic-bezier(.45, .05, .55, .95) 2; }
+@keyframes foot-swipe { 50%, 100% { transform: translateX(22px); } }
+.foot__social--below { display: none; }
 .foot__mark {
   margin-top: 46px; text-align: center; color: var(--brand-white); user-select: none;
   font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700;
@@ -567,6 +585,8 @@ p { text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) {
   .foot__social a[href]:hover { background: #343A57; }
   .foot__nav a:hover, .foot__base a:hover { color: var(--brand-white); }
+  .foot__nav a:hover::before { opacity: 1; transform: none; }
+  .foot__nav a:hover > span { transform: translateX(19px); }
 }
 
 /* ---------- Narrow screens ---------- */
@@ -612,7 +632,10 @@ p { text-wrap: pretty; }
   .foot__field input { font-size: 1rem; }
   .foot__status { position: static; width: auto; text-align: left; }
   .foot__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 52px; }
+  .foot__nav > :nth-child(2) { grid-row: span 2; }
   .foot__mark { font-size: 32vw; }
+  .foot__top > .foot__social { display: none; }
+  .foot__social--below { display: flex; justify-content: center; padding-top: 32px; }
   .foot__base .foot__in { flex-direction: column; }
   .line { grid-template-columns: 4.5rem 1fr; }
   .line .copy { grid-column: 2; justify-self: start; }
@@ -1180,7 +1203,7 @@ p { text-wrap: pretty; }
       <form class="foot__updates" id="updates" data-endpoint="" data-mailto="ahoj@ozvy.example" novalidate>
         <label class="foot__updates-label" for="updates-email"><svg width="14" height="11" viewBox="0 0 14 11" fill="currentColor" aria-hidden="true"><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h11A1.5 1.5 0 0 1 14 1.5v.3L7 6.2 0 1.8z"/><path d="M0 3.4l7 4.4 7-4.4v6.1A1.5 1.5 0 0 1 12.5 11h-11A1.5 1.5 0 0 1 0 9.5z"/></svg><span>Novinky o&nbsp;<span translate="no">Ozvy</span>:</span></label>
         <div class="foot__field">
-          <input id="updates-email" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="Váš e-mail" aria-describedby="updates-status" required>
+          <input id="updates-email" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="Váš e-mail" maxlength="254" aria-describedby="updates-status" required>
           <button type="submit" aria-label="Přihlásit se k novinkám"><svg width="17" height="10" viewBox="0 0 17 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h15M12 1l4 4-4 4"/></svg></button>
         </div>
         <p class="foot__status" id="updates-status" role="status" aria-live="polite"></p>
@@ -1191,33 +1214,38 @@ p { text-wrap: pretty; }
       <div>
         <h2 class="foot__h">Ozvy</h2>
         <ul>
-          <li><a href="#jak">Jak to funguje</a></li>
-          <li><a href="#pro-koho">Pro koho je Ozvy</a></li>
-          <li><a href="#ukazka">Ukázka zprávy</a></li>
-          <li><a href="#vyhody">Výhody</a></li>
+          <li><a href="#jak"><span>Jak to funguje</span></a></li>
+          <li><a href="#pro-koho"><span>Pro koho je Ozvy</span></a></li>
+          <li><a href="#ukazka"><span>Ukázka zprávy</span></a></li>
+          <li><a href="#vyhody"><span>Výhody</span></a></li>
         </ul>
       </div>
       <div>
         <h2 class="foot__h">Spolupráce</h2>
         <ul>
-          <li><a href="#navratnost">Návratnost</a></li>
-          <li><a href="#pilot">Jak probíhá pilot <span class="foot__badge">Volná místa</span></a></li>
-          <li><a href="#data">Bezpečnost a&nbsp;data</a></li>
-          <li><a href="#faq">Časté otázky</a></li>
+          <li><a href="#navratnost"><span>Návratnost</span></a></li>
+          <li><a href="#pilot"><span>Jak probíhá pilot</span> <span class="foot__badge">Volná místa<span class="foot__swipes" aria-hidden="true"><span></span><span></span></span></span></a></li>
+          <li><a href="#data"><span>Bezpečnost a&nbsp;data</span></a></li>
+          <li><a href="#faq"><span>Časté otázky</span></a></li>
         </ul>
       </div>
       <div>
         <h2 class="foot__h">Podpora</h2>
         <ul>
-          <li><a href="#kontakt">Kontakt</a></li>
-          <li><a href="mailto:ahoj@ozvy.example">ahoj@ozvy.example</a></li>
-          <li><a href="tel:+420000000000">+420&nbsp;000&nbsp;000&nbsp;000</a></li>
+          <li><a href="#kontakt"><span>Kontakt</span></a></li>
+          <li><a href="mailto:ahoj@ozvy.example"><span>ahoj@ozvy.example</span></a></li>
+          <li><a href="tel:+420000000000"><span>+420&nbsp;000&nbsp;000&nbsp;000</span></a></li>
         </ul>
       </div>
     </nav>
 
     <!-- Temporary wordmark; swap for the final logo when it exists. -->
     <div class="foot__mark" aria-hidden="true" translate="no">ozvy</div>
+    <!-- Phones show the social squares here, under the wordmark, as Bolt does. -->
+    <ul class="foot__social foot__social--below" aria-label="Ozvy na sociálních sítích">
+      <li><a aria-label="Ozvy na LinkedInu"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-.95 1.83-1.95 3.77-1.95C21 9.4 21.5 11.9 21.5 15.1V21h-4v-5.2c0-1.25-.02-2.85-1.75-2.85-1.75 0-2.02 1.36-2.02 2.76V21h-4z"/></svg></a></li>
+      <li><a aria-label="Ozvy na Facebooku"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3.1h-3V8.4c0-.9.25-1.5 1.5-1.5h1.6V4.1c-.28-.04-1.23-.12-2.34-.12-2.32 0-3.9 1.41-3.9 4V10.3H7.75v3.1h2.6V21z"/></svg></a></li>
+    </ul>
   </div>
 
   <div class="foot__base">
@@ -1445,17 +1473,29 @@ p { text-wrap: pretty; }
     const endpoint = updates.dataset.endpoint;
     if (endpoint) {
       updatesStatus.textContent = 'Odesíláme…';
+      updates.setAttribute('aria-busy', 'true');
       try {
         const res = await fetch(endpoint, { method: 'POST', body: new FormData(updates) });
         updatesStatus.textContent = res.ok ? 'Hotovo. Novinky vám budeme posílat na tento e-mail.' : 'Přihlášení se nepovedlo. Zkuste to prosím znovu.';
         if (res.ok) updates.reset();
       } catch { updatesStatus.textContent = 'Přihlášení se nepovedlo. Zkontrolujte připojení a zkuste to znovu.'; }
+      updates.setAttribute('aria-busy', 'false');
       return;
     }
     const body = `Dobrý den,\nrád/a bych dostával/a novinky o Ozvy na e-mail ${input.value.trim()}.`;
     location.href = `mailto:${updates.dataset.mailto}?subject=${encodeURIComponent('Novinky o Ozvy')}&body=${encodeURIComponent(body)}`;
     updatesStatus.textContent = 'Připravili jsme vám e-mail. Přihlášení dokončíte jeho odesláním.';
   });
+
+  // ---------- Footer badge: a shine sweeps across it when it comes into view and on hover
+  const badge = $('.foot__badge');
+  const shine = () => { if (!REDUCED) badge.classList.add('is-shining'); };
+  badge.addEventListener('animationend', () => badge.classList.remove('is-shining'));
+  badge.closest('a').addEventListener('mouseenter', shine);
+  const badgeIO = new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting)) { badgeIO.disconnect(); shine(); }
+  }, { threshold: 1 });
+  badgeIO.observe(badge);
 
   // ---------- Copy contact details (falls back to selecting the text)
   const copyStatus = $('[data-copy-status]');

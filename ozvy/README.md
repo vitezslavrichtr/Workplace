@@ -75,21 +75,27 @@ When final artwork exists, replace `#os-shape`, `#os-body` and the `eyes-*` grou
 
 ## Footer
 
-A copy of the Bolt footer layout, measured from the supplied screenshot and adapted to Ozvy.
-boltapp.com is blocked by this environment's network policy, so the page itself, and with it
-the footer's animations, could not be inspected.
+A copy of the Bolt footer, adapted to Ozvy. The layout was measured from the supplied
+screenshot, and the structure and motion follow the footer's markup, which was pasted in later.
+boltapp.com refuses automated browsers (Vercel's security checkpoint), so Bolt's stylesheet
+wasn't available. Durations and easing are therefore set to match the rest of this page rather
+than copied.
 
 - Top row: two social squares left (LinkedIn, Facebook), "Novinky o Ozvy:" with an e-mail field
-  right, as Bolt's "Get updates" row.
+  right, as Bolt's "Get updates on Bolt:" row.
 - Three link columns starting at 0, 35 and 69% of the width (Ozvy, Spolupráce, Podpora), with a
-  "Volná místa" badge in the place of Bolt's "New" badge. They link only to sections on this
-  page, the e-mail and the phone number.
+  "Volná místa" badge in the place of Bolt's "We're hiring" pill. They link only to sections on
+  this page, the e-mail and the phone number.
 - The temporary `ozvy` wordmark at display size, about a fifth of the screen width, centred. It
   is decorative (`aria-hidden`); swap it for the final logo later.
 - A hairline divider and one quiet row: copyright with company details, and "Zpět nahoru".
-- Motion: hover colour transitions only (links, social squares).
-- Phones: the social squares, label and field stack, the field grows to 44px, the columns go
-  two-up and the wordmark grows to about 55% of the screen width.
+- Motion, as in Bolt's markup: on hover an arrow slides in before the link and the label moves
+  right; a shine (one wide and one narrow streak) sweeps across the badge. The shine runs twice
+  when the badge comes into view and once more on each hover of its link, so it never loops
+  (Bolt's pill repeats; this page keeps to WCAG 2.2.2). Keyboard focus shows the focus ring only.
+- Phones, as in Bolt's markup: the social squares move under the wordmark, the columns go
+  two-up with Podpora under Ozvy, the field grows to 44px and the wordmark to about 55% of
+  the screen width.
 
 ## Motion and performance
 
@@ -97,7 +103,8 @@ the footer's animations, could not be inspected.
   other motion answers the visitor (tabs, sliders, FAQ, hover, the menu) or plays once when a
   section comes into view (the to-do list, the contact ping).
 - Oswald floats for about five seconds and blinks up to three times each time he comes into
-  view, then rests. No animation runs after the page settles (WCAG 2.2.2).
+  view, then rests. The footer badge's shine plays for under three seconds. No animation runs
+  after the page settles (WCAG 2.2.2).
 - `prefers-reduced-motion` shows every end state at once. Without JavaScript the page is complete:
   the SMS is visible, the first trade and the calculator defaults are filled in.
 
