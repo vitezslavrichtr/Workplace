@@ -27,7 +27,7 @@ described plainly. "Ozvy" takes plural verbs throughout ("Ozvy připomenou", "Oz
 | Bezpečnost a data | `#data` | Four principles that follow from GDPR, no technical claims |
 | Časté otázky | `#faq` | Six questions |
 | Kontakt | `#kontakt` | Contact card with copyable e-mail and phone |
-| Footer | | Statement and e-mail, three link columns, the oversized `ozvy` wordmark, copyright and company details |
+| Footer | | Social squares and an updates field, three link columns, the oversized `ozvy` wordmark, copyright and company details |
 
 The return calculator only multiplies the visitor's inputs (customers × return rate × spend, one
 visit per customer). The defaults (300 customers, 2 500 Kč, 10 %) are labelled as an example and
@@ -75,18 +75,21 @@ When final artwork exists, replace `#os-shape`, `#os-body` and the `eyes-*` grou
 
 ## Footer
 
-Modelled on the composition of the Bolt footer the brief referenced (boltapp.com itself was
-blocked by this environment's network policy, so the work followed the supplied screenshot):
+A copy of the Bolt footer layout, measured from the supplied screenshot and adapted to Ozvy.
+boltapp.com is blocked by this environment's network policy, so the page itself, and with it
+the footer's animations, could not be inspected.
 
-- A top row with the brand statement left and the e-mail right. The e-mail sits in a pill that
-  takes the place of Bolt's "Get updates" field; it is a plain `mailto:` link, not a form.
-- Three link columns on the thirds of the width (Ozvy, Spolupráce, Podpora). They link only to
-  sections on this page and to the phone number.
-- The temporary `ozvy` wordmark at display size (Brand White, up to about 310px), centred over a
-  low Dark Gradient 1 glow. It is decorative (`aria-hidden`); swap it for the final logo later.
+- Top row: two social squares left (LinkedIn, Facebook), "Novinky o Ozvy:" with an e-mail field
+  right, as Bolt's "Get updates" row.
+- Three link columns starting at 0, 35 and 69% of the width (Ozvy, Spolupráce, Podpora), with a
+  "Volná místa" badge in the place of Bolt's "New" badge. They link only to sections on this
+  page, the e-mail and the phone number.
+- The temporary `ozvy` wordmark at display size, about a fifth of the screen width, centred. It
+  is decorative (`aria-hidden`); swap it for the final logo later.
 - A hairline divider and one quiet row: copyright with company details, and "Zpět nahoru".
-- Phones: the statement, e-mail and pill stack; the columns go two-up; the wordmark scales to
-  about 70% of the screen width.
+- Motion: hover colour transitions only (links, social squares).
+- Phones: the social squares, label and field stack, the field grows to 44px, the columns go
+  two-up and the wordmark grows to about 55% of the screen width.
 
 ## Motion and performance
 
@@ -108,8 +111,14 @@ All of these are visible on the page and marked with comments in `index.html`:
   000 00 Město".
 - **Legal pages** (Obchodní podmínky, Ochrana osobních údajů, Zásady cookies) don't exist yet,
   so the footer doesn't link to them. A comment in the footer's bottom row marks where they go.
-- **Social profiles** and a **newsletter** don't exist, so the footer has neither. A comment in
-  the CSS holds the styles for a `.foot__social` list to add under the footer statement.
+- **Social profiles**: the LinkedIn and Facebook squares have no `href` yet, so they are inert
+  and don't pretend to lead anywhere. Add the profile URLs, or remove a square if the profile
+  won't exist.
+- **Updates field**: there is no mailing list yet. Without `data-endpoint` on `#updates` the form
+  opens a pre-filled e-mail to `ahoj@ozvy.example` and says that sending it completes the
+  sign-up. Set `data-endpoint` to the list's sign-up URL (it receives a POST with `email`) to
+  sign people up directly.
+- **"Volná místa"** badge next to the pilot link: keep it only while pilot places are open.
 - **App mock-up** in "Jak to funguje" uses invented data and says so. Swap it for real
   screenshots when the app exists.
 - **Logo and fonts**: see above.

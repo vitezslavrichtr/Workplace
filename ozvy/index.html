@@ -531,52 +531,43 @@ p { text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) { .card__actions .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px var(--gray-500); } }
 
 /* ---------- Footer ----------
-   Composition after the Bolt footer the brief points to: a quiet top row (statement left, e-mail
-   right), link columns on the thirds of the width, then the oversized wordmark as the page's last
-   word over a low Dark Gradient 1 glow. */
-.foot {
-  position: relative; overflow: clip; color: var(--gray-600); font-size: var(--text-small);
-  padding-block: clamp(56px, 7vw, 96px) calc(26px + env(safe-area-inset-bottom, 0px));
-  background:
-    radial-gradient(55% 46% at 50% 100%, rgba(67, 34, 170, .5) 0%, rgba(27, 32, 124, .3) 42%, transparent 74%),
-    var(--bolt-black);
-  box-shadow: inset 0 1px 0 rgba(182, 187, 207, .1);
+   The composition of the Bolt footer from the brief, measured from its screenshot (2000px wide)
+   and adapted to Ozvy: social squares and an updates field on top, link columns starting at 0,
+   34.7 and 68.6 % of the width, the wordmark centred at about a fifth of the width, and a
+   full-width divider above the copyright row. */
+.foot { --fpad: clamp(16px, 4.25vw, 85px); --fill: #252A41; background: var(--bolt-black); color: var(--gray-500); border-top: 1px solid #161C2C; font-size: .875rem; }
+.foot a { color: inherit; text-decoration: none; }
+.foot__in { padding-left: max(var(--fpad), env(safe-area-inset-left, 0px)); padding-right: max(var(--fpad), env(safe-area-inset-right, 0px)); }
+.foot__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px 40px; padding-top: 59px; }
+.foot__social { display: flex; gap: 19px; list-style: none; }
+.foot__social a { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 6px; background: var(--fill); color: var(--brand-white); transition: background-color .2s ease; }
+.foot__updates { position: relative; display: flex; align-items: center; gap: 10px 38px; }
+.foot__updates-label { display: inline-flex; align-items: center; gap: 14px; font-size: .75rem; font-weight: 600; color: var(--brand-white); white-space: nowrap; }
+.foot__updates-label svg { flex: none; color: var(--mid-blue); }
+.foot__field { position: relative; width: 252px; }
+.foot__field input { display: block; width: 100%; height: 29px; padding: 0 38px 0 10px; border: 0; border-radius: 3px; background: var(--fill); color: var(--brand-white); font: 500 .75rem/1 var(--font-body); }
+.foot__field input::placeholder { color: var(--gray-600); opacity: 1; }
+.foot__field input:focus-visible { outline-offset: 2px; border-radius: 3px; }
+.foot__field button { position: absolute; top: 0; right: 0; width: 38px; height: 29px; display: grid; place-items: center; color: var(--brand-white); border-radius: 3px; }
+.foot__status { position: absolute; top: calc(100% + 8px); right: 0; width: 290px; font-size: .75rem; line-height: 1.4; color: var(--gray-600); text-align: right; }
+.foot__status:empty { display: none; }
+.foot__nav { display: grid; grid-template-columns: 34.7% 33.9% minmax(0, 1fr); gap: 32px 0; padding-top: 85px; }
+.foot__h { font-size: 1.0625rem; font-weight: 500; line-height: 1.3; color: var(--brand-white); margin-bottom: 12px; }
+.foot__nav ul { list-style: none; }
+.foot__nav a { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; line-height: 24px; transition: color .2s ease; }
+.foot__badge { padding: 2px 6px; white-space: nowrap; border-radius: 999px; background: var(--mid-blue); color: #fff; font-size: .5625rem; font-weight: 700; line-height: 1.25; letter-spacing: .03em; text-transform: uppercase; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); }
+.foot__mark {
+  margin-top: 46px; text-align: center; color: var(--brand-white); user-select: none;
+  font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700;
+  font-size: clamp(6.5rem, 11.9vw, 15rem); line-height: .7; letter-spacing: -.03em; padding-bottom: .2em;
 }
-.foot a { text-decoration: none; }
-.foot__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px 48px; padding-bottom: clamp(48px, 6vw, 88px); }
-.foot__claim { font-size: clamp(1.4rem, 1.1rem + 1.1vw, 2.05rem); line-height: 1.12; color: var(--brand-white); max-width: 19em; text-wrap: balance; }
-.foot__mail { flex: none; display: flex; align-items: center; gap: 12px 18px; }
-.foot__mail-label { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: var(--brand-white); white-space: nowrap; }
-.foot__mail-label svg { flex: none; color: var(--cyan); }
-.foot__pill {
-  display: inline-flex; align-items: center; justify-content: space-between; gap: 24px;
-  min-width: 19rem; min-height: 50px; padding: 0 18px 0 22px; border-radius: 999px;
-  background: rgba(248, 246, 254, .06); box-shadow: inset 0 0 0 1px rgba(182, 187, 207, .2);
-  color: var(--brand-white); font-weight: 600; overflow-wrap: anywhere;
-  transition: background-color .2s ease, box-shadow .2s ease;
-}
-.foot__pill svg { flex: none; color: var(--cyan); transition: transform .25s var(--ease-out); }
+.foot__base { margin-top: 44px; border-top: 1px solid #141B2B; }
+.foot__base .foot__in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 28px; padding-top: 34px; padding-bottom: calc(42px + env(safe-area-inset-bottom, 0px)); font-size: .75rem; }
+.foot__base a { padding-block: 4px; transition: color .2s ease; }
 @media (hover: hover) and (pointer: fine) {
-  .foot__pill:hover { background: rgba(248, 246, 254, .11); box-shadow: inset 0 0 0 1px rgba(104, 216, 252, .5); }
-  .foot__pill:hover svg { transform: translateX(3px); }
+  .foot__social a[href]:hover { background: #343A57; }
   .foot__nav a:hover, .foot__base a:hover { color: var(--brand-white); }
 }
-/* Social profiles: none exist yet. When they do, add <ul class="foot__social"> under .foot__claim:
-   .foot__social { display: flex; gap: 10px; list-style: none; margin-top: 20px; }
-   .foot__social a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(248, 246, 254, .08); color: var(--brand-white); } */
-.foot__nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 40px; }
-.foot__h { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 500; font-size: 1.3rem; line-height: 1.1; letter-spacing: -.01em; color: var(--brand-white); margin-bottom: 12px; }
-.foot__nav ul { list-style: none; }
-.foot__nav a { display: inline-block; padding-block: 5px; transition: color .2s ease; }
-.foot__mark {
-  position: relative; display: grid; place-items: center; margin-top: clamp(64px, 9vw, 128px);
-  font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700;
-  font-size: clamp(8rem, 3rem + 20vw, 19.5rem); line-height: .74; letter-spacing: -.03em;
-  color: var(--brand-white); padding-bottom: .17em; user-select: none;
-}
-
-.foot__base { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 28px; margin-top: clamp(20px, 3vw, 36px); padding-top: 20px; box-shadow: inset 0 1px 0 rgba(182, 187, 207, .12); font-size: var(--text-micro); color: var(--gray-500); }
-.foot__base a { color: var(--gray-600); padding-block: 4px; transition: color .2s ease; }
 
 /* ---------- Narrow screens ---------- */
 @media (width <= 980px) {
@@ -614,12 +605,15 @@ p { text-wrap: pretty; }
   .hero__actions .btn { flex: 1 1 auto; }
   .year__months li:nth-child(even) { visibility: hidden; }
   .pilot__steps, .rules { grid-template-columns: minmax(0, 1fr); }
-  .foot__top { flex-direction: column; align-items: stretch; }
-  .foot__mail { flex-direction: column; align-items: stretch; }
-  .foot__pill { min-width: 0; }
-  .foot__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
-  .foot__mark { font-size: 39vw; margin-top: 64px; }
-  .foot__base { flex-direction: column; align-items: flex-start; }
+  .foot__top { flex-direction: column; align-items: stretch; padding-top: 44px; }
+  .foot__updates { flex-direction: column; align-items: stretch; }
+  .foot__field { width: 100%; }
+  .foot__field input, .foot__field button { height: 44px; }
+  .foot__field input { font-size: 1rem; }
+  .foot__status { position: static; width: auto; text-align: left; }
+  .foot__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 52px; }
+  .foot__mark { font-size: 32vw; }
+  .foot__base .foot__in { flex-direction: column; }
   .line { grid-template-columns: 4.5rem 1fr; }
   .line .copy { grid-column: 2; justify-self: start; }
   .app__org span { display: none; }
@@ -1172,15 +1166,25 @@ p { text-wrap: pretty; }
   </section>
 </main>
 
-<!-- Footer. Company details and the e-mail and phone are placeholders (see ozvy/README.md). -->
+<!-- Footer: the Bolt footer's composition, adapted to Ozvy. Placeholders: the social profile URLs,
+     the updates endpoint, the e-mail, the phone and the company details (see ozvy/README.md). -->
 <footer class="foot" data-tone="night">
-  <div class="wrap">
+  <div class="foot__in">
     <div class="foot__top">
-      <p class="subline foot__claim">Automatické SMS připomínky pro firmy, ke kterým se zákazníci vracejí.</p>
-      <div class="foot__mail">
-        <span class="foot__mail-label"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>Napište nám:</span>
-        <a class="foot__pill" href="mailto:ahoj@ozvy.example">ahoj@ozvy.example<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M14 6l6 6-6 6"/></svg></a>
-      </div>
+      <!-- Social profiles: add each profile's URL as href. Without one the square stays inert. -->
+      <ul class="foot__social" aria-label="Ozvy na sociálních sítích">
+        <li><a aria-label="Ozvy na LinkedInu"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-.95 1.83-1.95 3.77-1.95C21 9.4 21.5 11.9 21.5 15.1V21h-4v-5.2c0-1.25-.02-2.85-1.75-2.85-1.75 0-2.02 1.36-2.02 2.76V21h-4z"/></svg></a></li>
+        <li><a aria-label="Ozvy na Facebooku"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3.1h-3V8.4c0-.9.25-1.5 1.5-1.5h1.6V4.1c-.28-.04-1.23-.12-2.34-.12-2.32 0-3.9 1.41-3.9 4V10.3H7.75v3.1h2.6V21z"/></svg></a></li>
+      </ul>
+      <!-- Updates: set data-endpoint to the mailing list's sign-up URL. Until then the form opens a pre-filled e-mail. -->
+      <form class="foot__updates" id="updates" data-endpoint="" data-mailto="ahoj@ozvy.example" novalidate>
+        <label class="foot__updates-label" for="updates-email"><svg width="14" height="11" viewBox="0 0 14 11" fill="currentColor" aria-hidden="true"><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h11A1.5 1.5 0 0 1 14 1.5v.3L7 6.2 0 1.8z"/><path d="M0 3.4l7 4.4 7-4.4v6.1A1.5 1.5 0 0 1 12.5 11h-11A1.5 1.5 0 0 1 0 9.5z"/></svg><span>Novinky o&nbsp;<span translate="no">Ozvy</span>:</span></label>
+        <div class="foot__field">
+          <input id="updates-email" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="Váš e-mail" aria-describedby="updates-status" required>
+          <button type="submit" aria-label="Přihlásit se k novinkám"><svg width="17" height="10" viewBox="0 0 17 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h15M12 1l4 4-4 4"/></svg></button>
+        </div>
+        <p class="foot__status" id="updates-status" role="status" aria-live="polite"></p>
+      </form>
     </div>
 
     <nav class="foot__nav" aria-label="Patička">
@@ -1197,26 +1201,27 @@ p { text-wrap: pretty; }
         <h2 class="foot__h">Spolupráce</h2>
         <ul>
           <li><a href="#navratnost">Návratnost</a></li>
-          <li><a href="#pilot">Jak probíhá pilot</a></li>
+          <li><a href="#pilot">Jak probíhá pilot <span class="foot__badge">Volná místa</span></a></li>
           <li><a href="#data">Bezpečnost a&nbsp;data</a></li>
+          <li><a href="#faq">Časté otázky</a></li>
         </ul>
       </div>
       <div>
         <h2 class="foot__h">Podpora</h2>
         <ul>
-          <li><a href="#faq">Časté otázky</a></li>
           <li><a href="#kontakt">Kontakt</a></li>
+          <li><a href="mailto:ahoj@ozvy.example">ahoj@ozvy.example</a></li>
           <li><a href="tel:+420000000000">+420&nbsp;000&nbsp;000&nbsp;000</a></li>
         </ul>
       </div>
     </nav>
 
-    <!-- Temporary wordmark at display size; swap for the final logo when it exists. -->
-    <div class="foot__mark" aria-hidden="true" translate="no">
-      <span>ozvy</span>
-    </div>
+    <!-- Temporary wordmark; swap for the final logo when it exists. -->
+    <div class="foot__mark" aria-hidden="true" translate="no">ozvy</div>
+  </div>
 
-    <div class="foot__base">
+  <div class="foot__base">
+    <div class="foot__in">
       <span>© 2026 <span translate="no">Ozvy</span>. Provozovatel: Název společnosti s.r.o., IČO 000&nbsp;00&nbsp;000, Ulice 1, 000&nbsp;00 Město</span>
       <!-- Legal pages (Obchodní podmínky, Ochrana osobních údajů, Zásady cookies) belong here once they exist. -->
       <a href="#top">Zpět nahoru</a>
@@ -1427,6 +1432,30 @@ p { text-wrap: pretty; }
   calc.addEventListener('input', update);
   calc.addEventListener('submit', e => e.preventDefault());
   update();
+
+  // ---------- Updates form: posts to data-endpoint once one is set; until then it opens an e-mail.
+  // It never reports a sign-up it can't confirm.
+  const updates = $('#updates'), updatesStatus = $('.foot__status', updates);
+  updates.email.addEventListener('input', () => updates.email.removeAttribute('aria-invalid'));
+  updates.addEventListener('submit', async e => {
+    e.preventDefault();
+    const input = updates.email;
+    if (!input.value.trim() || !input.checkValidity()) { updatesStatus.textContent = 'Zadejte prosím platný e-mail.'; input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
+    input.removeAttribute('aria-invalid');
+    const endpoint = updates.dataset.endpoint;
+    if (endpoint) {
+      updatesStatus.textContent = 'Odesíláme…';
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: new FormData(updates) });
+        updatesStatus.textContent = res.ok ? 'Hotovo. Novinky vám budeme posílat na tento e-mail.' : 'Přihlášení se nepovedlo. Zkuste to prosím znovu.';
+        if (res.ok) updates.reset();
+      } catch { updatesStatus.textContent = 'Přihlášení se nepovedlo. Zkontrolujte připojení a zkuste to znovu.'; }
+      return;
+    }
+    const body = `Dobrý den,\nrád/a bych dostával/a novinky o Ozvy na e-mail ${input.value.trim()}.`;
+    location.href = `mailto:${updates.dataset.mailto}?subject=${encodeURIComponent('Novinky o Ozvy')}&body=${encodeURIComponent(body)}`;
+    updatesStatus.textContent = 'Připravili jsme vám e-mail. Přihlášení dokončíte jeho odesláním.';
+  });
 
   // ---------- Copy contact details (falls back to selecting the text)
   const copyStatus = $('[data-copy-status]');
