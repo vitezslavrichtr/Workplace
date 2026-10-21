@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Ozvy</title>
+<meta name="description" content="Ozvy pošle vašim zákazníkům SMS ve chvíli, kdy je čas přijít znovu. Na servis, na střih nebo na kontrolu. Automaticky.">
+<meta name="theme-color" content="#020A18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 440 380'%3E%3Cpath d='M200 0C262 0 300 40 322 86C380 96 401 140 401 190C401 290 340 340 246 340H154C60 340-1 290-1 190C-1 140 20 96 78 86C100 40 138 0 200 0Z' fill='%2310103C' stroke='%23B688FF' stroke-width='22'/%3E%3Cellipse cx='164' cy='214' rx='26' ry='46' fill='%23F8F6FE'/%3E%3Cellipse cx='236' cy='214' rx='26' ry='46' fill='%23F8F6FE'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..700&family=Inter:opsz,wght@14..32,500..600&display=swap">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ---------- Fonts ----------
+   Headlines use Agrandir Narrow (Brand Guidelines §4). It is a licensed Pangram Pangram face and
+   is not in this repository, so it is picked up from the viewer's machine when installed; to ship
+   it, add the licensed .woff2 files next to this page and append url(...) sources below.
+   Until then Bricolage Grotesque, narrowed with its width axis, stands in. */
+@font-face { font-family: "Agrandir Narrow"; font-weight: 500; font-display: swap; src: local("Agrandir Narrow Medium"), local("AgrandirNarrow-Medium"), local("Agrandir Narrow"); }
+@font-face { font-family: "Agrandir Narrow"; font-weight: 700; font-display: swap; src: local("Agrandir Narrow Bold"), local("AgrandirNarrow-Bold"); }
+
+/* ---------- Tokens ----------
+   Layout: one customer's year, top to bottom. Night bands show what Ozvy does in the background,
+   day bands show what the business owner sees. Left-aligned editorial type on a 1200px wrap. */
+:root {
+  /* Primary palette (Brand Guidelines §3) */
+  --bolt-black: #020A18;
+  --medium-black: #10103C;
+  --dark-purple: #4322AA;
+  --bolt-blue: #133EE3;
+  --cyan: #68D8FC;
+  --purple: #B688FF;
+  --brand-white: #F8F6FE;
+  /* Secondary palette: only inside light gradients and small illustration details */
+  --mid-blue: #006CFF;
+  --light-blue: #D1D8FA;
+  --light-cyan: #B2ECFF;
+  --light-purple: #C5BFFF;
+  --light-pink: #DECFFF;
+  /* Neutrals */
+  --gray-100: #121624;
+  --gray-200: #333747;
+  --gray-300: #4B4F5E;
+  --gray-500: #8B8FA3;
+  --gray-600: #B6BBCF;
+  --gray-700: #D6D6E1;
+  --gray-800: #E9EBF7;
+  --gray-900: #EFEFFA;
+  --gray-950: #F4F4FC;
+
+  /* Gradients, sampled from the guideline swatches; used as backgrounds only */
+  --grad-dark-1:
+    radial-gradient(70% 60% at 88% 96%, rgba(94, 77, 190, .9) 0%, rgba(52, 51, 161, .55) 38%, transparent 72%),
+    linear-gradient(162deg, #020A18 0%, #070F33 34%, #111241 62%, #1B207C 100%);
+  --grad-dark-2: linear-gradient(135deg, #1B1C4D 0%, #0C1D6A 26%, #003CD3 62%, #3168FA 86%, #677FFF 100%);
+  --grad-light-1:
+    radial-gradient(52% 46% at 92% 6%, rgba(209, 216, 250, .95) 0%, transparent 70%),
+    radial-gradient(44% 40% at 4% 98%, rgba(197, 191, 255, .55) 0%, transparent 72%),
+    var(--brand-white);
+  /* Light Gradient 3 is drawn in .anatomy, where its height follows the phone. */
+
+  --font-display: "Agrandir Narrow", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display-stretch: 90%;
+
+  --text-hero: clamp(3.1rem, 1.85rem + 5.3vw, 6.6rem);
+  --text-h2: clamp(2.3rem, 1.55rem + 3.1vw, 4.4rem);
+  --text-h3: clamp(1.45rem, 1.2rem + .9vw, 1.95rem);
+  --text-lead: clamp(1.125rem, 1.05rem + .32vw, 1.3rem);
+  --text-body: 1.0625rem;
+  --text-small: .9375rem;
+  --text-micro: .8125rem;
+
+  --gutter: clamp(16px, 4.5vw, 56px);
+  --wrap: 1200px;
+  --band-y: clamp(80px, 9.5vw, 136px);
+  --r-tile: 28px;
+  --r-bubble: 22px;
+
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --ease-spring: linear(0, .009, .035 2.1%, .141 4.4%, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1);
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  background: var(--bolt-black);
+  color: var(--brand-white);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--bolt-black); }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+svg { display: block; }
+strong, b { font-weight: 600; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+.day :focus-visible { outline-color: var(--bolt-blue); }
+.skip {
+  position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 80;
+  padding: 10px 16px; border-radius: 999px; background: var(--cyan); color: var(--bolt-black);
+  font-weight: 600; text-decoration: none; transform: translateY(-160%); transition: transform .2s var(--ease-out);
+}
+.skip:focus-visible { transform: none; }
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--wrap) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+.band { position: relative; padding-block: var(--band-y); }
+.night { color: var(--brand-white); }
+.day { color: var(--bolt-black); background: var(--brand-white); }
+
+/* ---------- Type ---------- */
+.display {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 700;
+  letter-spacing: -.018em;
+  line-height: .95;
+  text-wrap: balance;
+}
+.h-hero { font-size: var(--text-hero); line-height: .92; letter-spacing: -.024em; }
+.h2 { font-size: var(--text-h2); }
+.h3 { font-size: var(--text-h3); line-height: 1.04; letter-spacing: -.012em; }
+.subline { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 500; letter-spacing: -.01em; }
+.lead { font-size: var(--text-lead); line-height: 1.5; text-wrap: pretty; }
+.night .lead { color: var(--gray-600); }
+.day .lead { color: var(--gray-300); }
+.hl-night { color: var(--cyan); }
+p { text-wrap: pretty; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 26px; border-radius: 999px;
+  font-size: 1rem; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap;
+  transition: transform .16s var(--ease-out), background-color .2s ease, color .2s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.btn:active { transform: scale(.97); }
+.btn--cyan { background: var(--cyan); color: var(--bolt-black); box-shadow: 0 0 0 0 rgba(104, 216, 252, 0); }
+.btn--ghost { color: var(--brand-white); box-shadow: inset 0 0 0 1.5px rgba(248, 246, 254, .28); }
+.btn--sm { min-height: 42px; padding: 0 18px; font-size: .9375rem; }
+@media (hover: hover) and (pointer: fine) {
+  .btn--cyan:hover { background: var(--light-cyan); box-shadow: 0 10px 34px -10px rgba(104, 216, 252, .7); }
+  .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px rgba(248, 246, 254, .7); }
+}
+
+/* ---------- Navigation ---------- */
+.nav {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
+  transition: background-color .3s ease, color .3s ease, box-shadow .3s ease;
+}
+.nav::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: rgba(2, 10, 24, .62);
+  -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  opacity: 0; transition: opacity .3s ease, background-color .3s ease;
+}
+.nav.is-stuck::before { opacity: 1; }
+.nav[data-tone="day"] { color: var(--bolt-black); }
+.nav[data-tone="day"]::before { background: rgba(248, 246, 254, .78); }
+.nav[data-tone="day"].is-stuck { box-shadow: 0 1px 0 rgba(16, 16, 60, .08); }
+.nav__inner { display: flex; align-items: center; gap: 24px; min-height: 72px; }
+/* Temporary wordmark: the final Ozvy logo is not designed yet. Swap this element for the logo. */
+.wordmark {
+  font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700;
+  font-size: 1.85rem; letter-spacing: -.035em; line-height: 1; text-decoration: none;
+  color: var(--brand-white); padding-block: 8px 11px; transition: color .3s ease;
+}
+.nav[data-tone="day"] .wordmark { color: var(--bolt-blue); }
+.nav__links { display: flex; gap: 4px; list-style: none; }
+.nav__links a {
+  display: block; padding: 10px 14px; border-radius: 999px; font-size: .9375rem; font-weight: 600;
+  text-decoration: none; opacity: .82; transition: opacity .2s ease, background-color .2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav__links a:hover { opacity: 1; background: rgba(248, 246, 254, .1); }
+  .nav[data-tone="day"] .nav__links a:hover { background: rgba(16, 16, 60, .06); }
+}
+.nav[data-tone="day"] .btn--cyan { background: var(--bolt-blue); color: var(--brand-white); }
+.nav__menu-btn { display: none; width: 44px; height: 44px; border-radius: 999px; place-content: center; }
+.nav__menu-btn span { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .25s var(--ease-out); }
+.nav__menu-btn span + span { margin-top: 5px; }
+.nav__menu-btn[aria-expanded="true"] span:first-child { transform: translateY(3.5px) rotate(45deg); }
+.nav__menu-btn[aria-expanded="true"] span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+@media (width <= 760px) {
+  .nav__inner { gap: 12px; min-height: 64px; }
+  .nav__cta { margin-left: auto; }
+  .nav__menu-btn { display: grid; order: 3; margin: 0 -10px 0 -4px; }
+  .nav__panel {
+    position: absolute; top: 100%; left: 0; right: 0;
+    padding: 8px max(var(--gutter), env(safe-area-inset-right, 0px)) 20px max(var(--gutter), env(safe-area-inset-left, 0px));
+    background: var(--bolt-black); box-shadow: 0 24px 40px -24px rgba(0, 0, 0, .6);
+  }
+  .nav[data-tone="day"] .nav__panel { background: var(--brand-white); }
+  .nav__panel[hidden] { display: none; }
+  .nav__links { flex-direction: column; margin: 0; }
+  .nav__links a { padding: 14px 4px; font-size: 1.125rem; opacity: 1; border-radius: 0; }
+  .nav__links li + li a { box-shadow: inset 0 1px 0 rgba(182, 187, 207, .18); }
+}
+@media (width > 760px) { .nav__panel { display: contents; } .nav__panel[hidden] { display: contents; } .nav__panel > nav { margin-left: auto; } }
+@media (width <= 760px) { html:not(.js) .nav__menu-btn, html:not(.js) .nav__panel { display: none; } }
+
+/* ---------- Oswald ----------
+   Body and face are separate layers: blinks and mood changes repaint only the small face SVG,
+   and the float is a transform on the wrapper (compositor only). */
+.oswald { position: relative; display: block; width: var(--os-w, 320px); aspect-ratio: 500 / 440; flex: none; }
+.oswald__float { position: absolute; inset: 0; }
+.oswald__float > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.oswald.is-live .oswald__float { animation: os-float 2.5s var(--ease-in-out) 2 alternate; }
+@keyframes os-float { from { transform: translateY(0); } to { transform: translateY(-3%); } }
+/* The face lives in a <use> clone, which page selectors cannot reach through; custom properties
+   inherit into it, so mood, gaze and blink are set on .oswald and read here. */
+.os-look { transform: translate(var(--lx, 0px), var(--ly, 0px)); transition: transform .6s var(--ease-out); }
+.os-blink { transform: scaleY(var(--blink, 1)); transform-box: view-box; transform-origin: 200px 218px; transition: transform var(--blink-t, .14s) var(--ease-out); }
+.oswald.is-blinking { --blink: .08; --blink-t: .07s; }
+.m { opacity: var(--on, 0); transform: scale(calc(.8 + .2 * var(--on, 0))); transform-box: fill-box; transform-origin: center; transition: opacity .16s ease, transform .32s var(--ease-out); }
+.m-open { --on: var(--m-open, 0); }
+.m-happy { --on: var(--m-happy, 0); }
+.m-excited { --on: var(--m-excited, 0); }
+.m-curious { --on: var(--m-curious, 0); }
+.m-thinking { --on: var(--m-thinking, 0); }
+.m-tired { --on: var(--m-tired, 0); }
+.m-wink { --on: var(--m-wink, 0); }
+.oswald[data-mood="open"] { --m-open: 1; }
+.oswald[data-mood="happy"] { --m-happy: 1; }
+.oswald[data-mood="excited"] { --m-excited: 1; }
+.oswald[data-mood="curious"] { --m-curious: 1; }
+.oswald[data-mood="thinking"] { --m-thinking: 1; }
+.oswald[data-mood="tired"] { --m-tired: 1; }
+.oswald[data-mood="wink"] { --m-wink: 1; }
+.on-light { --os-halo: .28; --os-floor: .5; }
+
+/* Echo: Oswald's own outline, sent outwards when he "speaks" (ozvěna = echo). */
+.echo { position: absolute; inset: 0; pointer-events: none; }
+.echo svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; }
+.echo use { fill: none; stroke: var(--echo, var(--purple)); stroke-width: 5; }
+.is-pinging .echo svg { animation: echo 1.9s var(--ease-out) both; }
+.is-pinging .echo svg:nth-child(2) { animation-delay: .22s; }
+.is-pinging .echo svg:nth-child(3) { animation-delay: .44s; }
+@keyframes echo {
+  0% { opacity: 0; transform: scale(.96); }
+  12% { opacity: .9; }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+
+/* ---------- Hero ---------- */
+.hero { background: var(--grad-dark-1); padding-block: clamp(28px, 5vw, 64px) clamp(72px, 9vw, 128px); overflow: clip; margin-top: -72px; padding-top: calc(72px + clamp(28px, 5vw, 64px)); }
+.hero__grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.hero__copy { display: grid; gap: 28px; padding-block: clamp(24px, 6vw, 72px); }
+.hero__copy .lead { max-width: 33rem; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+
+.stage { position: relative; display: grid; grid-template-areas: "note" "os" "time"; justify-items: end; container-type: inline-size; }
+.stage__note { grid-area: note; justify-self: start; position: relative; z-index: 3; width: min(100%, 23.5rem); margin-bottom: -7cqi; }
+.stage__os { grid-area: os; position: relative; z-index: 1; margin-right: -2cqi; }
+.stage__os .oswald { --os-w: min(80cqi, 500px); }
+.stage__glow { position: absolute; inset: 18% -10% -6% 4%; background: radial-gradient(50% 50% at 50% 55%, rgba(67, 34, 170, .55), transparent 70%); pointer-events: none; }
+.oswald-btn { position: relative; display: block; border-radius: 40%; -webkit-tap-highlight-color: transparent; }
+.oswald-btn:focus-visible { outline-offset: -12%; }
+
+/* An incoming SMS, styled like a phone notification. */
+.note {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center;
+  padding: 16px 18px 18px; border-radius: var(--r-bubble);
+  background: rgba(248, 246, 254, .96); color: var(--bolt-black);
+  box-shadow: 0 30px 60px -28px rgba(2, 10, 24, .9), 0 0 0 1px rgba(255, 255, 255, .4) inset;
+}
+.note__icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--bolt-blue); color: var(--brand-white); grid-row: span 2; align-self: start; }
+.note__from { font-weight: 600; font-size: var(--text-small); line-height: 1.3; }
+.note__time { font-size: var(--text-micro); color: var(--gray-300); }
+.note__text { grid-column: 2 / -1; font-size: var(--text-small); line-height: 1.45; color: var(--gray-200); }
+
+/* Time strip: from the last visit to today. */
+.time { grid-area: time; justify-self: stretch; position: relative; margin-top: 6px; padding-top: 18px; }
+.time__track { position: relative; height: 2px; border-radius: 2px; background: rgba(182, 187, 207, .18); margin-inline: calc(100% / 14); }
+.time__fill { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--purple), var(--cyan)); transform-origin: left; }
+.time__months { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 14px; list-style: none; text-align: center; font-size: var(--text-micro); font-weight: 600; color: var(--gray-600); font-variant-numeric: tabular-nums; }
+.time__months li { position: relative; }
+.time__months li::before { content: ""; position: absolute; left: 50%; top: -21px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--gray-300); transition: background-color .3s ease; }
+.time__months .is-visit::before, .time__months .is-today::before { width: 12px; height: 12px; margin-left: -6px; top: -24px; }
+.time__months .is-visit::before { background: var(--purple); }
+.time__months .is-today::before { background: var(--cyan); box-shadow: 0 0 0 6px rgba(104, 216, 252, .18); }
+.time__months small { display: block; margin-top: 2px; font-size: .75rem; font-weight: 500; color: var(--gray-500); }
+.time__months .is-visit, .time__months .is-today { color: var(--brand-white); }
+.time__caption { margin-top: 22px; font-size: var(--text-micro); color: var(--gray-600); text-align: center; }
+
+/* The orchestrated moment: months pass, Oswald sends, the SMS lands. Only with JS and motion. */
+.js .hero:not(.is-ready) .stage__note { opacity: 0; }
+.js .hero:not(.is-ready) .time__fill { transform: scaleX(0); }
+.js .hero.is-ready .time__fill { animation: time-fill 1.5s var(--ease-in-out) .25s both; }
+.js .hero.is-ready .time__months li:not(.is-visit) { animation: month-on .4s ease both; animation-delay: calc(.35s + var(--i) * .2s); }
+.js .hero.is-ready .stage__note { animation: note-in .7s var(--ease-spring) 1.95s both; }
+@keyframes time-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes month-on { from { color: var(--gray-300); } }
+@keyframes note-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* ---------- Day band: why and how ---------- */
+.day--soft { background: var(--grad-light-1); }
+.insight { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(24px, 5vw, 80px); align-items: end; }
+.insight__text { display: grid; gap: 28px; max-width: 54rem; }
+.insight__statement { font-size: clamp(1.9rem, 1.3rem + 2.5vw, 3.5rem); line-height: 1.04; text-wrap: balance; }
+.insight__statement span { display: block; color: var(--bolt-blue); }
+.insight__text .lead { max-width: 38rem; }
+.insight .oswald { --os-w: clamp(120px, 16vw, 200px); }
+
+.steps-head { display: grid; gap: 18px; margin-top: clamp(96px, 13vw, 180px); max-width: 44rem; }
+.steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.6vw, 36px); margin-top: clamp(40px, 5vw, 64px); position: relative; }
+.step { display: flex; flex-direction: column; gap: 14px; }
+.step__art { position: relative; aspect-ratio: 5 / 4; border-radius: var(--r-tile); overflow: hidden; margin-bottom: 10px; display: grid; place-items: center; }
+.step__n { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; font-size: 1.15rem; line-height: 1; color: var(--bolt-blue); display: flex; align-items: center; gap: 10px; }
+.step__n b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--bolt-blue); color: var(--brand-white); font-weight: 700; font-size: 1.05rem; }
+.step > p:last-child { color: var(--gray-300); max-width: 30rem; }
+
+.art--list { background: #fff; box-shadow: 0 1px 0 rgba(16, 16, 60, .04), 0 24px 48px -32px rgba(16, 16, 60, .35); }
+.people { list-style: none; width: 84%; display: grid; gap: 10px; }
+.person { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--gray-950); }
+.person__av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: .8125rem; font-weight: 600; color: var(--medium-black); }
+.person__name { font-size: .9375rem; font-weight: 600; line-height: 1.25; min-width: 0; }
+.person__name small { display: block; font-size: .8125rem; font-weight: 500; color: var(--gray-300); }
+.person__when { font-size: .75rem; font-weight: 600; color: var(--gray-300); white-space: nowrap; }
+
+.art--night { background: var(--grad-dark-1); }
+.art--night .oswald { --os-w: 64%; }
+.art--night .chip { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px; border-radius: 999px;
+  background: rgba(248, 246, 254, .1); color: var(--brand-white); font-size: .8125rem; font-weight: 600; white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgba(248, 246, 254, .16);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.chip svg { color: var(--cyan); }
+
+.art--diary { background: #fff; box-shadow: 0 1px 0 rgba(16, 16, 60, .04), 0 24px 48px -32px rgba(16, 16, 60, .35); }
+.diary { width: 84%; display: grid; gap: 8px; }
+.diary__day { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px; font-size: .8125rem; font-weight: 600; color: var(--gray-300); }
+.diary__day b { font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: 1.35rem; color: var(--bolt-black); letter-spacing: -.01em; }
+.slot { display: grid; grid-template-columns: 3.2em 1fr; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; font-size: .875rem; line-height: 1.3; background: var(--gray-950); color: var(--gray-300); font-variant-numeric: tabular-nums; }
+.slot span:last-child { font-weight: 600; }
+.slot--booked { background: var(--bolt-blue); color: var(--brand-white); }
+.slot--booked small { display: block; font-weight: 500; opacity: .8; font-size: .75rem; }
+
+.loop { margin-top: 28px; display: flex; align-items: center; gap: 14px; color: var(--gray-300); font-size: var(--text-small); }
+.loop svg { flex: none; color: var(--bolt-blue); }
+.loop__line { flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--light-purple), var(--light-blue)); }
+
+/* ---------- Night band: rhythm by trade ---------- */
+.rhythm { background: radial-gradient(60% 70% at 100% 0%, rgba(0, 60, 211, .35), transparent 70%), radial-gradient(50% 60% at 0% 100%, rgba(67, 34, 170, .35), transparent 70%), var(--bolt-black); }
+.rhythm__head { display: grid; gap: 18px; max-width: 46rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(36px, 4vw, 52px); }
+.tab {
+  padding: 11px 20px; border-radius: 999px; font-size: .9375rem; font-weight: 600; color: var(--gray-600);
+  box-shadow: inset 0 0 0 1.5px rgba(182, 187, 207, .22);
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease, transform .16s var(--ease-out);
+}
+.tab:active { transform: scale(.97); }
+.tab[aria-selected="true"] { background: var(--brand-white); color: var(--bolt-black); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .tab[aria-selected="false"]:hover { color: var(--brand-white); box-shadow: inset 0 0 0 1.5px rgba(182, 187, 207, .5); } }
+.panel { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: stretch; }
+.panel__year { border-radius: var(--r-tile); padding: clamp(22px, 3vw, 36px); background: rgba(16, 16, 60, .72); box-shadow: inset 0 0 0 1px rgba(182, 187, 207, .1); display: grid; gap: 28px; align-content: space-between; min-width: 0; }
+.panel__rule { font-size: var(--text-h3); line-height: 1.12; color: var(--brand-white); }
+.year { container-type: inline-size; position: relative; padding-top: 40px; }
+.year__line { height: 2px; border-radius: 2px; background: rgba(182, 187, 207, .2); }
+.year__months { display: grid; grid-template-columns: repeat(12, 1fr); list-style: none; margin-top: 12px; text-align: center; font-size: .75rem; font-weight: 600; color: var(--gray-500); }
+.year__dots { position: absolute; left: 0; right: 0; top: 40px; height: 2px; }
+.dot {
+  position: absolute; left: 0; top: 1px; width: 0; height: 0;
+  transform: translateX(calc(var(--x, 0) * 100cqi)); opacity: 0;
+  transition: transform .55s var(--ease-in-out), opacity .2s ease;
+}
+.dot.is-on { opacity: 1; }
+.dot::before { content: ""; position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 0 5px rgba(104, 216, 252, .16), 0 0 18px rgba(104, 216, 252, .7); }
+.dot span { position: absolute; bottom: 14px; left: 0; transform: translateX(-50%); font-size: .75rem; font-weight: 600; color: var(--cyan); white-space: nowrap; }
+.panel__sms { position: relative; border-radius: var(--r-tile); padding: clamp(22px, 3vw, 32px); background: var(--grad-dark-2); display: grid; align-content: space-between; gap: 20px; overflow: hidden; min-width: 0; }
+.panel__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.panel__top .oswald { --os-w: clamp(76px, 8vw, 104px); margin: -6px -6px -18px 0; }
+.panel__label { font-size: var(--text-micro); font-weight: 600; color: rgba(248, 246, 254, .78); }
+.bubble { position: relative; max-width: 22rem; padding: 14px 16px; border-radius: 20px 20px 20px 6px; background: var(--brand-white); color: var(--bolt-black); font-size: var(--text-small); line-height: 1.45; box-shadow: 0 20px 40px -24px rgba(2, 10, 24, .8); }
+.bubble__from { display: block; margin-bottom: 4px; font-size: var(--text-micro); font-weight: 600; color: var(--bolt-blue); }
+.panel__others { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 500; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.8rem); line-height: 1.15; color: var(--brand-white); }
+.is-swapping { animation: swap-in .32s var(--ease-out) both; }
+@keyframes swap-in { from { opacity: 0; transform: translateY(8px); filter: blur(2px); } }
+
+/* ---------- Day band: the SMS, annotated ---------- */
+.anatomy {
+  overflow: clip;
+  background:
+    radial-gradient(40% 38% at 100% var(--g3-y, 60%), #395BF2 0%, rgba(124, 115, 248, .78) 30%, rgba(197, 206, 252, .5) 56%, transparent 78%),
+    var(--brand-white);
+}
+.anatomy__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; margin-top: clamp(40px, 5vw, 64px); }
+.anatomy__phone { order: 2; display: grid; justify-items: center; }
+.anatomy__phone .anatomy__fine { padding-left: 0; text-align: center; }
+.anatomy__head { display: grid; gap: 18px; max-width: 44rem; }
+.phone {
+  width: min(100%, 25rem); justify-self: center; border-radius: 40px; padding: 10px; background: var(--bolt-black);
+  box-shadow: 0 50px 80px -40px rgba(16, 16, 60, .55), 0 0 0 1px rgba(16, 16, 60, .06);
+}
+.phone__screen { border-radius: 31px; background: #fff; overflow: hidden; }
+.phone__bar { display: grid; justify-items: center; gap: 6px; padding: 22px 16px 14px; border-bottom: 1px solid var(--gray-800); }
+.phone__av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--light-purple); color: var(--medium-black); font-weight: 600; font-size: .9375rem; }
+.phone__name { font-weight: 600; font-size: .9375rem; color: var(--bolt-black); }
+.phone__body { padding: 18px 16px 26px; display: grid; gap: 10px; }
+.phone__stamp { text-align: center; font-size: .75rem; color: var(--gray-300); font-weight: 600; }
+.sms { padding: 14px 16px; border-radius: 20px 20px 20px 6px; background: var(--gray-800); color: var(--bolt-black); font-size: 1rem; line-height: 1.55; max-width: 92%; }
+.sms mark { background: transparent; color: inherit; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-color .2s ease, box-shadow .2s ease; }
+.sms .n, .notes .n {
+  display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin-right: .3em; border-radius: 50%;
+  background: var(--bolt-blue); color: var(--brand-white); font-size: .68em; font-weight: 600; vertical-align: .18em; line-height: 1;
+}
+.sms[data-active="1"] mark[data-n="1"], .sms[data-active="2"] mark[data-n="2"], .sms[data-active="3"] mark[data-n="3"], .sms[data-active="4"] mark[data-n="4"], .sms[data-active="5"] mark[data-n="5"] { background: var(--light-cyan); box-shadow: 0 0 0 3px var(--light-cyan); }
+.notes { list-style: none; display: grid; gap: 6px; counter-reset: n; }
+.note-item { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 14px 16px; border-radius: 18px; transition: background-color .2s ease; cursor: default; }
+.note-item .n { grid-row: span 2; margin-top: .25em; font-size: .8125rem; width: 1.75rem; height: 1.75rem; vertical-align: 0; }
+.note-item b { font-size: 1.0625rem; line-height: 1.35; }
+.note-item p { color: var(--gray-300); font-size: var(--text-small); line-height: 1.5; }
+.note-item.is-active { background: rgba(255, 255, 255, .72); }
+.anatomy__fine { margin-top: 18px; font-size: var(--text-micro); color: var(--gray-200); padding-left: 16px; }
+
+/* ---------- Day band: benefits ---------- */
+.benefits { background: var(--brand-white); }
+.anatomy + .benefits { padding-top: calc(var(--band-y) * .35); }
+.benefits__grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(32px, 6vw, 96px); align-items: start; margin-top: clamp(40px, 5vw, 64px); }
+.todo { border-radius: var(--r-tile); background: #fff; padding: clamp(22px, 3vw, 32px); box-shadow: 0 1px 0 rgba(16, 16, 60, .04), 0 40px 70px -46px rgba(16, 16, 60, .45); position: relative; }
+.todo__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--gray-800); }
+.todo__title { font-size: 1.35rem; }
+.todo__count { font-size: var(--text-micro); font-weight: 600; color: var(--gray-300); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.todo ul { list-style: none; }
+.task { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--gray-900); }
+.task__box { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--gray-700); display: grid; place-items: center; color: #fff; transition: background-color .25s ease, box-shadow .25s ease; }
+.task__box path { stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .3s var(--ease-out) .1s; }
+.task__what { min-width: 0; line-height: 1.3; }
+.task__what b { display: block; font-size: 1rem; transition: color .25s ease; }
+.task__what span { font-size: .875rem; color: var(--gray-300); }
+.task__tag { font-size: .75rem; font-weight: 600; color: var(--bolt-blue); padding: 5px 10px; border-radius: 999px; background: rgba(19, 62, 227, .08); opacity: 0; transform: translateX(-6px); transition: opacity .25s ease, transform .3s var(--ease-out); white-space: nowrap; }
+.task.is-done .task__box { background: var(--bolt-blue); box-shadow: none; }
+.task.is-done .task__box path { stroke-dashoffset: 0; }
+.task.is-done .task__what b { color: var(--gray-300); text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--gray-500); }
+.task.is-done .task__tag { opacity: 1; transform: none; }
+.todo__foot { display: flex; align-items: center; gap: 12px; padding-top: 16px; font-size: var(--text-small); color: var(--gray-300); min-height: 64px; }
+.todo__foot .oswald { --os-w: 64px; margin: -8px 0 -10px -6px; }
+.gains { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 3.4vw, 44px) clamp(20px, 3vw, 40px); }
+.gain { display: grid; gap: 10px; align-content: start; }
+.gain .h3 { font-size: clamp(1.35rem, 1.15rem + .55vw, 1.65rem); }
+.gain svg { color: var(--bolt-blue); }
+.gain p { color: var(--gray-300); }
+
+/* ---------- Night band: next step ---------- */
+.cta { background: var(--grad-dark-1); overflow: clip; text-align: center; }
+.cta__inner { display: grid; justify-items: center; gap: 26px; }
+.cta .oswald { --os-w: clamp(180px, 24vw, 280px); margin-bottom: 6px; }
+.cta .lead { max-width: 36rem; }
+.cta__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 6px; }
+
+/* ---------- Footer ---------- */
+.foot { background: var(--bolt-black); color: var(--gray-600); padding-block: 56px calc(40px + env(safe-area-inset-bottom, 0px)); font-size: var(--text-small); box-shadow: inset 0 1px 0 rgba(182, 187, 207, .1); }
+.foot__grid { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 32px 48px; align-items: start; }
+.foot .wordmark { font-size: 2.2rem; }
+.foot__about { display: grid; gap: 14px; max-width: 24rem; }
+.foot__links { list-style: none; display: grid; gap: 0; }
+.foot__links a { display: block; padding-block: 8px; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .foot__links a:hover { color: var(--brand-white); } }
+.foot .oswald { --os-w: 88px; }
+.foot__base { margin-top: 40px; padding-top: 22px; box-shadow: inset 0 1px 0 rgba(182, 187, 207, .1); font-size: var(--text-micro); color: var(--gray-500); }
+
+/* ---------- Narrow screens ---------- */
+@media (width <= 980px) {
+  .hero__grid { grid-template-columns: minmax(0, 1fr); }
+  .hero__copy { padding-block: 24px 0; }
+  .stage { max-width: 560px; width: 100%; justify-self: center; }
+  .panel, .anatomy__grid, .benefits__grid { grid-template-columns: minmax(0, 1fr); }
+  .anatomy__phone { order: 0; }
+  .anatomy { --g3-y: 34%; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .step__art { aspect-ratio: 16 / 10; max-width: 560px; }
+  .loop { display: none; }
+}
+@media (width <= 620px) {
+  .insight { grid-template-columns: minmax(0, 1fr); }
+  .insight .oswald { justify-self: end; margin-top: -8px; }
+  .gains { grid-template-columns: minmax(0, 1fr); }
+  .task { grid-template-columns: auto 1fr; }
+  .task__tag { display: none; }
+  .foot__grid { grid-template-columns: minmax(0, 1fr) auto; }
+  .foot__grid .oswald { grid-row: 1; grid-column: 2; }
+  .hero__actions .btn { flex: 1 1 auto; }
+  .year__months li:nth-child(even) { visibility: hidden; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .oswald.is-live .oswald__float { animation: none; }
+  .is-pinging .echo svg { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Oswald, recreated as vector from the official mascot sheet (shape, rim light, eyes and the
+     expression set). Replace #os-shape and the face groups when final artwork exists. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="os-shape" d="M200 0 C210.3 0 221.2 1 231 3 C240.8 5 250.7 7.8 259 12 C267.3 16.2 274.7 21.8 281 28 C287.3 34.2 292.3 41.8 297 49 C301.7 56.2 304.8 64.8 309 71 C313.2 77.2 316.2 82.5 322 86 C327.8 89.5 336.7 89.2 344 92 C351.3 94.8 359.3 98.2 366 103 C372.7 107.8 379 113.7 384 121 C389 128.3 393.2 137.5 396 147 C398.8 156.5 400.5 167.2 401 178 C401.5 188.8 400.7 200.8 399 212 C397.3 223.2 394.8 234.3 391 245 C387.2 255.7 382.2 266.3 376 276 C369.8 285.7 362.5 295.2 354 303 C345.5 310.8 335.8 317.7 325 323 C314.2 328.3 302.2 332.2 289 335 C275.8 337.8 268.5 339.2 246 340 C223.5 340.8 176.5 340.8 154 340 C131.5 339.2 124.2 337.8 111 335 C97.8 332.2 85.8 328.3 75 323 C64.2 317.7 54.5 310.8 46 303 C37.5 295.2 30.2 285.7 24 276 C17.8 266.3 12.8 255.7 9 245 C5.2 234.3 2.7 223.2 1 212 C-0.7 200.8 -1.5 188.8 -1 178 C-0.5 167.2 1.2 156.5 4 147 C6.8 137.5 11 128.3 16 121 C21 113.7 27.3 107.8 34 103 C40.7 98.2 48.7 94.8 56 92 C63.3 89.2 72.2 89.5 78 86 C83.8 82.5 86.8 77.2 91 71 C95.2 64.8 98.3 56.2 103 49 C107.7 41.8 112.7 34.2 119 28 C125.3 21.8 132.7 16.2 141 12 C149.3 7.8 159.2 5 169 3 C178.8 1 189.7 0 200 0Z"/>
+    <clipPath id="os-clip"><use href="#os-shape"/></clipPath>
+    <linearGradient id="os-rim" x1="0" y1=".2" x2="1" y2=".55">
+      <stop offset="0" stop-color="#68D8FC"/>
+      <stop offset=".16" stop-color="#2F6BFF"/>
+      <stop offset=".38" stop-color="#133EE3"/>
+      <stop offset=".6" stop-color="#5B3BE6"/>
+      <stop offset=".78" stop-color="#9A5CFF"/>
+      <stop offset="1" stop-color="#B688FF"/>
+    </linearGradient>
+    <linearGradient id="os-halo" x1="0" y1="0" x2="1" y2=".3">
+      <stop offset="0" stop-color="#2F6BFF"/>
+      <stop offset=".5" stop-color="#4322AA"/>
+      <stop offset="1" stop-color="#B688FF"/>
+    </linearGradient>
+    <radialGradient id="os-core" cx=".47" cy=".56" r=".6">
+      <stop offset="0" stop-color="#03061D"/>
+      <stop offset=".6" stop-color="#060A2C"/>
+      <stop offset=".86" stop-color="#11145A"/>
+      <stop offset="1" stop-color="#22209A"/>
+    </radialGradient>
+    <radialGradient id="os-sheen" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#4F5BFF" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#4F5BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="os-under" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#B688FF" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#B688FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="os-eye" cx=".42" cy=".4" r=".65">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".65" stop-color="#F8F6FE"/>
+      <stop offset="1" stop-color="#DCCBFF"/>
+    </radialGradient>
+    <filter id="os-blur-l" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="os-blur-m" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="11"/></filter>
+    <filter id="os-blur-s" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <filter id="os-eye-glow" x="-60%" y="-80%" width="220%" height="260%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="b"/>
+      <feFlood flood-color="#C6A2FF"/>
+      <feComposite in2="b" operator="in" result="g"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="b2"/>
+      <feFlood flood-color="#8F5BFF" flood-opacity=".7"/>
+      <feComposite in2="b2" operator="in" result="g2"/>
+      <feMerge><feMergeNode in="g2"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <mask id="os-bite" maskUnits="userSpaceOnUse" x="-120" y="-80" width="240" height="160">
+      <rect x="-120" y="-80" width="240" height="160" fill="#fff"/>
+      <circle cx="-14" cy="-6" r="17" fill="#000"/>
+      <circle cx="58" cy="-6" r="17" fill="#000"/>
+    </mask>
+
+    <g id="os-body">
+      <ellipse cx="200" cy="346" rx="175" ry="22" fill="url(#os-under)" style="opacity: var(--os-floor, 1)"/>
+      <use href="#os-shape" fill="url(#os-halo)" filter="url(#os-blur-l)" style="opacity: var(--os-halo, .55)"/>
+      <use href="#os-shape" fill="url(#os-core)"/>
+      <g clip-path="url(#os-clip)">
+        <use href="#os-shape" fill="none" stroke="url(#os-rim)" stroke-width="56" filter="url(#os-blur-m)"/>
+        <ellipse cx="185" cy="52" rx="120" ry="62" fill="url(#os-sheen)"/>
+        <ellipse cx="330" cy="290" rx="120" ry="80" fill="url(#os-under)" opacity=".55"/>
+        <use href="#os-shape" fill="none" stroke="url(#os-rim)" stroke-width="7" filter="url(#os-blur-s)"/>
+      </g>
+    </g>
+
+    <!-- Expressions, from the "Výrazy" row of the mascot sheet. Eye centres sit at x ±36 around (200, 218). -->
+    <g id="eyes-open" fill="url(#os-eye)"><ellipse cx="-36" rx="22" ry="40"/><ellipse cx="36" rx="22" ry="40"/></g>
+    <g id="eyes-happy" fill="none" stroke="#F8F6FE" stroke-width="13" stroke-linecap="round"><path d="M-64 12 Q-36 -34 -8 12"/><path d="M8 12 Q36 -34 64 12"/></g>
+    <g id="eyes-excited" fill="url(#os-eye)"><path d="M-36 -40 C-32 -12 -24 -4 4 0 C-24 4 -32 12 -36 40 C-40 12 -48 4 -76 0 C-48 -4 -40 -12 -36 -40Z"/><path d="M36 -40 C40 -12 48 -4 76 0 C48 4 40 12 36 40 C32 12 24 4 -4 0 C24 -4 32 -12 36 -40Z"/></g>
+    <g id="eyes-curious" fill="url(#os-eye)" mask="url(#os-bite)"><ellipse cx="-36" rx="23" ry="40"/><ellipse cx="36" rx="23" ry="40"/></g>
+    <g id="eyes-thinking" fill="url(#os-eye)"><path d="M-62 -6 A26 30 0 0 0 -10 -6 Z"/><path d="M10 -6 A26 30 0 0 0 62 -6 Z"/></g>
+    <g id="eyes-tired" fill="url(#os-eye)"><path d="M-62 4 A26 20 0 0 0 -10 4 Z"/><path d="M10 4 A26 20 0 0 0 62 4 Z"/></g>
+    <g id="eyes-wink"><path d="M-62 -2 Q-36 26 -10 -2" fill="none" stroke="#F8F6FE" stroke-width="12" stroke-linecap="round"/><ellipse cx="36" rx="22" ry="40" fill="url(#os-eye)"/></g>
+
+    <g id="os-face">
+      <g class="os-look"><g class="os-blink">
+        <g transform="translate(200 218)" filter="url(#os-eye-glow)">
+          <use class="m m-open" href="#eyes-open"/>
+          <use class="m m-happy" href="#eyes-happy"/>
+          <use class="m m-excited" href="#eyes-excited"/>
+          <use class="m m-curious" href="#eyes-curious"/>
+          <use class="m m-thinking" href="#eyes-thinking"/>
+          <use class="m m-tired" href="#eyes-tired"/>
+          <use class="m m-wink" href="#eyes-wink"/>
+        </g>
+      </g></g>
+    </g>
+    <g id="cloud-icon"><use href="#os-shape" fill="none" stroke="currentColor" stroke-width="30"/></g>
+  </defs>
+</svg>
+
+<a class="skip" href="#obsah">Přeskočit na obsah</a>
+
+<header class="nav" data-tone="night">
+  <div class="wrap nav__inner">
+    <a class="wordmark" href="#top" aria-label="Ozvy, zpět nahoru" translate="no">ozvy</a>
+    <button class="nav__menu-btn" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Menu"><span></span><span></span></button>
+    <div class="nav__panel" id="nav-panel">
+      <nav aria-label="Hlavní">
+        <ul class="nav__links">
+          <li><a href="#jak">Jak to funguje</a></li>
+          <li><a href="#pro-koho">Pro koho</a></li>
+          <li><a href="#ukazka">Ukázka SMS</a></li>
+        </ul>
+      </nav>
+    </div>
+    <a class="btn btn--cyan btn--sm nav__cta" href="#zajem">Chci vyzkoušet</a>
+  </div>
+</header>
+
+<main id="obsah">
+
+  <!-- Hero: one customer's half year, in one moment -->
+  <section class="hero night" id="top" data-tone="night">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <h1 class="display h-hero">Zákazníci zapomínají. <span class="hl-night"><span translate="no">Ozvy</span>&nbsp;ne.</span></h1>
+        <p class="lead">Ozvy pošle vašim zákazníkům SMS ve chvíli, kdy je čas přijít znovu. Na servis, na střih nebo na kontrolu. Vy se mezitím věnujete práci.</p>
+        <div class="hero__actions">
+          <a class="btn btn--cyan" href="#zajem">Chci vyzkoušet Ozvy</a>
+          <a class="btn btn--ghost" href="#jak">Jak to funguje</a>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="stage__note">
+          <div class="note" role="group" aria-label="Ukázka SMS, kterou dostane zákazník">
+            <span class="note__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>
+            </span>
+            <span class="note__from">Autoservis Novák</span>
+            <span class="note__time">teď</span>
+            <p class="note__text">Dobrý den, pane Dvořáku, od servisu vaší Octavie uběhlo půl roku. Nechcete se před zimou stavit na kontrolu? Ozvěte se nám.</p>
+          </div>
+        </div>
+
+        <div class="stage__os">
+          <div class="stage__glow" aria-hidden="true"></div>
+          <button class="oswald-btn" type="button" aria-label="Oswald, maskot Ozvy. Klikněte a ozve se.">
+            <span class="oswald" data-mood="open" style="--lx: -10px">
+              <span class="echo" style="--echo: var(--cyan)" aria-hidden="true">
+                <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+                <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+                <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+              </span>
+              <span class="oswald__float">
+                <svg viewBox="-50 -50 500 440" aria-hidden="true" focusable="false"><use href="#os-body"/></svg>
+                <svg class="oswald__face" viewBox="-50 -50 500 440" aria-hidden="true" focusable="false"><use href="#os-face"/></svg>
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div class="time">
+          <div class="time__track" aria-hidden="true"><div class="time__fill"></div></div>
+          <ol class="time__months" aria-label="Od servisu v březnu do září">
+            <li class="is-visit">bře<small>servis</small></li>
+            <li style="--i: 0">dub</li>
+            <li style="--i: 1">kvě</li>
+            <li style="--i: 2">čvn</li>
+            <li style="--i: 3">čvc</li>
+            <li style="--i: 4">srp</li>
+            <li class="is-today" style="--i: 5">zář<small>SMS</small></li>
+          </ol>
+          <p class="time__caption">Ukázka: v&nbsp;březnu servis, v&nbsp;září připomínka.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why, then how -->
+  <section class="band day day--soft" id="jak" data-tone="day" aria-labelledby="jak-title">
+    <div class="wrap">
+      <div class="insight">
+        <div class="insight__text">
+          <p class="subline insight__statement">Když se zákazník dlouho neukáže, nemusí to znamenat, že odešel jinam. <span>Možná jen zapomněl.</span></p>
+          <p class="lead">Připomenout se každému zvlášť ale v&nbsp;běžném provozu nikdo nestíhá. Ozvy to dělá za vás.</p>
+        </div>
+        <span class="oswald on-light" data-mood="thinking" style="--lx: 18px; --ly: -16px" aria-hidden="true">
+          <span class="oswald__float">
+            <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-body"/></svg>
+            <svg class="oswald__face" viewBox="-50 -50 500 440" focusable="false"><use href="#os-face"/></svg>
+          </span>
+        </span>
+      </div>
+
+      <div class="steps-head">
+        <h2 class="display h2" id="jak-title">Tři kroky. Žádná věda.</h2>
+        <p class="lead">Ozvy pracuje se zákazníky, které už máte. Nikoho nového shánět nemusíte.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="step__art art--list" aria-hidden="true">
+            <ul class="people">
+              <li class="person"><span class="person__av" style="background: var(--light-purple)">PD</span><span class="person__name">Petr Dvořák<small>servis, Octavia</small></span><span class="person__when">bře</span></li>
+              <li class="person"><span class="person__av" style="background: var(--light-cyan)">JK</span><span class="person__name">Jana Králová<small>barva a střih</small></span><span class="person__when">čvc</span></li>
+              <li class="person"><span class="person__av" style="background: var(--light-pink)">TB</span><span class="person__name">Tomáš Beneš<small>střih</small></span><span class="person__when">srp</span></li>
+            </ul>
+          </div>
+          <p class="step__n"><b>1</b></p>
+          <h3 class="display h3">Máte zákazníky</h3>
+          <p>Lidi, kteří u&nbsp;vás už byli. Znáte jejich číslo a&nbsp;víte, kdy přišli a&nbsp;na co.</p>
+        </li>
+        <li class="step">
+          <div class="step__art art--night" aria-hidden="true">
+            <span class="oswald" data-mood="excited">
+              <span class="echo" style="--echo: var(--cyan)">
+                <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+                <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+                <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+              </span>
+              <span class="oswald__float">
+                <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-body"/></svg>
+                <svg class="oswald__face" viewBox="-50 -50 500 440" focusable="false"><use href="#os-face"/></svg>
+              </span>
+            </span>
+            <span class="chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>SMS odeslána, 9:00</span>
+          </div>
+          <p class="step__n"><b>2</b></p>
+          <h3 class="display h3"><span translate="no">Ozvy</span> se jim ozve</h3>
+          <p>Když je čas na další návštěvu, dostanou od vás krátkou SMS. Podepsanou vaší firmou, napsanou lidsky. Vy na to nemusíte myslet.</p>
+        </li>
+        <li class="step">
+          <div class="step__art art--diary" aria-hidden="true">
+            <div class="diary">
+              <p class="diary__day"><b>Čtvrtek</b> 18.&nbsp;září</p>
+              <p class="slot"><span>8:00</span><span>Výměna oleje</span></p>
+              <p class="slot slot--booked"><span>10:30</span><span>Petr Dvořák<small>kontrola před zimou</small></span></p>
+              <p class="slot"><span>13:00</span><span>volno</span></p>
+            </div>
+          </div>
+          <p class="step__n"><b>3</b></p>
+          <h3 class="display h3">Mají důvod se vrátit</h3>
+          <p>Připomínka přijde ve chvíli, kdy dává smysl. Zákazníkovi pak stačí zavolat a&nbsp;objednat se. Rozhodnutí je na něm, důvod se vrátit ale má.</p>
+        </li>
+      </ol>
+      <p class="loop">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+        <span>Po další návštěvě to celé začne znovu.</span>
+        <span class="loop__line" aria-hidden="true"></span>
+      </p>
+    </div>
+  </section>
+
+  <!-- Each trade has its own rhythm -->
+  <section class="band night rhythm" id="pro-koho" data-tone="night" aria-labelledby="pro-koho-title">
+    <div class="wrap">
+      <div class="rhythm__head">
+        <h2 class="display h2" id="pro-koho-title">Hodí se všude, kam se lidé vracejí.</h2>
+        <p class="lead">Každý obor má jiný rytmus. Připomínka by měla přijít ve chvíli, která dává smysl právě u&nbsp;vás.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Obory">
+        <button class="tab" role="tab" id="tab-auto" aria-selected="true" aria-controls="trade-panel" data-trade="auto">Autoservis</button>
+        <button class="tab" role="tab" id="tab-barber" aria-selected="false" aria-controls="trade-panel" data-trade="barber" tabindex="-1">Barbershop</button>
+        <button class="tab" role="tab" id="tab-salon" aria-selected="false" aria-controls="trade-panel" data-trade="salon" tabindex="-1">Kadeřnictví</button>
+        <button class="tab" role="tab" id="tab-beauty" aria-selected="false" aria-controls="trade-panel" data-trade="beauty" tabindex="-1">Kosmetika</button>
+        <button class="tab" role="tab" id="tab-more" aria-selected="false" aria-controls="trade-panel" data-trade="more" tabindex="-1">A další</button>
+      </div>
+
+      <div class="panel" id="trade-panel" role="tabpanel" aria-labelledby="tab-auto" tabindex="0">
+        <div class="panel__year">
+          <p class="subline panel__rule" data-slot="rule">Přezutí na jaře a&nbsp;na podzim, servis jednou do roka. A&nbsp;připomínka STK dřív, než propadne.</p>
+          <div class="year" data-slot="year" aria-hidden="true">
+            <div class="year__line"></div>
+            <div class="year__dots" data-slot="dots">
+              <span class="dot is-on" style="--x: .2500"><span>přezutí</span></span>
+              <span class="dot is-on" style="--x: .4583"><span>servis</span></span>
+              <span class="dot is-on" style="--x: .6417"><span>STK</span></span>
+              <span class="dot is-on" style="--x: .8333"><span>přezutí</span></span>
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+            <ol class="year__months"><li>led</li><li>úno</li><li>bře</li><li>dub</li><li>kvě</li><li>čvn</li><li>čvc</li><li>srp</li><li>zář</li><li>říj</li><li>lis</li><li>pro</li></ol>
+          </div>
+        </div>
+        <div class="panel__sms">
+          <div class="panel__top">
+            <p class="panel__label" data-slot="label">Ukázka zprávy</p>
+            <span class="oswald" data-mood="curious" style="--lx: -16px; --ly: 12px" aria-hidden="true">
+              <span class="oswald__float">
+                <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-body"/></svg>
+                <svg class="oswald__face" viewBox="-50 -50 500 440" focusable="false"><use href="#os-face"/></svg>
+              </span>
+            </span>
+          </div>
+          <p class="bubble" data-slot="sms"><span class="bubble__from">Autoservis Novák</span>Dobrý den, blíží se zima a&nbsp;s&nbsp;ní přezouvání. Volné termíny máme i&nbsp;tento týden. Ozvěte se nám.</p>
+          <p class="panel__others" data-slot="others" hidden>Pneuservis, myčka, čistírna, servis kol, optika, tetovací studio nebo psí salon. Všude, kde se služba po čase opakuje.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The message itself -->
+  <section class="band day anatomy" id="ukazka" data-tone="day" aria-labelledby="ukazka-title">
+    <div class="wrap">
+      <div class="anatomy__head">
+        <h2 class="display h2" id="ukazka-title">Takhle se <span translate="no">Ozvy</span> ozve.</h2>
+        <p class="lead">Krátká zpráva, kterou zákazník za pět vteřin přečte a&nbsp;ví, co dál. Žádný leták, normální připomínka od firmy, kterou zná.</p>
+      </div>
+      <div class="anatomy__grid">
+        <div class="anatomy__phone">
+          <div class="phone" aria-label="Ilustrační ukázka SMS" role="group">
+            <div class="phone__screen">
+              <div class="phone__bar">
+                <span class="phone__av" aria-hidden="true">AN</span>
+                <span class="phone__name">Autoservis Novák</span>
+              </div>
+              <div class="phone__body">
+                <p class="phone__stamp">Dnes 9:00</p>
+                <p class="sms" id="sms"><mark data-n="1"><span class="n" aria-hidden="true">1</span>Dobrý den, pane Dvořáku,</mark> <mark data-n="2"><span class="n" aria-hidden="true">2</span>od servisu vaší Octavie uběhlo půl roku.</mark> <mark data-n="3"><span class="n" aria-hidden="true">3</span>Nechcete se před zimou stavit na kontrolu?</mark> <mark data-n="4"><span class="n" aria-hidden="true">4</span>Ozvěte se nám. Autoservis Novák.</mark> <mark data-n="5"><span class="n" aria-hidden="true">5</span>Další připomínky nechcete? Odepište STOP.</mark></p>
+              </div>
+            </div>
+          </div>
+          <p class="anatomy__fine">Ilustrační ukázka. Firma i&nbsp;zákazník jsou vymyšlení.</p>
+        </div>
+        <ol class="notes" aria-label="Z čeho se zpráva skládá">
+          <li class="note-item" data-n="1"><span class="n" aria-hidden="true">1</span><b>Oslovení jménem</b><p>Zpráva patří konkrétnímu člověku, ne „vážené klientele“.</p></li>
+          <li class="note-item" data-n="2"><span class="n" aria-hidden="true">2</span><b>Proč píšete právě teď</b><p>Zákazník hned ví, o&nbsp;co jde, a&nbsp;nemusí nic dohledávat.</p></li>
+          <li class="note-item" data-n="3"><span class="n" aria-hidden="true">3</span><b>Nabídka bez nátlaku</b><p>Otázka, na kterou se snadno odpovídá. Žádné „poslední šance“.</p></li>
+          <li class="note-item" data-n="4"><span class="n" aria-hidden="true">4</span><b>Jasný další krok a&nbsp;váš podpis</b><p>Zpráva jde vaším jménem. Zákazník ví, komu zavolat.</p></li>
+          <li class="note-item" data-n="5"><span class="n" aria-hidden="true">5</span><b>Možnost odhlásit se</b><p>Kdo připomínky nechce, jednoduše je zruší. Patří to ke slušnosti i&nbsp;k&nbsp;zákonu.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- What the owner gets -->
+  <section class="band day benefits" id="vyhody" data-tone="day" aria-labelledby="vyhody-title">
+    <div class="wrap">
+      <h2 class="display h2" id="vyhody-title">Méně obvolávání. Víc šancí, že se vrátí.</h2>
+      <div class="benefits__grid">
+        <div class="todo" aria-label="Ukázka: seznam zákazníků, kterým je potřeba se ozvat">
+          <div class="todo__head">
+            <p class="display todo__title">Komu se tento týden ozvat</p>
+            <p class="todo__count" data-todo-count>4 čekají</p>
+          </div>
+          <ul>
+            <li class="task"><span class="task__box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="task__what"><b>Petr Dvořák</b><span>kontrola před zimou</span></span><span class="task__tag">SMS odeslána</span></li>
+            <li class="task"><span class="task__box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="task__what"><b>Jana Králová</b><span>barva, uběhly dva měsíce</span></span><span class="task__tag">SMS odeslána</span></li>
+            <li class="task"><span class="task__box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="task__what"><b>Tomáš Beneš</b><span>střih, už pět týdnů</span></span><span class="task__tag">SMS odeslána</span></li>
+            <li class="task"><span class="task__box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="task__what"><b>Eva Horáková</b><span>STK končí v&nbsp;listopadu</span></span><span class="task__tag">SMS odeslána</span></li>
+          </ul>
+          <div class="todo__foot">
+            <span class="oswald on-light" data-mood="tired" aria-hidden="true">
+              <span class="oswald__float">
+                <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-body"/></svg>
+                <svg class="oswald__face" viewBox="-50 -50 500 440" focusable="false"><use href="#os-face"/></svg>
+              </span>
+            </span>
+            <span data-todo-foot>Ručně to znamená čtyři telefonáty po zavíračce.</span>
+          </div>
+        </div>
+
+        <ul class="gains">
+          <li class="gain">
+            <svg width="34" height="30" viewBox="-20 -20 440 380" aria-hidden="true"><use href="#cloud-icon"/></svg>
+            <h3 class="display h3">Ušetříte večery</h3>
+            <p>Obvolávat zákazníky po zavíračce už nemusíte. Připomínky odcházejí samy, i&nbsp;když máte plné ruce práce.</p>
+          </li>
+          <li class="gain">
+            <svg width="34" height="30" viewBox="-20 -20 440 380" aria-hidden="true"><use href="#cloud-icon"/></svg>
+            <h3 class="display h3">Nikoho nevynecháte</h3>
+            <p>Ozvete se i&nbsp;lidem, na které byste v&nbsp;běžném shonu zapomněli. Každý dostane připomínku, když na něj přijde řada.</p>
+          </li>
+          <li class="gain">
+            <svg width="34" height="30" viewBox="-20 -20 440 380" aria-hidden="true"><use href="#cloud-icon"/></svg>
+            <h3 class="display h3">Ve správnou chvíli</h3>
+            <p>Zpráva přijde, když je na řadě další návštěva. Zákazník ji pak bere jako službu, ne jako reklamu.</p>
+          </li>
+          <li class="gain">
+            <svg width="34" height="30" viewBox="-20 -20 440 380" aria-hidden="true"><use href="#cloud-icon"/></svg>
+            <h3 class="display h3">Vaším jménem</h3>
+            <p>SMS je podepsaná vaší firmou a&nbsp;napsaná tak, jak byste ji napsali sami. Krátce a&nbsp;bez reklamních frází.</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Next step -->
+  <section class="band night cta" id="zajem" data-tone="night" aria-labelledby="zajem-title">
+    <div class="wrap cta__inner">
+      <span class="oswald" data-mood="happy" aria-hidden="true">
+        <span class="echo">
+          <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+          <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+          <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+        </span>
+        <span class="oswald__float">
+          <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-body"/></svg>
+          <svg class="oswald__face" viewBox="-50 -50 500 440" focusable="false"><use href="#os-face"/></svg>
+        </span>
+      </span>
+      <h2 class="display h2" id="zajem-title">Vy podnikáte. My se <span class="hl-night">ozveme.</span></h2>
+      <p class="lead">Chcete Ozvy vyzkoušet, nebo jen zjistit, jestli se hodí i&nbsp;k&nbsp;vám? Napište nám pár řádků o&nbsp;svém podniku. Ozveme se, jak jinak.</p>
+      <div class="cta__actions">
+        <!-- Contact address is a placeholder (reserved .example domain); replace before launch. -->
+        <a class="btn btn--cyan" href="mailto:ahoj@ozvy.example?subject=Chci%20vyzkou%C5%A1et%20Ozvy" data-contact>Napsat nám</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" data-tone="night">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__about">
+        <a class="wordmark" href="#top" aria-label="Ozvy, zpět nahoru" translate="no">ozvy</a>
+        <p>Automatické SMS připomínky pro firmy, ke kterým se lidé vracejí.</p>
+      </div>
+      <ul class="foot__links">
+        <li><a href="#jak">Jak to funguje</a></li>
+        <li><a href="#pro-koho">Pro koho</a></li>
+        <li><a href="#ukazka">Ukázka SMS</a></li>
+        <li><a href="#zajem">Napsat nám</a></li>
+      </ul>
+      <span class="oswald" data-mood="wink" aria-hidden="true">
+        <span class="oswald__float">
+          <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-body"/></svg>
+          <svg class="oswald__face" viewBox="-50 -50 500 440" focusable="false"><use href="#os-face"/></svg>
+        </span>
+      </span>
+    </div>
+    <p class="foot__base">© 2026 Ozvy</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  // ---------- Navigation: tone follows the band under it; compact menu on phones
+  const nav = $('.nav');
+  const bands = $$('main > [data-tone], footer[data-tone]');
+  let toneIO;
+  const watchTone = () => {
+    toneIO?.disconnect();
+    const mid = Math.round(nav.offsetHeight / 2);
+    toneIO = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) nav.dataset.tone = e.target.dataset.tone;
+    }, { rootMargin: `-${mid}px 0px -${Math.max(0, innerHeight - mid - 1)}px 0px` });
+    bands.forEach(el => toneIO.observe(el));
+  };
+  watchTone();
+  let resizeT; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(watchTone, 200); });
+  const stuck = () => nav.classList.toggle('is-stuck', scrollY > 8);
+  addEventListener('scroll', stuck, { passive: true }); stuck();
+
+  const menuBtn = $('.nav__menu-btn'), panel = $('#nav-panel');
+  const narrow = matchMedia('(width <= 760px)');
+  const setMenu = open => { menuBtn.setAttribute('aria-expanded', open); panel.hidden = !open; };
+  const syncMenu = () => { if (narrow.matches) setMenu(false); else { panel.hidden = false; menuBtn.setAttribute('aria-expanded', 'false'); } };
+  narrow.addEventListener('change', syncMenu); syncMenu();
+  menuBtn.addEventListener('click', () => setMenu(panel.hidden));
+  panel.addEventListener('click', e => { if (e.target.closest('a') && narrow.matches) setMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && narrow.matches && !panel.hidden) { setMenu(false); menuBtn.focus(); } });
+
+  // ---------- Oswald: blinks and floats only while on screen and the tab is visible
+  const live = new Set();
+  const timers = new Map();
+  const blinks = new Map();
+  const blink = os => {
+    os.classList.add('is-blinking');
+    setTimeout(() => os.classList.remove('is-blinking'), 120);
+  };
+  // Up to three blinks each time Oswald comes into view, then he rests (WCAG 2.2.2).
+  const schedule = os => {
+    clearTimeout(timers.get(os));
+    if ((blinks.get(os) || 0) >= 3) return;
+    timers.set(os, setTimeout(() => {
+      if (!live.has(os) || document.hidden) return;
+      if (['open', 'curious', 'excited'].includes(os.dataset.mood)) { blink(os); blinks.set(os, (blinks.get(os) || 0) + 1); }
+      schedule(os);
+    }, 1400 + Math.random() * 2200));
+  };
+  const osIO = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      const os = e.target;
+      if (e.isIntersecting) { live.add(os); if (!REDUCED) { blinks.set(os, 0); os.classList.add('is-live'); schedule(os); } }
+      else { live.delete(os); os.classList.remove('is-live'); clearTimeout(timers.get(os)); }
+    }
+  });
+  $$('.oswald').forEach(os => osIO.observe(os));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) live.forEach(schedule); });
+
+  const ping = os => {
+    if (REDUCED) return;
+    os.classList.remove('is-pinging'); void os.offsetWidth; os.classList.add('is-pinging');
+    setTimeout(() => os.classList.remove('is-pinging'), 2500);
+  };
+
+  // ---------- Hero: months pass, Oswald sends, the SMS lands
+  const hero = $('.hero'), heroOs = $('.hero .oswald');
+  const start = () => {
+    hero.classList.add('is-ready');
+    if (REDUCED) return;
+    setTimeout(() => { blink(heroOs); heroOs.style.setProperty('--lx', '-18px'); heroOs.style.setProperty('--ly', '-10px'); ping(heroOs); }, 1750);
+    setTimeout(() => { heroOs.style.setProperty('--lx', '-10px'); heroOs.style.setProperty('--ly', '0px'); }, 3600);
+  };
+  start();
+
+  $('.oswald-btn').addEventListener('click', () => {
+    heroOs.dataset.mood = 'excited'; ping(heroOs);
+    clearTimeout(heroOs._mood);
+    heroOs._mood = setTimeout(() => { heroOs.dataset.mood = 'open'; }, 1400);
+  });
+
+  // ---------- Pings that answer the page: step 2 and the closing section, once each
+  const once = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) { ping(e.target); once.unobserve(e.target); }
+  }, { threshold: .6 });
+  $$('.art--night .oswald, .cta .oswald').forEach(os => once.observe(os));
+
+  // ---------- Trades: rhythm across a year and a sample SMS
+  const W = (w) => w / 52;                // week of the year → position on the strip
+  const M = (m) => (m - .5) / 12;          // month (1–12) → centre of its column
+  const TRADES = {
+    auto: {
+      rule: 'Přezutí na jaře a na podzim, servis jednou do roka. A připomínka STK dřív, než propadne.',
+      dots: [[M(3.5), 'přezutí'], [M(6), 'servis'], [M(8.2), 'STK'], [M(10.5), 'přezutí']],
+      from: 'Autoservis Novák',
+      sms: 'Dobrý den, blíží se zima a s ní přezouvání. Volné termíny máme i tento týden. Ozvěte se nám.',
+    },
+    barber: {
+      rule: 'Střih zhruba každých pět týdnů. Kdo se dlouho neukáže, tomu Ozvy připomene, že už je čas.',
+      dots: Array.from({ length: 10 }, (_, i) => [W(2 + i * 5)]),
+      from: 'Barber Pepa',
+      sms: 'Čau Tome, od posledního střihu je to pět týdnů. Kdy se stavíš? Volno mám ve čtvrtek odpoledne.',
+    },
+    salon: {
+      rule: 'Barva a střih zhruba po dvou měsících, než odrostou kořínky.',
+      dots: Array.from({ length: 6 }, (_, i) => [W(4 + i * 8.6)]),
+      from: 'Salon Iveta',
+      sms: 'Dobrý den, paní Králová, od posledního barvení uběhly dva měsíce. Chcete si domluvit termín?',
+    },
+    beauty: {
+      rule: 'Ošetření pleti nebo řas po několika týdnech, aby výsledek vydržel.',
+      dots: Array.from({ length: 8 }, (_, i) => [W(3 + i * 6.3)]),
+      from: 'Studio Lotos',
+      sms: 'Dobrý den, je to šest týdnů od vašeho ošetření pleti. Pokud chcete navázat, ozvěte se nám.',
+    },
+    more: {
+      rule: 'Stačí, aby se k vám lidé po čase vraceli. Ozvy jim připomene, že je zase čas.',
+      dots: [],
+    },
+  };
+  const tabs = $$('.tab'), tradePanel = $('#trade-panel');
+  const slot = name => $(`[data-slot="${name}"]`, tradePanel);
+  const dots = $$('.dot', slot('dots'));
+  const showTrade = (key, focus) => {
+    const t = TRADES[key];
+    tabs.forEach(tab => {
+      const on = tab.dataset.trade === key;
+      tab.setAttribute('aria-selected', on); tab.tabIndex = on ? 0 : -1;
+      if (on) { tradePanel.setAttribute('aria-labelledby', tab.id); if (focus) tab.focus(); }
+    });
+    slot('rule').textContent = t.rule;
+    slot('year').hidden = !t.dots.length;
+    slot('label').textContent = t.sms ? 'Ukázka zprávy' : 'Například';
+    dots.forEach((dot, i) => {
+      const d = t.dots[i];
+      dot.classList.toggle('is-on', !!d);
+      if (d) dot.style.setProperty('--x', d[0].toFixed(4));
+      dot.innerHTML = d && d[1] ? `<span>${d[1]}</span>` : '';
+    });
+    const sms = slot('sms'), others = slot('others');
+    sms.hidden = !t.sms; others.hidden = !!t.sms;
+    if (t.sms) sms.innerHTML = `<span class="bubble__from">${t.from}</span>${t.sms}`;
+    const shown = t.sms ? sms : others;
+    if (!REDUCED) { shown.classList.remove('is-swapping'); void shown.offsetWidth; shown.classList.add('is-swapping'); }
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => showTrade(tab.dataset.trade));
+    tab.addEventListener('keydown', e => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (step) { e.preventDefault(); showTrade(tabs[(i + step + tabs.length) % tabs.length].dataset.trade, true); }
+      if (e.key === 'Home') { e.preventDefault(); showTrade(tabs[0].dataset.trade, true); }
+      if (e.key === 'End') { e.preventDefault(); showTrade(tabs[tabs.length - 1].dataset.trade, true); }
+    });
+  });
+
+  // ---------- Annotated SMS: hovering a note highlights its part of the message
+  const sms = $('#sms');
+  $$('.note-item').forEach(item => {
+    const on = () => { sms.dataset.active = item.dataset.n; $$('.note-item').forEach(n => n.classList.toggle('is-active', n === item)); };
+    const off = () => { delete sms.dataset.active; item.classList.remove('is-active'); };
+    item.addEventListener('pointerenter', on);
+    item.addEventListener('pointerleave', off);
+    item.addEventListener('click', on);
+  });
+
+  // ---------- To-do list that checks itself off
+  const todo = $('.todo'), tasks = $$('.task', todo);
+  const count = $('[data-todo-count]'), foot = $('[data-todo-foot]'), todoOs = $('.todo .oswald');
+  const finish = () => { count.textContent = 'hotovo'; foot.textContent = 'S Ozvy odešly připomínky samy. Vy jste byli u práce.'; todoOs.dataset.mood = 'happy'; };
+  const todoIO = new IntersectionObserver(entries => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    todoIO.disconnect();
+    if (REDUCED) { tasks.forEach(t => t.classList.add('is-done')); finish(); return; }
+    tasks.forEach((t, i) => setTimeout(() => {
+      t.classList.add('is-done');
+      const left = tasks.length - i - 1;
+      count.textContent = left === 0 ? 'hotovo' : left === 1 ? '1 čeká' : `${left} čekají`;
+      if (i === tasks.length - 1) setTimeout(finish, 350);
+    }, 500 + i * 520));
+  }, { threshold: .55 });
+  todoIO.observe(todo);
+})();
+</script>
+</body>
+</html>

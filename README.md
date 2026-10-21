@@ -32,6 +32,7 @@ media.chilldesign.net (worker/)       images/videos: sized and converted by Sani
 | `fixtures/sample-content.json` | Sample content shaped like Sanity's output (every category, a case study with every block, GIF, video, Archive). |
 | `.github/workflows/content-backup.yml` | Nightly backup of all published content into `backup/content.json`. |
 | `assets/`, `tools/build-name-reel.py` | Name-reel photo originals and their web versions. |
+| `ozvy/` | Landing page concept for Ozvy (standalone, not part of the chilldesign.net build). See `ozvy/README.md`. |
 
 ## Local builds
 
