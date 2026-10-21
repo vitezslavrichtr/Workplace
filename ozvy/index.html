@@ -571,8 +571,8 @@ p { text-wrap: pretty; }
 .foot__swipes span { position: absolute; top: -3px; bottom: -3px; background: rgba(255, 255, 255, .5); transform: skewX(-20deg); }
 .foot__swipes span:first-child { right: 7px; width: 9px; }
 .foot__swipes span:last-child { right: 0; width: 3px; }
-.foot__badge.is-shining .foot__swipes { animation: foot-swipe 1.4s cubic-bezier(.45, .05, .55, .95) 2; }
-@keyframes foot-swipe { 50%, 100% { transform: translateX(22px); } }
+.foot__badge.is-shining .foot__swipes { animation: foot-swipe 3s cubic-bezier(.45, .05, .55, .95) infinite; }
+@keyframes foot-swipe { 25%, 100% { transform: translateX(22px); } }
 .foot__social--below { display: none; }
 .foot__mark {
   margin-top: 46px; text-align: center; color: var(--brand-white); user-select: none;
@@ -1487,15 +1487,11 @@ p { text-wrap: pretty; }
     updatesStatus.textContent = 'Připravili jsme vám e-mail. Přihlášení dokončíte jeho odesláním.';
   });
 
-  // ---------- Footer badge: a shine sweeps across it when it comes into view and on hover
+  // ---------- Footer badge: a shine sweeps across it every 3 s, as on Bolt, while it is on screen
   const badge = $('.foot__badge');
-  const shine = () => { if (!REDUCED) badge.classList.add('is-shining'); };
-  badge.addEventListener('animationend', () => badge.classList.remove('is-shining'));
-  badge.closest('a').addEventListener('mouseenter', shine);
-  const badgeIO = new IntersectionObserver(entries => {
-    if (entries.some(e => e.isIntersecting)) { badgeIO.disconnect(); shine(); }
-  }, { threshold: 1 });
-  badgeIO.observe(badge);
+  if (!REDUCED) new IntersectionObserver(entries => {
+    for (const e of entries) badge.classList.toggle('is-shining', e.isIntersecting);
+  }).observe(badge);
 
   // ---------- Copy contact details (falls back to selecting the text)
   const copyStatus = $('[data-copy-status]');

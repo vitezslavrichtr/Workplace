@@ -90,9 +90,9 @@ than copied.
   is decorative (`aria-hidden`); swap it for the final logo later.
 - A hairline divider and one quiet row: copyright with company details, and "Zpět nahoru".
 - Motion, as in Bolt's markup: on hover an arrow slides in before the link and the label moves
-  right; a shine (one wide and one narrow streak) sweeps across the badge. The shine runs twice
-  when the badge comes into view and once more on each hover of its link, so it never loops
-  (Bolt's pill repeats; this page keeps to WCAG 2.2.2). Keyboard focus shows the focus ring only.
+  right; a shine (one wide and one narrow streak) sweeps across the badge every three seconds,
+  looping as Bolt's pill does. It runs only while the badge is on screen and not at all with
+  `prefers-reduced-motion`. Keyboard focus shows the focus ring only.
 - Phones, as in Bolt's markup: the social squares move under the wordmark, the columns go
   two-up with Podpora under Ozvy, the field grows to 44px and the wordmark to about 55% of
   the screen width.
@@ -103,8 +103,10 @@ than copied.
   other motion answers the visitor (tabs, sliders, FAQ, hover, the menu) or plays once when a
   section comes into view (the to-do list, the contact ping).
 - Oswald floats for about five seconds and blinks up to three times each time he comes into
-  view, then rests. The footer badge's shine plays for under three seconds. No animation runs
-  after the page settles (WCAG 2.2.2).
+  view, then rests.
+- The one exception is the footer badge's shine, which loops while the badge is on screen, as on
+  Bolt. Looping motion with no pause control doesn't meet WCAG 2.2.2 (Pause, Stop, Hide). To
+  meet it, let the shine run a few times and stop, or add a way to pause it.
 - `prefers-reduced-motion` shows every end state at once. Without JavaScript the page is complete:
   the SMS is visible, the first trade and the calculator defaults are filled in.
 
