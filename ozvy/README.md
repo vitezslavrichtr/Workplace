@@ -38,7 +38,27 @@ the page states the result is not a promise.
 Tokens at the top of the `<style>` follow the Brand Guidelines PDF: the primary palette, the
 secondary palette (used only inside light gradients and illustration details), the neutral greys
 and the gradients, whose stops were sampled from the PDF swatches. Highlights follow the
-guideline examples: Cyan on dark, Bolt Blue on light.
+guideline examples: Cyan on dark. On the light hero "Ozvy ne." is in Mid Blue, as Bolt's hero
+highlight is.
+
+**Backgrounds** follow boltapp.com/pay, measured from a full-page screenshot of it:
+
+- The hero is light (Brand White, `#F8F6FE`; Bolt's is `#F8F7FE`). Behind Oswald sit lavender and
+  light-blue planes in the shape of a lightning bolt, with soft edges, as behind the phone on
+  Bolt's hero. The nav starts in its light tone over it.
+- Every other section is flat Bolt Black (`#020A18`; the screenshot reads `#030919`). There are no
+  section gradients, and the light sections ("Jak to funguje", the sample message, the benefits,
+  the pilot and the FAQ) became dark. The app mock-up, the to-do list and the contact card stay
+  light, as Bolt's product images do on its dark page. The sample conversation uses iMessage's
+  dark colours.
+- "Návratnost" is the raised band (`#101425`, `--raised`). Its top and bottom edges copy Bolt's:
+  a line rising to the right with a lightning notch at the middle, drawn with `clip-path`, in
+  units of the viewport width so the angle holds at every size.
+- The contact section has Bolt's closing-section shards: a blurred purple-to-blue wedge, a blue
+  glow and a sharp purple triangle, top left behind Oswald.
+
+The guideline gradients stay in the tokens. Dark Gradient 2 is still used on the sample-SMS panel
+in "Pro koho".
 
 **Type.** Headlines and sublines use Agrandir Narrow Bold and Medium; body, buttons and notes use
 Inter Medium and Semi Bold. Agrandir is a licensed Pangram Pangram face that is not in this
