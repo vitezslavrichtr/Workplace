@@ -590,12 +590,71 @@ p { text-wrap: pretty; }
 .foot__copy { display: inline-flex; align-items: center; gap: 11px; }
 .foot__sign { flex: none; color: var(--mid-blue); }
 .foot__legal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 15px; margin-right: 8.1vw; list-style: none; }
-.foot__legal a { display: inline-flex; align-items: center; gap: 6px; padding-block: 2px; transition: color .2s ease; }
+.foot__legal a, .foot__legal button { display: inline-flex; align-items: center; gap: 6px; padding-block: 2px; transition: color .2s ease; }
+html:not(.js) .foot__legal li:has(> [data-consent-open]) { display: none; }
 @media (hover: hover) and (pointer: fine) {
   .foot__social a[href]:hover { background: #343A57; }
-  .foot__nav a:hover, .foot__legal a[href]:hover { color: var(--brand-white); }
+  .foot__nav a:hover, .foot__legal a[href]:hover, .foot__legal button:hover { color: var(--brand-white); }
   .foot__nav a:hover::before { opacity: 1; transform: none; }
   .foot__nav a:hover > span { transform: translateX(16.5px); }
+}
+
+/* ---------- Cookie settings ----------
+   Bolt's cookie preferences dialog, measured 1:1 from its screenshot, in a native <dialog>: focus
+   stays inside and Esc closes it. Non-essential categories start switched off, because a
+   pre-ticked box isn't valid consent under GDPR. */
+.consent {
+  --c-ink: #2C2F31; --c-row: #F0F4F7; --c-off: #D3D7ED;
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 8' fill='none' stroke='%23006CFF' stroke-width='1.6'%3E%3Cpath d='M1 4.2 4 7 10 1'/%3E%3C/svg%3E");
+  --check-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 8' fill='none' stroke='%23C9CEDC' stroke-width='1.6'%3E%3Cpath d='M1 4.2 4 7 10 1'/%3E%3C/svg%3E");
+  width: min(688px, 100vw - 32px); height: min(600px, 100dvh - 32px); max-width: none; max-height: none;
+  margin: auto; border: 0; border-radius: 8px; overflow: hidden; background: #fff; color: var(--c-ink);
+  font-family: var(--font-body); font-size: 1rem; line-height: 1.25; color-scheme: light;
+}
+.consent[open] { display: flex; flex-direction: column; }
+.consent::backdrop { background: rgba(0, 0, 0, .68); }
+.consent :focus-visible { outline-color: var(--mid-blue); }
+html:has(.consent[open]) { overflow: hidden; }
+.consent__head { flex: none; display: flex; align-items: center; justify-content: space-between; height: 73px; padding: 0 20px 0 22px; border-bottom: 1px solid var(--c-row); }
+.consent__title { font-size: 1rem; font-weight: 600; }
+.consent__close { display: grid; place-items: center; width: 44px; height: 44px; color: var(--mid-blue); border-radius: 50%; }
+.consent__body { flex: 1; overflow: auto; display: grid; align-content: start; gap: 6px; padding: 16px 22px; }
+.consent__row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 0 17px 0 20px;
+  border-radius: 24px; background: var(--c-row); font-weight: 600; letter-spacing: -.02em; cursor: pointer;
+}
+.switch { flex: none; position: relative; width: 52px; height: 26px; margin: 0; appearance: none; border-radius: 999px; background: var(--c-off); cursor: pointer; transition: background-color .2s ease; }
+.switch::before {
+  content: ""; position: absolute; top: 1px; left: 1px; width: 24px; height: 24px; border-radius: 50%;
+  background: #fff center / 11px 8px no-repeat; box-shadow: inset 0 0 0 1px var(--c-off); transition: transform .25s var(--ease-out);
+}
+.switch:checked { background: var(--mid-blue); }
+.switch:checked::before { transform: translateX(26px); background-image: var(--check); box-shadow: inset 0 0 0 1px var(--mid-blue); }
+.switch:disabled { background: var(--c-off); cursor: default; }
+.switch:disabled::before { background-image: var(--check-off); box-shadow: inset 0 0 0 1px var(--c-off); }
+.consent__row:has(.switch:disabled) { cursor: default; }
+.consent__foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 6px; padding: 16px 22px 15px; border-top: 1px solid var(--c-row); }
+.consent__save, .consent__btn { font-size: .84375rem; font-weight: 600; letter-spacing: -.02em; }
+.consent__save { padding: 12px 20px; color: var(--mid-blue); border-radius: 999px; }
+.consent__btns { display: flex; gap: 6px; }
+.consent__btn { min-width: 110px; height: 42px; padding: 0 22px; border-radius: 999px; transition: background-color .2s ease; }
+.consent__btn--line { box-shadow: inset 0 0 0 1px var(--mid-blue); color: #04091A; }
+.consent__btn--fill { background: var(--mid-blue); color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .consent__close:hover, .consent__btn--line:hover { background: rgba(0, 108, 255, .07); }
+  .consent__btn--fill:hover { background: #0060E6; }
+  .consent__save:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .consent[open] { animation: consent-in .22s var(--ease-out); }
+  .consent[open]::backdrop { animation: consent-fade .22s ease; }
+}
+@keyframes consent-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes consent-fade { from { opacity: 0; } }
+@media (width <= 520px) {
+  .consent__btns { flex: 1 1 100%; }
+  .consent__btn { flex: 1; min-width: 0; padding: 0 12px; }
+  .consent__save { order: 1; margin: 0 auto; }
 }
 
 /* ---------- Narrow screens ---------- */
@@ -1270,11 +1329,34 @@ p { text-wrap: pretty; }
         <li><a>Ochrana osobních údajů</a></li>
         <li><a>Zpracovatelská smlouva</a></li>
         <li><a>Zásady cookies</a></li>
-        <li><a><svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><rect width="22" height="10" rx="5" fill="#006CFF"/><path d="M5 1.2h7.6L9.8 8.8H5a3.8 3.8 0 0 1 0-7.6z" fill="#fff"/><path d="M3.7 5.1 5.2 6.5 7.9 3.6" fill="none" stroke="#006CFF" stroke-width="1.2"/><path d="M14.4 3.3l3.4 3.4m0-3.4-3.4 3.4" fill="none" stroke="#fff" stroke-width="1.2"/></svg>Nastavení cookies</a></li>
+        <li><button type="button" aria-haspopup="dialog" data-consent-open><svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><rect width="22" height="10" rx="5" fill="#006CFF"/><path d="M5 1.2h7.6L9.8 8.8H5a3.8 3.8 0 0 1 0-7.6z" fill="#fff"/><path d="M3.7 5.1 5.2 6.5 7.9 3.6" fill="none" stroke="#006CFF" stroke-width="1.2"/><path d="M14.4 3.3l3.4 3.4m0-3.4-3.4 3.4" fill="none" stroke="#fff" stroke-width="1.2"/></svg>Nastavení cookies</button></li>
       </ul>
     </div>
   </div>
 </footer>
+
+<!-- Cookie settings. Scripts that need consent go into the page as
+     <script type="text/plain" data-consent="analytics"> (or "marketing", "personalisation"); the
+     script below runs them only once the visitor allows that category. See ozvy/README.md. -->
+<dialog class="consent" id="consent" aria-labelledby="consent-title">
+  <div class="consent__head">
+    <h2 class="consent__title" id="consent-title">Nastavení cookies</h2>
+    <button class="consent__close" type="button" aria-label="Zavřít" data-consent-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l10 10M11 1 1 11"/></svg></button>
+  </div>
+  <div class="consent__body">
+    <label class="consent__row">Nezbytné<input class="switch" type="checkbox" role="switch" checked disabled></label>
+    <label class="consent__row">Analytické<input class="switch" type="checkbox" role="switch" name="analytics"></label>
+    <label class="consent__row">Marketingové<input class="switch" type="checkbox" role="switch" name="marketing"></label>
+    <label class="consent__row">Personalizace<input class="switch" type="checkbox" role="switch" name="personalisation"></label>
+  </div>
+  <div class="consent__foot">
+    <button class="consent__save" type="button" data-consent-action="save">Uložit nastavení</button>
+    <div class="consent__btns">
+      <button class="consent__btn consent__btn--line" type="button" data-consent-action="reject">Odmítnout vše</button>
+      <button class="consent__btn consent__btn--fill" type="button" data-consent-action="accept">Přijmout vše</button>
+    </div>
+  </div>
+</dialog>
 
 <script>
 (() => {
@@ -1511,6 +1593,65 @@ p { text-wrap: pretty; }
   if (!REDUCED) new IntersectionObserver(entries => {
     for (const e of entries) badge.classList.toggle('is-shining', e.isIntersecting);
   }).observe(badge);
+
+  // ---------- Cookie settings: the choice is stored for six months, and scripts marked with
+  // data-consent run only for allowed categories. Withdrawing consent reloads the page, because a
+  // script that has already run can't be unloaded.
+  const consent = $('#consent');
+  const CATS = ['analytics', 'marketing', 'personalisation'];
+  const KEY = 'ozvy_consent', MAX_AGE = 60 * 60 * 24 * 182;
+  const switches = CATS.map(name => $(`[name="${name}"]`, consent));
+  const readConsent = () => {
+    let raw = null;
+    try { raw = decodeURIComponent((document.cookie.match(/(?:^|; )ozvy_consent=([^;]*)/) || [])[1] || ''); } catch {}
+    try { raw ||= localStorage.getItem(KEY); } catch {}
+    try { const c = JSON.parse(raw); if (c?.v === 1 && Date.now() - c.at < MAX_AGE * 1000) return c; } catch {}
+    return null;
+  };
+  const writeConsent = c => {
+    const value = JSON.stringify(c);
+    try { document.cookie = `${KEY}=${encodeURIComponent(value)}; Max-Age=${MAX_AGE}; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; } catch {}
+    try { localStorage.setItem(KEY, value); } catch {}   // file:// and some previews have no cookies
+  };
+  const ran = new Set();
+  const applyConsent = c => {
+    for (const held of $$('script[type="text/plain"][data-consent]')) {
+      if (!c?.[held.dataset.consent] || 'ran' in held.dataset) continue;
+      const run = document.createElement('script');
+      for (const { name, value } of held.attributes) if (name !== 'type' && name !== 'data-consent') run.setAttribute(name, value);
+      run.text = held.text;
+      held.dataset.ran = '';
+      ran.add(held.dataset.consent);
+      held.after(run);
+    }
+    document.dispatchEvent(new CustomEvent('ozvy:consent', { detail: c }));
+  };
+  let given = readConsent();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => applyConsent(given));
+  else applyConsent(given);
+  const openConsent = () => {
+    switches.forEach((s, i) => { s.checked = !!given?.[CATS[i]]; });
+    consent.showModal();
+  };
+  const saveConsent = allowed => {
+    const next = { v: 1, at: Date.now() };
+    CATS.forEach((name, i) => { next[name] = allowed[i]; });
+    const withdrawn = CATS.some(name => ran.has(name) && !next[name]);
+    given = next;
+    writeConsent(next);
+    consent.close();
+    if (withdrawn) location.reload();
+    else applyConsent(next);
+  };
+  window.ozvyConsent = { get: () => given, open: openConsent };
+  $$('[data-consent-open]').forEach(btn => btn.addEventListener('click', openConsent));
+  consent.addEventListener('click', e => {
+    const action = e.target.closest('[data-consent-action]')?.dataset.consentAction;
+    if (action === 'save') saveConsent(switches.map(s => s.checked));
+    else if (action === 'reject') saveConsent(CATS.map(() => false));
+    else if (action === 'accept') saveConsent(CATS.map(() => true));
+    else if (e.target === consent || e.target.closest('[data-consent-close]')) consent.close();
+  });
 
   // ---------- Copy contact details (falls back to selecting the text)
   const copyStatus = $('[data-copy-status]');

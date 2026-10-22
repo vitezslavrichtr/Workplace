@@ -114,7 +114,8 @@ exact values. What the footer contains:
 - A hairline divider and Bolt's bottom row. Left is a small blue mark and "© 2026 Název
   společnosti s.r.o.". Right are the legal links, ending where Bolt's end: Obchodní podmínky,
   Ochrana osobních údajů, Zpracovatelská smlouva, Zásady cookies, and "Nastavení cookies" with a
-  toggle icon in the place of Bolt's "Your Privacy Choices". The mark is a small Oswald
+  toggle icon in the place of Bolt's "Your Privacy Choices". That last one opens the cookie
+  settings (below). The mark is a small Oswald
   silhouette standing in for a brand symbol until the final logo exists.
 - Motion, as in Bolt's markup: on hover a blue arrow slides in before the link and the label
   moves 16.5px right; a shine (one wide and one narrow streak) sweeps across the badge every
@@ -123,6 +124,31 @@ exact values. What the footer contains:
 - Phones, as in Bolt's markup: the social squares move under the wordmark, the columns go
   two-up with Podpora under Ozvy, the field grows to 44px and the wordmark to about 55% of
   the screen width.
+
+## Cookie settings
+
+"Nastavení cookies" in the footer opens Bolt's cookie preferences dialog, measured 1:1 from its
+screenshot: 688×600px, the same rows, switches, buttons and colours. Labels are in Czech:
+Nezbytné, Analytické, Marketingové, Personalizace; Uložit nastavení, Odmítnout vše, Přijmout vše.
+
+- It is a native `<dialog>`: focus stays inside, Esc, the close button and a click on the
+  backdrop close it without saving, and focus returns to the footer button.
+- Nezbytné is always on and can't be switched off. The other categories start switched off,
+  unlike on Bolt's screenshot, because a pre-ticked box isn't valid consent under GDPR.
+- The choice is stored for six months (182 days) in a first-party cookie, `ozvy_consent`, with
+  localStorage as a fallback where cookies don't work (a page opened from disk, some previews).
+  After six months the dialog shows everything off again.
+- Scripts that need consent go into the page as
+  `<script type="text/plain" data-consent="analytics">` (or `marketing`, `personalisation`).
+  They run only once that category is allowed, on the visit when it is allowed and on later
+  visits. Withdrawing a category whose script has already run reloads the page, because a script
+  can't be unloaded.
+- `window.ozvyConsent.get()` returns the current choice, `window.ozvyConsent.open()` opens the
+  dialog, and every saved choice fires an `ozvy:consent` event on `document`.
+
+The page itself sets no cookies apart from `ozvy_consent`, so there is no banner on the first
+visit. If analytics or marketing tools are added, a first-visit banner and a description of each
+category on the "Zásady cookies" page are needed.
 
 ## Motion and performance
 
@@ -149,8 +175,7 @@ All of these are visible on the page and marked with comments in `index.html`:
   the name, IČO and registered address somewhere (§ 435 občanského zákoníku).
 - **Legal pages** (Obchodní podmínky, Ochrana osobních údajů, Zpracovatelská smlouva, Zásady
   cookies) don't exist yet. Their footer links have no `href`, so they are inert. Add each URL
-  once the page exists. "Nastavení cookies" needs a consent tool behind it, or should be removed
-  if the site sets no cookies that need consent.
+  once the page exists.
 - **Footer mark**: the small Oswald before the copyright. Replace it with the final symbol.
 - **Social profiles**: the LinkedIn and Facebook squares have no `href` yet, so they are inert
   and don't pretend to lead anywhere. Add the profile URLs, or remove a square if the profile
