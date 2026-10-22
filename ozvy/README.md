@@ -75,11 +75,31 @@ When final artwork exists, replace `#os-shape`, `#os-body` and the `eyes-*` grou
 
 ## Footer
 
-A copy of the Bolt footer, adapted to Ozvy. The layout was measured from the supplied
-screenshot, and the structure and motion follow the footer's markup, which was pasted in later.
-boltapp.com refuses automated browsers (Vercel's security checkpoint), so Bolt's stylesheet
-wasn't available. Durations and easing are therefore set to match the rest of this page rather
-than copied.
+A 1:1 copy of the Bolt footer, adapted to Ozvy. boltapp.com refuses automated browsers (Vercel's
+security checkpoint), so Bolt's stylesheet wasn't available. The values come from three sources:
+
+- **Screenshots.** The supplied screenshots were 2532px-wide windows scaled down to 2000px on
+  upload. Chrome's status bubble and the icons Bolt draws at their natural size (the 16×12
+  envelope, the 11px arrow) put the scale at 0.79, so every measurement was divided by 0.79.
+- **Fonts.** Text was rendered in Inter and matched to the screenshot's glyph widths and stroke
+  weight. Headings are Inter 500/20px, links 400/16px with a 30px line, the "Novinky" label
+  700/14px, and the field and bottom row 400 and 500/14px.
+- **Colours.** Colours were sampled from the screenshot. Thin text was corrected for the
+  darkening that downscaling causes. Links and the bottom row come out at `--gray-500`, headings
+  at Brand White, the field text and icons at `#D3D7ED`.
+
+Our footer was then rendered at 2532px, scaled the same way and measured with the same script.
+Every position checked lands within 1px of Bolt's in the scaled screenshot: columns, headings,
+links, field, icons, wordmark, divider and bottom row. As on Bolt, side padding (4.25%), column
+starts and the wordmark width (19.55%) follow the window width. Type and vertical spacing are
+fixed pixels.
+
+The footer loads Inter 400 and 700 on top of the guideline weights (500 and 600), because the
+Bolt footer uses them. The badge uses the display face at 75% width, the closest available
+match to Bolt's condensed pill type.
+
+Motion follows the pasted markup. Durations and easing match the rest of this page, not Bolt's
+exact values. What the footer contains:
 
 - Top row: two social squares left (LinkedIn, Facebook), "Novinky o Ozvy:" with an e-mail field
   right, as Bolt's "Get updates on Bolt:" row.
@@ -88,10 +108,12 @@ than copied.
   this page, the e-mail and the phone number.
 - The temporary `ozvy` wordmark at display size, about a fifth of the screen width, centred. It
   is decorative (`aria-hidden`); swap it for the final logo later.
-- A hairline divider and one quiet row: copyright with company details, and "Zpět nahoru".
-- Motion, as in Bolt's markup: on hover an arrow slides in before the link and the label moves
-  right; a shine (one wide and one narrow streak) sweeps across the badge every three seconds,
-  looping as Bolt's pill does. It runs only while the badge is on screen and not at all with
+- A hairline divider and one quiet row: copyright with company details, and "Zpět nahoru",
+  which ends where Bolt's legal links end. Bolt's small brand mark before the copyright is left
+  out until Ozvy has a logo.
+- Motion, as in Bolt's markup: on hover a blue arrow slides in before the link and the label
+  moves 16.5px right; a shine (one wide and one narrow streak) sweeps across the badge every
+  three seconds, looping as Bolt's pill does. It runs only while the badge is on screen and not at all with
   `prefers-reduced-motion`. Keyboard focus shows the focus ring only.
 - Phones, as in Bolt's markup: the social squares move under the wordmark, the columns go
   two-up with Podpora under Ozvy, the field grows to 44px and the wordmark to about 55% of

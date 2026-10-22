@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 440 380'%3E%3Cpath d='M200 0C262 0 300 40 322 86C380 96 401 140 401 190C401 290 340 340 246 340H154C60 340-1 290-1 190C-1 140 20 96 78 86C100 40 138 0 200 0Z' fill='%2310103C' stroke='%23B688FF' stroke-width='22'/%3E%3Cellipse cx='164' cy='214' rx='26' ry='46' fill='%23F8F6FE'/%3E%3Cellipse cx='236' cy='214' rx='26' ry='46' fill='%23F8F6FE'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..700&family=Inter:opsz,wght@14..32,500..600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..700&family=Inter:opsz,wght@14..32,400..700&display=swap">
 <script>document.documentElement.classList.add('js');</script>
 <style>
 /* ---------- Fonts ----------
@@ -531,42 +531,47 @@ p { text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) { .card__actions .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px var(--gray-500); } }
 
 /* ---------- Footer ----------
-   The Bolt footer from the brief, measured from its screenshot (2000px wide) and its markup,
-   adapted to Ozvy: social squares and an updates field on top, link columns starting at 0,
-   34.7 and 68.6 % of the width, the wordmark centred at about a fifth of the width, and a
-   full-width divider above the copyright row. Motion from the same markup: an arrow slides in
-   before a hovered link, and a shine sweeps across the badge. Bolt's stylesheet wasn't
-   available, so durations and easing are set to match the rest of this page. */
-.foot { --fpad: clamp(16px, 4.25vw, 85px); --fill: #252A41; background: var(--bolt-black); color: var(--gray-500); border-top: 1px solid #161C2C; font-size: .875rem; }
+   A 1:1 copy of the Bolt footer, adapted to Ozvy. Measured from a screenshot of boltapp.com
+   (a 2532px-wide window, scaled to 2000px), its pasted markup, and text rendered in Inter and
+   matched to the screenshot's glyph widths. Horizontal positions follow the viewport width as on
+   Bolt (4.25 % side padding, columns at 0 / 34.7 / 68.6 % of the content); type and vertical
+   spacing are fixed pixel values. Motion follows the markup: an arrow slides in before a
+   hovered link, and a shine loops across the badge. Bolt's stylesheet wasn't available, so
+   durations and easing match the rest of this page. */
+.foot { --fpad: max(16px, 4.25vw); --fill: #252A41; --foot-ink: #D3D7ED; background: var(--bolt-black); color: var(--gray-500); border-top: 1px solid #161C2C; font-size: 1rem; }
 .foot a { color: inherit; text-decoration: none; }
 .foot__in { padding-left: max(var(--fpad), env(safe-area-inset-left, 0px)); padding-right: max(var(--fpad), env(safe-area-inset-right, 0px)); }
-.foot__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px 40px; padding-top: 59px; }
-.foot__social { display: flex; gap: 19px; list-style: none; }
-.foot__social a { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 6px; background: var(--fill); color: var(--brand-white); transition: background-color .2s ease; }
-.foot__updates { position: relative; display: flex; align-items: center; gap: 10px 38px; }
-.foot__updates-label { display: inline-flex; align-items: center; gap: 14px; font-size: .75rem; font-weight: 600; color: var(--brand-white); white-space: nowrap; }
+.foot__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px 40px; padding-top: 75px; }
+.foot__social { display: flex; gap: 22px; list-style: none; }
+.foot__social a { display: grid; place-items: center; width: 49px; height: 49px; border-radius: 8px; background: var(--fill); color: var(--foot-ink); transition: background-color .2s ease; }
+.foot__updates { position: relative; display: flex; align-items: center; gap: 10px 50px; margin-right: 1.48vw; }
+.foot__updates-label { position: relative; top: 2px; display: inline-flex; align-items: center; gap: 26px; font-size: .875rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; color: var(--brand-white); white-space: nowrap; }
 .foot__updates-label svg { flex: none; color: var(--mid-blue); }
-.foot__field { position: relative; width: 252px; }
-.foot__field input { display: block; width: 100%; height: 29px; padding: 0 38px 0 10px; border: 0; border-radius: 3px; background: var(--fill); color: var(--brand-white); font: 500 .75rem/1 var(--font-body); }
-.foot__field input::placeholder { color: var(--gray-600); opacity: 1; }
+.foot__field { position: relative; width: 316px; }
+.foot__field input { display: block; width: 100%; height: 36px; padding: 0 44px 0 13px; border: 0; border-radius: 3px; background: var(--fill); color: var(--brand-white); font: 400 .875rem/1 var(--font-body); letter-spacing: -.02em; }
+.foot__field input::placeholder { color: var(--foot-ink); opacity: 1; }
 .foot__field input:focus-visible { outline-offset: 2px; border-radius: 3px; }
-.foot__field button { position: absolute; top: 0; right: 0; width: 38px; height: 29px; display: grid; place-items: center; color: var(--brand-white); border-radius: 3px; }
-.foot__status { position: absolute; top: calc(100% + 8px); right: 0; width: 290px; font-size: .75rem; line-height: 1.4; color: var(--gray-600); text-align: right; }
+.foot__field button { position: absolute; top: 0; right: 0; width: 43px; height: 36px; display: grid; place-items: center; color: var(--brand-white); border-radius: 3px; }
+.foot__status { position: absolute; top: calc(100% + 8px); right: 0; width: 330px; font-size: .8125rem; line-height: 1.4; color: var(--foot-ink); text-align: right; }
 .foot__status:empty { display: none; }
-.foot__nav { display: grid; grid-template-columns: 34.7% 33.9% minmax(0, 1fr); gap: 32px 0; padding-top: 85px; }
-.foot__h { font-size: 1.0625rem; font-weight: 500; line-height: 1.3; color: var(--brand-white); margin-bottom: 12px; }
+.foot__nav { display: grid; grid-template-columns: 34.7% 33.9% minmax(0, 1fr); gap: 32px 0; padding-top: 108px; }
+.foot__h { font-size: 1.25rem; font-weight: 500; line-height: 28px; letter-spacing: -.01em; color: var(--brand-white); margin-bottom: 17px; }
 .foot__nav ul { list-style: none; }
 .foot__nav a {
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 8' fill='none' stroke='%23000' stroke-width='1.33'%3E%3Cpath d='M0 4h9.6M6.3.5 9.8 4 6.3 7.5'/%3E%3C/svg%3E");
-  position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; line-height: 24px; transition: color .2s ease;
+  position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 14px; line-height: 30px; transition: color .2s ease;
 }
 .foot__nav a::before {
-  content: ""; position: absolute; left: 0; top: 8px; width: 11px; height: 8px; background: currentColor;
+  content: ""; position: absolute; left: 0; top: 11px; width: 11px; height: 8px; background: var(--mid-blue);
   -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat;
   opacity: 0; transform: translateX(-8px); transition: opacity .2s ease, transform .3s var(--ease-out);
 }
 .foot__nav a > span { transition: transform .3s var(--ease-out); }
-.foot__badge { position: relative; overflow: hidden; padding: 2px 6px; white-space: nowrap; border-radius: 999px; background: var(--mid-blue); color: #fff; font-size: .5625rem; font-weight: 700; line-height: 1.25; letter-spacing: .03em; text-transform: uppercase; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); }
+.foot__badge {
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; height: 20px; padding: 0 4px; white-space: nowrap;
+  border-radius: 999px; background: var(--mid-blue); color: #fff; text-transform: uppercase;
+  font-family: var(--font-display); font-stretch: 75%; font-weight: 700; font-size: .90625rem; line-height: 1;
+}
 .foot__swipes { position: absolute; inset: 0; transform: translateX(calc(-100% - 4px)); pointer-events: none; }
 .foot__swipes span { position: absolute; top: -3px; bottom: -3px; background: rgba(255, 255, 255, .5); transform: skewX(-20deg); }
 .foot__swipes span:first-child { right: 7px; width: 9px; }
@@ -575,18 +580,18 @@ p { text-wrap: pretty; }
 @keyframes foot-swipe { 25%, 100% { transform: translateX(22px); } }
 .foot__social--below { display: none; }
 .foot__mark {
-  margin-top: 46px; text-align: center; color: var(--brand-white); user-select: none;
+  margin-top: 16px; text-align: center; color: var(--brand-white); user-select: none;
   font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700;
-  font-size: clamp(6.5rem, 11.9vw, 15rem); line-height: .7; letter-spacing: -.03em; padding-bottom: .2em;
+  font-size: max(6.5rem, 11.47vw); line-height: .7; letter-spacing: -.03em; padding-bottom: .2em;
 }
-.foot__base { margin-top: 44px; border-top: 1px solid #141B2B; }
-.foot__base .foot__in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 28px; padding-top: 34px; padding-bottom: calc(42px + env(safe-area-inset-bottom, 0px)); font-size: .75rem; }
-.foot__base a { padding-block: 4px; transition: color .2s ease; }
+.foot__base { margin-top: 36px; border-top: 1px solid #1C2232; }
+.foot__base .foot__in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 28px; padding-top: 31px; padding-bottom: calc(67px + env(safe-area-inset-bottom, 0px)); font-size: .875rem; font-weight: 500; letter-spacing: -.02em; }
+.foot__base a { padding-block: 4px; margin-right: 8.1vw; transition: color .2s ease; }
 @media (hover: hover) and (pointer: fine) {
   .foot__social a[href]:hover { background: #343A57; }
   .foot__nav a:hover, .foot__base a:hover { color: var(--brand-white); }
   .foot__nav a:hover::before { opacity: 1; transform: none; }
-  .foot__nav a:hover > span { transform: translateX(19px); }
+  .foot__nav a:hover > span { transform: translateX(16.5px); }
 }
 
 /* ---------- Narrow screens ---------- */
@@ -626,7 +631,8 @@ p { text-wrap: pretty; }
   .year__months li:nth-child(even) { visibility: hidden; }
   .pilot__steps, .rules { grid-template-columns: minmax(0, 1fr); }
   .foot__top { flex-direction: column; align-items: stretch; padding-top: 44px; }
-  .foot__updates { flex-direction: column; align-items: stretch; }
+  .foot__updates { flex-direction: column; align-items: stretch; margin-right: 0; }
+  .foot__updates-label { top: 0; }
   .foot__field { width: 100%; }
   .foot__field input, .foot__field button { height: 44px; }
   .foot__field input { font-size: 1rem; }
@@ -1196,15 +1202,15 @@ p { text-wrap: pretty; }
     <div class="foot__top">
       <!-- Social profiles: add each profile's URL as href. Without one the square stays inert. -->
       <ul class="foot__social" aria-label="Ozvy na sociálních sítích">
-        <li><a aria-label="Ozvy na LinkedInu"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-.95 1.83-1.95 3.77-1.95C21 9.4 21.5 11.9 21.5 15.1V21h-4v-5.2c0-1.25-.02-2.85-1.75-2.85-1.75 0-2.02 1.36-2.02 2.76V21h-4z"/></svg></a></li>
-        <li><a aria-label="Ozvy na Facebooku"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3.1h-3V8.4c0-.9.25-1.5 1.5-1.5h1.6V4.1c-.28-.04-1.23-.12-2.34-.12-2.32 0-3.9 1.41-3.9 4V10.3H7.75v3.1h2.6V21z"/></svg></a></li>
+        <li><a aria-label="Ozvy na LinkedInu"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-.95 1.83-1.95 3.77-1.95C21 9.4 21.5 11.9 21.5 15.1V21h-4v-5.2c0-1.25-.02-2.85-1.75-2.85-1.75 0-2.02 1.36-2.02 2.76V21h-4z"/></svg></a></li>
+        <li><a aria-label="Ozvy na Facebooku"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3.1h-3V8.4c0-.9.25-1.5 1.5-1.5h1.6V4.1c-.28-.04-1.23-.12-2.34-.12-2.32 0-3.9 1.41-3.9 4V10.3H7.75v3.1h2.6V21z"/></svg></a></li>
       </ul>
       <!-- Updates: set data-endpoint to the mailing list's sign-up URL. Until then the form opens a pre-filled e-mail. -->
       <form class="foot__updates" id="updates" data-endpoint="" data-mailto="ahoj@ozvy.example" novalidate>
-        <label class="foot__updates-label" for="updates-email"><svg width="14" height="11" viewBox="0 0 14 11" fill="currentColor" aria-hidden="true"><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h11A1.5 1.5 0 0 1 14 1.5v.3L7 6.2 0 1.8z"/><path d="M0 3.4l7 4.4 7-4.4v6.1A1.5 1.5 0 0 1 12.5 11h-11A1.5 1.5 0 0 1 0 9.5z"/></svg><span>Novinky o&nbsp;<span translate="no">Ozvy</span>:</span></label>
+        <label class="foot__updates-label" for="updates-email"><svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor" aria-hidden="true"><path d="M0 0h16v1L8 6 0 1z"/><path d="M0 3.4l8 5 8-5V12H0z"/></svg><span>Novinky o&nbsp;<span translate="no">Ozvy</span>:</span></label>
         <div class="foot__field">
           <input id="updates-email" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="Váš e-mail" maxlength="254" aria-describedby="updates-status" required>
-          <button type="submit" aria-label="Přihlásit se k novinkám"><svg width="17" height="10" viewBox="0 0 17 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h15M12 1l4 4-4 4"/></svg></button>
+          <button type="submit" aria-label="Přihlásit se k novinkám"><svg width="23" height="10" viewBox="0 0 23 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 5h22M17.5.7 22 5l-4.5 4.3"/></svg></button>
         </div>
         <p class="foot__status" id="updates-status" role="status" aria-live="polite"></p>
       </form>
@@ -1243,8 +1249,8 @@ p { text-wrap: pretty; }
     <div class="foot__mark" aria-hidden="true" translate="no">ozvy</div>
     <!-- Phones show the social squares here, under the wordmark, as Bolt does. -->
     <ul class="foot__social foot__social--below" aria-label="Ozvy na sociálních sítích">
-      <li><a aria-label="Ozvy na LinkedInu"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-.95 1.83-1.95 3.77-1.95C21 9.4 21.5 11.9 21.5 15.1V21h-4v-5.2c0-1.25-.02-2.85-1.75-2.85-1.75 0-2.02 1.36-2.02 2.76V21h-4z"/></svg></a></li>
-      <li><a aria-label="Ozvy na Facebooku"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3.1h-3V8.4c0-.9.25-1.5 1.5-1.5h1.6V4.1c-.28-.04-1.23-.12-2.34-.12-2.32 0-3.9 1.41-3.9 4V10.3H7.75v3.1h2.6V21z"/></svg></a></li>
+      <li><a aria-label="Ozvy na LinkedInu"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-.95 1.83-1.95 3.77-1.95C21 9.4 21.5 11.9 21.5 15.1V21h-4v-5.2c0-1.25-.02-2.85-1.75-2.85-1.75 0-2.02 1.36-2.02 2.76V21h-4z"/></svg></a></li>
+      <li><a aria-label="Ozvy na Facebooku"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3.1h-3V8.4c0-.9.25-1.5 1.5-1.5h1.6V4.1c-.28-.04-1.23-.12-2.34-.12-2.32 0-3.9 1.41-3.9 4V10.3H7.75v3.1h2.6V21z"/></svg></a></li>
     </ul>
   </div>
 
