@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 440 380'%3E%3Cpath d='M200 0C262 0 300 40 322 86C380 96 401 140 401 190C401 290 340 340 246 340H154C60 340-1 290-1 190C-1 140 20 96 78 86C100 40 138 0 200 0Z' fill='%2310103C' stroke='%23B688FF' stroke-width='22'/%3E%3Cellipse cx='164' cy='214' rx='26' ry='46' fill='%23F8F6FE'/%3E%3Cellipse cx='236' cy='214' rx='26' ry='46' fill='%23F8F6FE'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..700&family=Inter:opsz,wght@14..32,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..700&family=Inter:opsz,wght@14..32,400..800&display=swap">
 <script>document.documentElement.classList.add('js');</script>
 <style>
 /* ---------- Fonts ----------
@@ -527,6 +527,7 @@ p { text-wrap: pretty; }
 .copy { padding: 6px 12px; border-radius: 999px; font-size: .8125rem; font-weight: 600; color: var(--bolt-blue); background: rgba(19, 62, 227, .08); white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .copy:hover { background: rgba(19, 62, 227, .14); } }
 .card__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.card__legal { font-size: var(--text-micro); color: var(--gray-300); }
 .card__actions .btn--ghost { color: var(--bolt-black); box-shadow: inset 0 0 0 1.5px var(--gray-700); }
 @media (hover: hover) and (pointer: fine) { .card__actions .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px var(--gray-500); } }
 
@@ -538,7 +539,7 @@ p { text-wrap: pretty; }
    spacing are fixed pixel values. Motion follows the markup: an arrow slides in before a
    hovered link, and a shine loops across the badge. Bolt's stylesheet wasn't available, so
    durations and easing match the rest of this page. */
-.foot { --fpad: max(16px, 4.25vw); --fill: #252A41; --foot-ink: #D3D7ED; background: var(--bolt-black); color: var(--gray-500); border-top: 1px solid #161C2C; font-size: 1rem; }
+.foot { --fpad: max(16px, 4.25vw); --fill: #252A41; --foot-ink: #D3D7ED; --foot-grey: #8E92AF; background: var(--bolt-black); color: var(--foot-grey); border-top: 1px solid #161C2C; font-size: 1rem; }
 .foot a { color: inherit; text-decoration: none; }
 .foot__in { padding-left: max(var(--fpad), env(safe-area-inset-left, 0px)); padding-right: max(var(--fpad), env(safe-area-inset-right, 0px)); }
 .foot__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px 40px; padding-top: 75px; }
@@ -568,9 +569,9 @@ p { text-wrap: pretty; }
 }
 .foot__nav a > span { transition: transform .3s var(--ease-out); }
 .foot__badge {
-  position: relative; overflow: hidden; display: inline-flex; align-items: center; height: 20px; padding: 0 4px; white-space: nowrap;
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; height: 19.5px; padding: 0 6px; white-space: nowrap;
   border-radius: 999px; background: var(--mid-blue); color: #fff; text-transform: uppercase;
-  font-family: var(--font-display); font-stretch: 75%; font-weight: 700; font-size: .90625rem; line-height: 1;
+  font-size: .65625rem; font-weight: 800; line-height: 1; letter-spacing: -.04em;
 }
 .foot__swipes { position: absolute; inset: 0; transform: translateX(calc(-100% - 4px)); pointer-events: none; }
 .foot__swipes span { position: absolute; top: -3px; bottom: -3px; background: rgba(255, 255, 255, .5); transform: skewX(-20deg); }
@@ -584,12 +585,15 @@ p { text-wrap: pretty; }
   font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700;
   font-size: max(6.5rem, 11.47vw); line-height: .7; letter-spacing: -.03em; padding-bottom: .2em;
 }
-.foot__base { margin-top: 36px; border-top: 1px solid #1C2232; }
-.foot__base .foot__in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 28px; padding-top: 31px; padding-bottom: calc(67px + env(safe-area-inset-bottom, 0px)); font-size: .875rem; font-weight: 500; letter-spacing: -.02em; }
-.foot__base a { padding-block: 4px; margin-right: 8.1vw; transition: color .2s ease; }
+.foot__base { margin-top: 36px; border-top: 1px solid #1D212F; }
+.foot__base .foot__in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 28px; padding-top: 32px; padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); font-size: .875rem; font-weight: 500; line-height: 20px; letter-spacing: -.01em; }
+.foot__copy { display: inline-flex; align-items: center; gap: 11px; }
+.foot__sign { flex: none; color: var(--mid-blue); }
+.foot__legal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 15px; margin-right: 8.1vw; list-style: none; }
+.foot__legal a { display: inline-flex; align-items: center; gap: 6px; padding-block: 2px; transition: color .2s ease; }
 @media (hover: hover) and (pointer: fine) {
   .foot__social a[href]:hover { background: #343A57; }
-  .foot__nav a:hover, .foot__base a:hover { color: var(--brand-white); }
+  .foot__nav a:hover, .foot__legal a[href]:hover { color: var(--brand-white); }
   .foot__nav a:hover::before { opacity: 1; transform: none; }
   .foot__nav a:hover > span { transform: translateX(16.5px); }
 }
@@ -642,7 +646,8 @@ p { text-wrap: pretty; }
   .foot__mark { font-size: 32vw; }
   .foot__top > .foot__social { display: none; }
   .foot__social--below { display: flex; justify-content: center; padding-top: 32px; }
-  .foot__base .foot__in { flex-direction: column; }
+  .foot__base .foot__in { flex-direction: column; align-items: flex-start; }
+  .foot__legal { margin-right: 0; }
   .line { grid-template-columns: 4.5rem 1fr; }
   .line .copy { grid-column: 2; justify-self: start; }
   .app__org span { display: none; }
@@ -1189,14 +1194,15 @@ p { text-wrap: pretty; }
           <a class="btn btn--blue" href="mailto:ahoj@ozvy.example?subject=Pilot%20Ozvy">Napsat e-mail</a>
           <a class="btn btn--ghost" href="tel:+420000000000">Zavolat</a>
         </div>
+        <p class="card__legal">Provozovatel: Název společnosti s.r.o., IČO 000&nbsp;00&nbsp;000, Ulice 1, 000&nbsp;00 Město</p>
         <p class="caption" role="status" aria-live="polite" data-copy-status></p>
       </div>
     </div>
   </section>
 </main>
 
-<!-- Footer: the Bolt footer's composition, adapted to Ozvy. Placeholders: the social profile URLs,
-     the updates endpoint, the e-mail, the phone and the company details (see ozvy/README.md). -->
+<!-- Footer: the Bolt footer, adapted to Ozvy. Placeholders: the social profile URLs, the updates
+     endpoint, the e-mail, the phone, the company name and the legal pages (see ozvy/README.md). -->
 <footer class="foot" data-tone="night">
   <div class="foot__in">
     <div class="foot__top">
@@ -1256,9 +1262,16 @@ p { text-wrap: pretty; }
 
   <div class="foot__base">
     <div class="foot__in">
-      <span>© 2026 <span translate="no">Ozvy</span>. Provozovatel: Název společnosti s.r.o., IČO 000&nbsp;00&nbsp;000, Ulice 1, 000&nbsp;00 Město</span>
-      <!-- Legal pages (Obchodní podmínky, Ochrana osobních údajů, Zásady cookies) belong here once they exist. -->
-      <a href="#top">Zpět nahoru</a>
+      <!-- The small Oswald stands in for a brand symbol until the final logo exists. -->
+      <p class="foot__copy"><svg class="foot__sign" width="19" height="16" viewBox="0 0 401 341" aria-hidden="true"><use href="#os-shape" fill="currentColor"/><ellipse cx="166" cy="200" rx="26" ry="46" fill="#fff"/><ellipse cx="236" cy="200" rx="26" ry="46" fill="#fff"/></svg>© 2026 Název společnosti s.r.o.</p>
+      <!-- Legal pages: add each page's URL as href once it exists. Without one the item stays inert. -->
+      <ul class="foot__legal" aria-label="Právní informace">
+        <li><a>Obchodní podmínky</a></li>
+        <li><a>Ochrana osobních údajů</a></li>
+        <li><a>Zpracovatelská smlouva</a></li>
+        <li><a>Zásady cookies</a></li>
+        <li><a><svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><rect width="22" height="10" rx="5" fill="#006CFF"/><path d="M5 1.2h7.6L9.8 8.8H5a3.8 3.8 0 0 1 0-7.6z" fill="#fff"/><path d="M3.7 5.1 5.2 6.5 7.9 3.6" fill="none" stroke="#006CFF" stroke-width="1.2"/><path d="M14.4 3.3l3.4 3.4m0-3.4-3.4 3.4" fill="none" stroke="#fff" stroke-width="1.2"/></svg>Nastavení cookies</a></li>
+      </ul>
     </div>
   </div>
 </footer>

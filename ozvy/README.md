@@ -26,8 +26,8 @@ described plainly. "Ozvy" takes plural verbs throughout ("Ozvy připomenou", "Oz
 | Pilot | `#pilot` | Four steps: call, setup, running, evaluation |
 | Bezpečnost a data | `#data` | Four principles that follow from GDPR, no technical claims |
 | Časté otázky | `#faq` | Six questions |
-| Kontakt | `#kontakt` | Contact card with copyable e-mail and phone |
-| Footer | | Social squares and an updates field, three link columns, the oversized `ozvy` wordmark, copyright and company details |
+| Kontakt | `#kontakt` | Contact card with copyable e-mail and phone, and the company details |
+| Footer | | Social squares and an updates field, three link columns, the oversized `ozvy` wordmark, copyright and legal links |
 
 The return calculator only multiplies the visitor's inputs (customers × return rate × spend, one
 visit per customer). The defaults (300 customers, 2 500 Kč, 10 %) are labelled as an example and
@@ -58,7 +58,7 @@ Its colours already follow the logo rules: Brand White on dark, Bolt Blue on lig
 ## Oswald
 
 Oswald appears twice: large in the hero, where clicking him sends a ping, and in the contact
-section. The product itself is shown through the app mock-up instead.
+section. A small blue silhouette also stands in for a brand symbol before the footer copyright. The product itself is shown through the app mock-up instead.
 
 He is recreated as vector from the mascot sheet (silhouette traced from the sheet, Cyan → Purple
 rim light, dark core, glowing eyes). All of it lives in the hidden `<svg><defs>` block at the top
@@ -78,15 +78,19 @@ When final artwork exists, replace `#os-shape`, `#os-body` and the `eyes-*` grou
 A 1:1 copy of the Bolt footer, adapted to Ozvy. boltapp.com refuses automated browsers (Vercel's
 security checkpoint), so Bolt's stylesheet wasn't available. The values come from three sources:
 
-- **Screenshots.** The supplied screenshots were 2532px-wide windows scaled down to 2000px on
+- **Screenshots.** The first two screenshots were 2532px-wide windows scaled down to 2000px on
   upload. Chrome's status bubble and the icons Bolt draws at their natural size (the 16×12
-  envelope, the 11px arrow) put the scale at 0.79, so every measurement was divided by 0.79.
+  envelope, the 11px arrow) put the scale at 0.79, so every measurement was divided by 0.79. A
+  later close-up of the bottom row was at full size and was measured directly.
 - **Fonts.** Text was rendered in Inter and matched to the screenshot's glyph widths and stroke
   weight. Headings are Inter 500/20px, links 400/16px with a 30px line, the "Novinky" label
-  700/14px, and the field and bottom row 400 and 500/14px.
+  700/14px, the field 400/14px and the bottom row 500/14px. The badge is Inter 800/10.5px with
+  −0.04em tracking: passed through the same 0.79 downscale, it matches Bolt's pill in width,
+  height, ink and letter rhythm.
 - **Colours.** Colours were sampled from the screenshot. Thin text was corrected for the
-  darkening that downscaling causes. Links and the bottom row come out at `--gray-500`, headings
-  at Brand White, the field text and icons at `#D3D7ED`.
+  darkening that downscaling causes. Links and the bottom row come out at `#8E92AF`, which was
+  read from the full-size close-up. Headings come out at Brand White, the field text and icons
+  at `#D3D7ED`, and the divider at `#1D212F`.
 
 Our footer was then rendered at 2532px, scaled the same way and measured with the same script.
 Every position checked lands within 1px of Bolt's in the scaled screenshot: columns, headings,
@@ -94,9 +98,8 @@ links, field, icons, wordmark, divider and bottom row. As on Bolt, side padding 
 starts and the wordmark width (19.55%) follow the window width. Type and vertical spacing are
 fixed pixels.
 
-The footer loads Inter 400 and 700 on top of the guideline weights (500 and 600), because the
-Bolt footer uses them. The badge uses the display face at 75% width, the closest available
-match to Bolt's condensed pill type.
+The footer loads Inter 400, 700 and 800 on top of the guideline weights (500 and 600), because
+the Bolt footer uses them.
 
 Motion follows the pasted markup. Durations and easing match the rest of this page, not Bolt's
 exact values. What the footer contains:
@@ -108,9 +111,11 @@ exact values. What the footer contains:
   this page, the e-mail and the phone number.
 - The temporary `ozvy` wordmark at display size, about a fifth of the screen width, centred. It
   is decorative (`aria-hidden`); swap it for the final logo later.
-- A hairline divider and one quiet row: copyright with company details, and "Zpět nahoru",
-  which ends where Bolt's legal links end. Bolt's small brand mark before the copyright is left
-  out until Ozvy has a logo.
+- A hairline divider and Bolt's bottom row. Left is a small blue mark and "© 2026 Název
+  společnosti s.r.o.". Right are the legal links, ending where Bolt's end: Obchodní podmínky,
+  Ochrana osobních údajů, Zpracovatelská smlouva, Zásady cookies, and "Nastavení cookies" with a
+  toggle icon in the place of Bolt's "Your Privacy Choices". The mark is a small Oswald
+  silhouette standing in for a brand symbol until the final logo exists.
 - Motion, as in Bolt's markup: on hover a blue arrow slides in before the link and the label
   moves 16.5px right; a shine (one wide and one narrow streak) sweeps across the badge every
   three seconds, looping as Bolt's pill does. It runs only while the badge is on screen and not at all with
@@ -138,10 +143,15 @@ All of these are visible on the page and marked with comments in `index.html`:
 
 - **Contact**: "Jméno Příjmení", "Obchod a piloty", `ahoj@ozvy.example`, `+420 000 000 000`
   (contact card and footer).
-- **Company details** in the footer: "Název společnosti s.r.o., IČO 000 00 000, Ulice 1,
-  000 00 Město".
-- **Legal pages** (Obchodní podmínky, Ochrana osobních údajů, Zásady cookies) don't exist yet,
-  so the footer doesn't link to them. A comment in the footer's bottom row marks where they go.
+- **Company details**: the name in the footer copyright, and "Provozovatel: Název společnosti
+  s.r.o., IČO 000 00 000, Ulice 1, 000 00 Město" under the contact card. They moved there
+  because Bolt's copyright line carries only the company name. A business website has to show
+  the name, IČO and registered address somewhere (§ 435 občanského zákoníku).
+- **Legal pages** (Obchodní podmínky, Ochrana osobních údajů, Zpracovatelská smlouva, Zásady
+  cookies) don't exist yet. Their footer links have no `href`, so they are inert. Add each URL
+  once the page exists. "Nastavení cookies" needs a consent tool behind it, or should be removed
+  if the site sets no cookies that need consent.
+- **Footer mark**: the small Oswald before the copyright. Replace it with the final symbol.
 - **Social profiles**: the LinkedIn and Facebook squares have no `href` yet, so they are inert
   and don't pretend to lead anywhere. Add the profile URLs, or remove a square if the profile
   won't exist.
