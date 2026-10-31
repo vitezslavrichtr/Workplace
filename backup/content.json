@@ -1,5 +1,47 @@
 [
  {
+  "_createdAt": "2026-10-30T23:16:34Z",
+  "_id": "01c9eb20-7e6f-4340-8847-a4ba31877a85",
+  "_rev": "G0vZEBv1wRXfHIzPVYMJ9p",
+  "_type": "project",
+  "_updatedAt": "2026-10-30T23:17:15Z",
+  "alsoInArchive": false,
+  "categories": [
+   {
+    "_key": "f0d02d178f57",
+    "_ref": "category-sports",
+    "_type": "reference"
+   }
+  ],
+  "cover": {
+   "_type": "image",
+   "crisp": false
+  },
+  "date": "2026-10-30",
+  "kind": "project",
+  "media": [
+   {
+    "_key": "2cf8a96f50c9",
+    "_type": "mediaImage",
+    "asset": {
+     "_ref": "image-066c1503ca25eeb639b5c9d72bb9401b0962109d-2200x2700-png",
+     "_type": "reference"
+    },
+    "crisp": false,
+    "hideInGrid": false
+   }
+  ],
+  "orderRank": "0|000000:",
+  "subcategories": [
+   {
+    "_key": "d6a91119aa0b",
+    "_ref": "subcategory-sports-hockey",
+    "_type": "reference"
+   }
+  ],
+  "title": "Michal Postava poster"
+ },
+ {
   "_createdAt": "2026-10-01T22:59:07Z",
   "_id": "02a315bc-e945-4452-8a09-d8dbd35ca10f",
   "_rev": "A9n0LDXdBs2vlYx6Jv45Fs",
@@ -5145,6 +5187,88 @@
   "size": 3217699,
   "uploadId": "43b3b500e1a83fcedcbca50ced660532c5ef7ddb",
   "url": "https://cdn.sanity.io/images/orlf0i45/production/06546c44a95fe7f4a33553b165aa0839d08632ee-1920x1080.png"
+ },
+ {
+  "_createdAt": "2026-10-30T23:16:47Z",
+  "_id": "image-066c1503ca25eeb639b5c9d72bb9401b0962109d-2200x2700-png",
+  "_rev": "Y9JV95rr2Wc3RwCiPi8H3c",
+  "_type": "sanity.imageAsset",
+  "_updatedAt": "2026-10-30T23:16:47Z",
+  "assetId": "066c1503ca25eeb639b5c9d72bb9401b0962109d",
+  "extension": "png",
+  "metadata": {
+   "_type": "sanity.imageMetadata",
+   "blurHash": "eBFps=~D5j0|0y9Y9sS2bvX70ya1+^$g%M.SGaxa]UIoz:ITfj=zNa",
+   "dimensions": {
+    "_type": "sanity.imageDimensions",
+    "aspectRatio": 0.8148148148148148,
+    "height": 2700,
+    "width": 2200
+   },
+   "hasAlpha": true,
+   "isOpaque": true,
+   "lqip": "data:image/png;base64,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",
+   "palette": {
+    "_type": "sanity.imagePalette",
+    "darkMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#4e2d3e",
+     "foreground": "#fff",
+     "population": 5.29,
+     "title": "#fff"
+    },
+    "darkVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#6b050b",
+     "foreground": "#fff",
+     "population": 4.88,
+     "title": "#fff"
+    },
+    "dominant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#4e2d3e",
+     "foreground": "#fff",
+     "population": 5.29,
+     "title": "#fff"
+    },
+    "lightMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#cca2c5",
+     "foreground": "#000",
+     "population": 2.43,
+     "title": "#fff"
+    },
+    "lightVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#d38c9a",
+     "foreground": "#000",
+     "population": 2.71,
+     "title": "#fff"
+    },
+    "muted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#976175",
+     "foreground": "#fff",
+     "population": 3.08,
+     "title": "#fff"
+    },
+    "vibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#f50a10",
+     "foreground": "#fff",
+     "population": 1.97,
+     "title": "#fff"
+    }
+   },
+   "thumbHash": "kogGBgI9BDhziQeXqI25VXdZWBOgQQI="
+  },
+  "mimeType": "image/png",
+  "originalFilename": "2.png",
+  "path": "images/orlf0i45/production/066c1503ca25eeb639b5c9d72bb9401b0962109d-2200x2700.png",
+  "sha1hash": "066c1503ca25eeb639b5c9d72bb9401b0962109d",
+  "size": 12354573,
+  "uploadId": "47a3d3317248cd1b0074930aa59afe258448d944",
+  "url": "https://cdn.sanity.io/images/orlf0i45/production/066c1503ca25eeb639b5c9d72bb9401b0962109d-2200x2700.png"
  },
  {
   "_createdAt": "2026-10-01T22:00:28Z",
