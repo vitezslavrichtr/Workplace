@@ -1063,10 +1063,10 @@ button.ab-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   .ab-cols .about-description { font-size: var(--ab-fs); }
   .ab-cols .ab-small { font-size: calc(var(--ab-fs) * .8125); }
 }
-@media (width >= 1500px) {
-  .ab { --ab-tag-fs: clamp(14px, calc(6.8125px + .479vw), 16.625px); }
-  .ab-cols .ab-tags, .ab .social-links { gap: calc(var(--ab-tag-fs) * 2 / 7); }
-  .ab-cols .ab-tag, .ab .social-link { font-size: var(--ab-tag-fs); padding: calc(var(--ab-tag-fs) * 2 / 7) calc(var(--ab-tag-fs) * 4 / 7); }
+@media (width >= 1500px) { /* .cs: the case study page's tags are About's tags, at the same size */
+  .ab, .cs { --ab-tag-fs: clamp(14px, calc(6.8125px + .479vw), 16.625px); }
+  .ab-cols .ab-tags, .ab .social-links, .cs .ab-tags { gap: calc(var(--ab-tag-fs) * 2 / 7); }
+  .ab-cols .ab-tag, .ab .social-link, .cs .ab-tag { font-size: var(--ab-tag-fs); padding: calc(var(--ab-tag-fs) * 2 / 7) calc(var(--ab-tag-fs) * 4 / 7); }
 }
 
 /* ---------- Case study page ---------- */
@@ -1100,7 +1100,7 @@ button.ab-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 
 .cs-head { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; align-items: start; }
 .cs-title { grid-column: 1 / 3; color: var(--ink); font-family: "Manufacturing Consent", "UnifrakturMaguntia", "Old English Text MT", serif; font-size: clamp(56px, 7vw, 104px); font-weight: 400; line-height: 80%; letter-spacing: -2px; text-wrap: balance; overflow-wrap: anywhere; }
-.cs-chips { grid-column: 1 / 3; display: flex; flex-wrap: wrap; gap: 4px; }
+.cs-chips { grid-column: 1 / 3; } /* About's tags (.ab-tags) */
 .cs-intro { grid-column: 1 / 3; display: flex; flex-direction: column; gap: 16px; max-width: 65ch; }
 .cs-lead, .cs-desc { font-size: var(--cs-fs); line-height: 140%; white-space: pre-line; }
 .cs-lead { color: var(--ink); }
@@ -1108,6 +1108,7 @@ button.ab-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 .cs-facts { grid-column: 3 / 5; grid-row: 1 / span 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; }
 .cs-fact { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .cs-fact .lg-text, .cs-fact .body-text { font-size: var(--cs-fs); }
+.cs-fact--tools { grid-column: 1 / -1; } /* the tags get the facts' full width and wrap there */
 
 .cs-figure { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .cs-figure.is-inset { align-self: center; width: min(100%, 50%); }
@@ -2781,15 +2782,20 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   }
   function caseHTML(p, low) {
     const cs = p.cs, cover = p.media[0]?.file;
-    const facts = [['Year', p.year], ['Client', cs.client], ['Role', cs.role], ['Type', cs.type], ['Tools', cs.tools]].filter(([, v]) => v);
-    const chips = p.chips?.length ? p.chips : shownCats(p.cats);
+    const facts = [['Year', p.year], ['Client', cs.client], ['Role', cs.role], ['Type', cs.type]].filter(([, v]) => v);
+    const tools = Array.isArray(cs.tools) ? cs.tools : String(cs.tools || '').split(/[,;\n]/).map(t => t.trim()).filter(Boolean);
+    // Each category followed by its own subcategories: Case studies, Sports, Hockey.
+    const cats = (p.cats || []).flatMap(c => [c, ...(p.subs || []).filter(s => s.startsWith(`${c}/`)).map(s => s.slice(c.length + 1))]);
+    const chips = cats.length ? cats : p.chips || [];
+    // Category tags and tools use About's tags (.ab-tags / .ab-tag): same look, hover and press.
+    const tags = (list, cls = '') => `<div class="ab-tags${cls}">${list.map(t => `<span class="ab-tag">${esc(t)}</span>`).join('')}</div>`;
     return [
       cover ? `<figure class="cs-figure cs-cover">${csBox(cover, cover.v ? csLoop(cover, CS_FULL, p.name) : csImg(cover, CS_FULL, p.name, { eager: true, low }), ' cs-cover-media')}</figure>` : '',
       `<header class="cs-head">`,
       `<h1 class="cs-title" id="cs-title">${esc(p.name)}</h1>`,
-      chips.length ? `<div class="cs-chips">${chips.map(c => `<span class="wm-info-category">${esc(c)}</span>`).join('')}</div>` : '',
+      chips.length ? tags(chips, ' cs-chips') : '',
       cs.intro || p.desc ? `<div class="cs-intro">${cs.intro ? `<p class="cs-lead">${esc(cs.intro)}</p>` : ''}${p.desc ? `<p class="cs-desc">${esc(p.desc)}</p>` : ''}</div>` : '',
-      facts.length ? `<dl class="cs-facts">${facts.map(([k, v]) => `<div class="cs-fact"><dt class="lg-text">${k}</dt><dd class="body-text">${esc(String(v))}</dd></div>`).join('')}</dl>` : '',
+      facts.length || tools.length ? `<dl class="cs-facts">${facts.map(([k, v]) => `<div class="cs-fact"><dt class="lg-text">${k}</dt><dd class="body-text">${esc(String(v))}</dd></div>`).join('')}${tools.length ? `<div class="cs-fact cs-fact--tools"><dt class="lg-text">Tools</dt><dd>${tags(tools)}</dd></div>` : ''}</dl>` : '',
       `</header>`,
       ...cs.blocks.map(b => csBlock(b, p)),
       caseEndHTML(p),

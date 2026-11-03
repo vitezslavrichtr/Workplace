@@ -391,11 +391,18 @@ previous / next skips case study pages.
   card's image sits under it, so it never shows an empty frame, and the card grows into it
   (view transition `cs-cover`, .82s expo; a plain FLIP in invert mode).
 - **Header:** four columns (two below 1180px). Title in the wordmark's face (Manufacturing
-  Consent, `clamp(56px, 7vw, 104px)`, line height 80%, −2px) over the project's chips (the
-  viewer's `.wm-info-category`, e.g. Case studies / Esports / Counter Strike 2), then the intro
-  (ink) and the description (body grey) at About's text curve `--cs-fs` (16 → 19px), 65ch. Facts
-  (Year, Client, Role, Type, Tools; empty ones left out) in columns 3–4 as `lg-text` / `body-text`
-  pairs; a row of four below 1180px, two columns at ≤799px.
+  Consent, `clamp(56px, 7vw, 104px)`, line height 80%, −2px) over the category tags, then the
+  intro (ink) and the description (body grey) at About's text curve `--cs-fs` (16 → 19px), 65ch.
+  Facts (Year, Client, Role, Type; empty ones left out) in columns 3–4 as `lg-text` /
+  `body-text` pairs; a row of four below 1180px, two columns at ≤799px. Tools below them, across
+  the facts' full width.
+- **Tags:** the category tags and the tools are About's tags (`.ab-tags` / `.ab-tag`, section 17):
+  the same look, the mouse hover (#333, white text, .16 s), the press feedback on touch, and from
+  1500px the same growing size (`--ab-tag-fs`). They wrap onto more rows when narrow. Category
+  tags come from the project's categories, each followed by its own subcategories (Case
+  studies, Sports, Hockey); tools are the admin's comma-separated Tools, one tag each. About's
+  1180–1499px squeeze (3px gap, 7px padding) belongs to its narrow Tools column and is not used
+  here.
 - **Visuals:** cards like the grid's (radius 24, 1px edge), at their own shape. *Full width* or
   *inset* (half the column, centred; full width at ≤799px). Captions: Inter 14px, body
   grey, 12px under. Gallery: rows of 2 or 3 sharing one height (widths follow the images'

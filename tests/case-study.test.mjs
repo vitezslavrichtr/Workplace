@@ -1,10 +1,11 @@
 // Case study page. A project marked "Case study" that has page content opens on its own page
 // (#case/<slug>) instead of the viewer: the cover, title, chips and facts, then the admin's
-// blocks in the admin's order, and the previous / next case study. Every other project keeps
-// the viewer, and the viewer never steps onto a case study page.
+// blocks in the admin's order, and the previous / next case study. Its category tags and tools
+// are About's tags. Every other project keeps the viewer, and the viewer never steps onto a case
+// study page.
 //
-// It checks the fixture build with three case studies (the fixture's one plus two copies, so
-// previous / next have somewhere to go), on desktop and phone, and the placeholder demo, whose
+// It checks the fixture build with three case studies (the fixture's one plus two copies with
+// other categories and tools, so previous / next have somewhere to go), on desktop and phone, and the placeholder demo, whose
 // case studies have no page content and so keep the viewer.
 //
 // Run: npm test   (uses the Playwright Chromium that `npm install` provides)
@@ -24,8 +25,16 @@ const CONTENT = JSON.parse(built.match(/id="site-content">(.*?)<\/script>/s)[1])
 const GMG = CONTENT.projects.find(p => p.kind === 'caseStudy');
 fs.writeFileSync(path.join(dir, 'fx/three.html'), built.replace(/(id="site-content">)(.*?)(<\/script>)/s, (_, a, json, b) => {
   const c = JSON.parse(json);
-  const copy = (title, slug, date) => ({ ...structuredClone(GMG), id: `${GMG.id}-${slug}`, slug, title, date, year: +date.slice(0, 4) });
-  c.projects.push(copy('SINNERS — CS2 Major Campaign', 'sinners-cs2-major', '2025-03-01'), copy('Prague Lions — Club Rebrand', 'prague-lions-rebrand', '2024-08-01'));
+  // Copies with their own categories and tools: one category, and two with several subcategories.
+  const copy = (title, slug, date, cats, subs, tools) => {
+    const p = { ...structuredClone(GMG), id: `${GMG.id}-${slug}`, slug, title, date, year: +date.slice(0, 4), cats, subs };
+    p.cs.tools = tools;
+    return p;
+  };
+  c.projects.push(
+    copy('SINNERS — CS2 Major Campaign', 'sinners-cs2-major', '2025-03-01', ['Case studies', 'Esports'], ['Esports/Counter Strike 2'], ['Photoshop', 'Illustrator', 'After Effects', 'Premiere Pro', 'Figma', 'Blender', 'AI Tools']),
+    copy('Prague Lions — Club Rebrand', 'prague-lions-rebrand', '2024-08-01', ['Case studies', 'Sports', 'Posters'], ['Sports/Hockey', 'Sports/Football'], []),
+  );
   c.projects.sort((x, y) => y.date.localeCompare(x.date)).forEach((p, i) => { p.latest = i; });
   return a + JSON.stringify(c).replace(/</g, '\\u003c') + b;
 }));
@@ -81,7 +90,8 @@ try {
       const imgs = [...pg.querySelectorAll('img.media-file:not([aria-hidden])')];
       return {
         order: [...pg.children].map(kind),
-        chips: [...pg.querySelectorAll('.cs-chips .wm-info-category')].map(c => c.textContent),
+        chips: [...pg.querySelectorAll('.cs-chips.ab-tags > .ab-tag')].map(c => c.textContent),
+        tools: [...pg.querySelectorAll('.cs-fact--tools .ab-tags > .ab-tag')].map(c => c.textContent),
         facts: [...pg.querySelectorAll('.cs-facts dt')].map(x => x.textContent),
         lead: pg.querySelector('.cs-lead')?.textContent || '',
         caps: [...pg.querySelectorAll('.cs-figure > .cs-cap')].map(c => c.textContent),
@@ -96,7 +106,8 @@ try {
     });
     const want = ['cover', 'head', ...GMG.cs.blocks.map(b => b.t), 'end'];
     check(JSON.stringify(d.order) === JSON.stringify(want), `blocks appear in the admin's order (${d.order.join(', ')})`);
-    check(JSON.stringify(d.chips) === JSON.stringify(GMG.chips), `the project's chips (${d.chips.join(' / ')})`);
+    check(JSON.stringify(d.chips) === JSON.stringify(['Case studies', 'Sports', 'Hockey']), `category tags from its categories: ${d.chips.join(' → ')}`);
+    check(JSON.stringify(GMG.cs.tools) === JSON.stringify(['Photoshop', 'Illustrator', 'After Effects']) && JSON.stringify(d.tools) === JSON.stringify(GMG.cs.tools), `tools typed with commas become one tag each (${d.tools.join(', ')})`);
     check(JSON.stringify(d.facts) === JSON.stringify(['Year', 'Client', 'Role', 'Type', 'Tools']), `facts: ${d.facts.join(', ')}`);
     check(d.lead === GMG.cs.intro, 'the intro under the title');
     const caps = GMG.cs.blocks.filter(b => b.caption).map(b => b.caption);
@@ -122,6 +133,22 @@ try {
     const top = await page.evaluate(() => document.getElementById('case-view').scrollTop);
     check(s.open && s.h1 === 'SINNERS — CS2 Major Campaign' && s.hash === '#case/sinners-cs2-major' && top === 0, 'Next opens the next case study at its top');
     check(await page.evaluate(() => !document.querySelector('#cs-page .cs-video.is-started')), 'the next page starts fresh');
+    const sin = await page.evaluate(() => ({
+      chips: [...document.querySelectorAll('#cs-page .cs-chips .ab-tag')].map(t => t.textContent),
+      tools: [...document.querySelectorAll('#cs-page .cs-fact--tools .ab-tag')].map(t => t.textContent),
+      span: (() => { const f = document.querySelector('#cs-page .cs-facts'), t = document.querySelector('#cs-page .cs-fact--tools'); return Math.round(t.getBoundingClientRect().width) === Math.round(f.getBoundingClientRect().width); })(),
+    }));
+    check(JSON.stringify(sin.chips) === JSON.stringify(['Case studies', 'Esports', 'Counter Strike 2']), `another case study, its own tags: ${sin.chips.join(' → ')}`);
+    check(sin.tools.length === 7 && sin.span, `seven tools, across the facts' full width (${sin.tools.join(', ')})`);
+    // Hover: About's dark fill and white text.
+    await page.evaluate(() => document.querySelector('#cs-page .cs-fact--tools .ab-tag').scrollIntoView({ block: 'center' }));
+    for (const sel of ['.cs-fact--tools .ab-tag', '.cs-chips .ab-tag']) {
+      await page.hover(`#cs-page ${sel} >> nth=1`);
+      await page.waitForTimeout(300);
+      const h = await page.evaluate(q => { const c = getComputedStyle(document.querySelectorAll(`#cs-page ${q}`)[1]); return [c.backgroundColor, c.color]; }, sel);
+      check(h[0] === 'rgb(51, 51, 51)' && h[1] === 'rgb(255, 255, 255)', `${sel.startsWith('.cs-chips') ? 'category tags' : 'tools'}: About's hover (${h.join(', ')})`);
+    }
+    await page.mouse.move(2, 400);
 
     // Back (browser) leaves the page where it was opened, in one step.
     await page.goBack();
@@ -158,6 +185,8 @@ try {
     await openCard(page, normal.title);
     s = await state(page);
     check(s.viewer && !s.open, `a normal project ("${normal.title}") opens the viewer`);
+    const vchips = await page.evaluate(() => ({ chips: document.querySelectorAll('#work-modal .wm-info-categories .wm-info-category').length, tags: document.querySelectorAll('#work-modal .ab-tag').length }));
+    check(vchips.chips > 0 && !vchips.tags, `the viewer keeps its own chips (${vchips.chips})`);
     const seen = new Set();
     for (let i = 0; i < 30; i++) {
       seen.add(await page.evaluate(() => document.getElementById('wm-title').textContent));
@@ -178,6 +207,9 @@ try {
     const { ctx, page, errors } = await load('fx/three.html', '#case/prague-lions-rebrand');
     let s = await state(page);
     check(s.open && s.h1 === 'Prague Lions — Club Rebrand' && s.design, 'a #case/ link opens that case study, with Design behind it');
+    const pl = await page.evaluate(() => ({ chips: [...document.querySelectorAll('#cs-page .cs-chips .ab-tag')].map(t => t.textContent), facts: [...document.querySelectorAll('#cs-page .cs-facts dt')].map(t => t.textContent) }));
+    check(JSON.stringify(pl.chips) === JSON.stringify(['Case studies', 'Sports', 'Hockey', 'Football', 'Posters']), `each category followed by its subcategories: ${pl.chips.join(' → ')}`);
+    check(!pl.facts.includes('Tools'), `no tools: no Tools row (${pl.facts.join(', ')})`);
     await page.click('#cs-close');
     await page.waitForTimeout(600);
     s = await state(page);
@@ -270,6 +302,33 @@ try {
       check(await noOverflow(page), `${w}px: no sideways scrolling`);
     }
     check(!errors.length, `phone: no page errors ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+
+  /* ---------- Category tags and tools look exactly like About's tags ---------- */
+  for (const [name, opts, aboutTag] of [['phone', { ...devices['iPhone 13'] }, '.ab-colophon .ab-tag'], ['1920px', { viewport: { width: 1920, height: 1080 } }, '.ab-content--tools .ab-tag']]) {
+    const { ctx, page, errors } = await load('fx/three.html', '#about', opts);
+    const look = sel => page.evaluate(q => { const e = document.querySelector(q), c = getComputedStyle(e); return [c.fontFamily, c.fontSize, c.fontWeight, c.padding, c.borderRadius, c.backgroundColor, c.color, Math.round(e.getBoundingClientRect().height * 10) / 10, getComputedStyle(e.parentElement).gap].join(' | '); }, sel);
+    const about = await look(aboutTag);
+    await page.evaluate(() => { location.hash = '#case/sinners-cs2-major'; });
+    await page.waitForTimeout(900);
+    const tool = await look('#cs-page .cs-fact--tools .ab-tag'), chip = await look('#cs-page .cs-chips .ab-tag');
+    check(tool === about && chip === about, `${name}: category tags and tools match About's tags (${about})`);
+    if (name === 'phone') {
+      const pressed = await page.evaluate(() => {
+        const t = document.querySelector('#cs-page .cs-fact--tools .ab-tag');
+        t.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', pointerId: 7, bubbles: true }));
+        const c = getComputedStyle(t), r = [t.classList.contains('is-pressed'), c.backgroundColor];
+        dispatchEvent(new PointerEvent('pointerup', { pointerType: 'touch', pointerId: 7 }));
+        return r;
+      });
+      check(pressed[0] && pressed[1] === 'rgb(51, 51, 51)', `phone: a tag shows About's press feedback (${pressed[1]})`);
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.waitForTimeout(200);
+      const wrap = await page.evaluate(() => new Set([...document.querySelectorAll('#cs-page .cs-fact--tools .ab-tag')].map(t => Math.round(t.getBoundingClientRect().top))).size);
+      check(wrap >= 3 && await noOverflow(page), `320px: seven tools wrap onto ${wrap} rows, no sideways scrolling`);
+    }
+    check(!errors.length, `${name} tags: no page errors ${errors.join(' | ')}`);
     await ctx.close();
   }
 

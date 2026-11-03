@@ -86,7 +86,7 @@ export const project = {
     { name: 'client', title: 'Client', type: 'string', group: 'story', hidden: (ctx) => !isCS(ctx) },
     { name: 'role', title: 'Role', type: 'string', group: 'story', hidden: (ctx) => !isCS(ctx) },
     { name: 'projectType', title: 'Project type', type: 'string', group: 'story', hidden: (ctx) => !isCS(ctx), description: 'For example: Season identity, Broadcast package.' },
-    { name: 'tools', title: 'Tools', type: 'string', group: 'story', hidden: (ctx) => !isCS(ctx) },
+    { name: 'tools', title: 'Tools', type: 'string', group: 'story', hidden: (ctx) => !isCS(ctx), description: 'Separate with commas, e.g. Photoshop, Illustrator, After Effects. Each tool becomes a tag.' },
     {
       name: 'content', title: 'Page content', type: 'array', group: 'story', hidden: (ctx) => !isCS(ctx),
       description: 'Add blocks with the + button, drag them by the handle to reorder.',

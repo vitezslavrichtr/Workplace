@@ -45,12 +45,14 @@ them, and at the end the previous and next case study and a way back to Design.
 
 1. **Case studies** → **+**.
 2. Drop the **Cover**, add the **Title**, **Date**, **Category**, **Subcategory** and **Tags**.
-   Case studies appear under "Case studies" automatically, and their page shows the chips,
+   Case studies appear under "Case studies" automatically, and their page shows them as tags,
    e.g. *Case studies · Esports · Counter Strike 2*.
 3. **Description** (optional): a short line under the intro.
 4. **Case study page** tab: **Intro** (the opening paragraph under the title), **Client**,
    **Role**, **Project type** (e.g. *Season identity*) and **Tools**. Anything left empty is
-   simply not shown.
+   simply not shown. Separate tools with commas (*Photoshop, Illustrator, After Effects*): each
+   one becomes a tag, like the Tools on the About page. The category tags under the title come
+   from **Category** and **Subcategory** by themselves.
 5. **Page content** → **+ Add item** → choose a block:
    - **Image**: **Full width** or **Inset** (half the width, centred), optional caption.
    - **Gallery**: 2 or 3 columns; drop several images at once. The images in a row share one

@@ -106,7 +106,7 @@ export function normalize(docs, { media, adminOrigins = [] } = {}) {
       const cover = file(p.cover, `${where} cover`);
       if (!cover) errors.push(`${where}: add a cover image.`);
       const blocks = (p.content || []).map((b, i) => block(b, `${where} block ${i + 1}`)).filter(Boolean);
-      cs = { intro: p.intro || '', client: p.client || '', role: p.role || '', type: p.projectType || '', tools: p.tools || '', blocks };
+      cs = { intro: p.intro || '', client: p.client || '', role: p.role || '', type: p.projectType || '', tools: toolList(p.tools), blocks };
       // The site shows case studies on their own page from \`cs\`; \`media\` still lists the cover (the
       // Design card) and every visual in it, hidden from the grid.
       mediaFiles = [cover, ...blocks.flatMap(b => b.media || [])].filter(Boolean).map((f, i) => withGrid(f, i === 0));
@@ -169,6 +169,12 @@ export function normalize(docs, { media, adminOrigins = [] } = {}) {
     content: { v: 1, media, adminOrigins, categories, projects, archive },
     errors, warnings, pending: [...pending],
   };
+}
+
+// Case-study tools: typed as one line ("Photoshop, Illustrator, After Effects") → one tag each.
+function toolList(value) {
+  const list = Array.isArray(value) ? value : String(value || '').split(/[,;\n]/);
+  return [...new Set(list.map(t => String(t).trim()).filter(Boolean))];
 }
 
 // Case-study text: Portable Text paragraphs → [{ style, spans: [{ text, marks }] }], kept simple.
