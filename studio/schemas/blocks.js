@@ -10,14 +10,16 @@ import { SparklesIcon } from '@sanity/icons/Sparkles';
 // Case-study page blocks. Each is one card in the "Page content" list: add with +, drag to
 // reorder, duplicate or remove from its menu.
 const crisp = { name: 'crisp', title: 'Crisp', type: 'boolean', initialValue: false, description: 'Gentler compression for fine type and sharp edges.' };
+const width = (initialValue) => ({ name: 'width', title: 'Width', type: 'string', initialValue, options: { list: [{ title: 'Full width', value: 'full' }, { title: 'Inset', value: 'inset' }], layout: 'radio', direction: 'horizontal' } });
+const caption = { name: 'caption', title: 'Caption (optional)', type: 'string' };
 
 export const caseStudyBlocks = [
   {
     name: 'csImage', title: 'Image', type: 'object', icon: ImageIcon,
     fields: [
       { name: 'image', title: 'Image', type: 'image', fields: [crisp], validation: (r) => r.required() },
-      { name: 'width', title: 'Width', type: 'string', initialValue: 'full', options: { list: [{ title: 'Full width', value: 'full' }, { title: 'Inset', value: 'inset' }], layout: 'radio', direction: 'horizontal' } },
-      { name: 'caption', title: 'Caption (optional)', type: 'string' },
+      width('full'),
+      caption,
     ],
     preview: { select: { media: 'image', caption: 'caption', width: 'width' }, prepare: ({ media, caption, width }) => ({ title: 'Image', subtitle: [width === 'inset' ? 'Inset' : 'Full width', caption].filter(Boolean).join(' · '), media }) },
   },
@@ -25,7 +27,8 @@ export const caseStudyBlocks = [
     name: 'csGallery', title: 'Gallery', type: 'object', icon: ImagesIcon,
     fields: [
       { name: 'images', title: 'Images', type: 'array', of: [{ type: 'image', fields: [crisp] }], options: { layout: 'grid' }, description: 'Drop several images at once; drag to reorder.', validation: (r) => r.min(2).error('A gallery needs at least 2 images.') },
-      { name: 'columns', title: 'Columns', type: 'number', initialValue: 2, options: { list: [2, 3], layout: 'radio', direction: 'horizontal' } },
+      { name: 'columns', title: 'Columns', type: 'number', initialValue: 2, options: { list: [2, 3], layout: 'radio', direction: 'horizontal' }, description: 'Images in a row share one height, so nothing is cropped. 2 columns also suit before / after.' },
+      caption,
     ],
     preview: { select: { i0: 'images.0', images: 'images', columns: 'columns' }, prepare: ({ i0, images, columns }) => ({ title: 'Gallery', subtitle: `${(images || []).length} images · ${columns || 2} columns`, media: i0 }) },
   },
@@ -35,6 +38,8 @@ export const caseStudyBlocks = [
     fields: [
       { name: 'animation', title: 'GIF', type: 'image', options: { accept: 'image/gif,image/webp,image/png' } },
       { name: 'video', title: '…or an MP4 loop', type: 'file', options: { accept: 'video/mp4,video/webm' } },
+      width('inset'),
+      caption,
     ],
     validation: (r) => r.custom((v) => (v?.animation?.asset || v?.video?.asset ? true : 'Add a GIF or an MP4.')),
     preview: { select: { media: 'animation', video: 'video.asset.originalFilename' }, prepare: ({ media, video }) => ({ title: 'Animation', subtitle: video || (media ? 'GIF' : 'Empty'), media: media || SparklesIcon }) },
@@ -45,6 +50,8 @@ export const caseStudyBlocks = [
     fields: [
       { name: 'file', title: 'Video file (MP4)', type: 'file', options: { accept: 'video/mp4,video/webm' }, validation: (r) => r.required() },
       { name: 'poster', title: 'Cover frame (optional)', type: 'image', description: 'Leave empty to use the first frame.' },
+      width('full'),
+      caption,
     ],
     preview: { select: { name: 'file.asset.originalFilename', media: 'poster' }, prepare: ({ name, media }) => ({ title: 'Video', subtitle: name, media: media || PlayIcon }) },
   },

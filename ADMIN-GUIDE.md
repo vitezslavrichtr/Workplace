@@ -39,24 +39,39 @@ Archive**.
 
 ## Create a case study
 
+A case study opens on its own page on the website, not in the viewer: the cover large at the
+top, then the title, chips, intro and facts, then your blocks in exactly the order you arrange
+them, and at the end the previous and next case study and a way back to Design.
+
 1. **Case studies** → **+**.
 2. Drop the **Cover**, add the **Title**, **Date**, **Category**, **Subcategory** and **Tags**.
-   Case studies appear under "Case studies" automatically.
-3. **Case study page** tab: **Intro**, **Client**, **Role**, **Tools**.
-4. **Page content** → **+ Add item** → choose a block:
-   - **Image**: full width or inset, optional caption.
-   - **Gallery**: 2 or 3 columns; drop several images at once.
-   - **Animation / GIF**: a GIF or an MP4 loop, plays silently.
-   - **Video**: with sound and controls.
-   - **Text**, **Heading**, **Quote**, **Divider**.
-5. Drag blocks by their handle to reorder. The ⋯ menu on a block duplicates or removes it.
-6. **Preview** tab: see it in the real site before publishing.
-7. **Publish**.
+   Case studies appear under "Case studies" automatically, and their page shows the chips,
+   e.g. *Case studies · Esports · Counter Strike 2*.
+3. **Description** (optional): a short line under the intro.
+4. **Case study page** tab: **Intro** (the opening paragraph under the title), **Client**,
+   **Role**, **Project type** (e.g. *Season identity*) and **Tools**. Anything left empty is
+   simply not shown.
+5. **Page content** → **+ Add item** → choose a block:
+   - **Image**: **Full width** or **Inset** (half the width, centred), optional caption.
+   - **Gallery**: 2 or 3 columns; drop several images at once. The images in a row share one
+     height, so nothing is cropped. 2 columns also suit a before / after. Optional caption.
+   - **Animation / GIF**: a GIF or an MP4 loop. Plays silently while it is on screen. Inset or
+     full width, optional caption.
+   - **Video**: with sound; it starts when the play button is pressed, then has controls.
+     Optional cover frame and caption.
+   - **Text** (with bold and italic), **Heading**, **Quote** (with who said it), **Divider**.
+6. Drag blocks by their handle to reorder: the page follows this order exactly. The ⋯ menu on
+   a block duplicates or removes it.
+7. **Preview** tab: the real case study page, updating as you type.
+8. **Publish**.
+
+Each case study has its own web address to share: *chilldesign.net/#case/* followed by its
+**Web address** (in the **More** tab), e.g. *chilldesign.net/#case/gmg-hockey-season-identity*.
 
 ## Preview
 
-Every project has a **Preview** tab next to the form. It shows your unpublished changes in the
-real viewer, updating as you type.
+Every project has a **Preview** tab next to the form. It shows your unpublished changes on the
+real site, updating as you type: a Design project in the viewer, a case study on its own page.
 
 ## Change, reorder, duplicate, delete
 
