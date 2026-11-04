@@ -55,7 +55,11 @@ them, and at the end the previous and next case study and a way back to Design.
    from **Category** and **Subcategory** by themselves.
 5. **Page content** → **+ Add item** → choose a block:
    - **Image**: **Full width** or **Inset** (half the width, centred), optional caption.
-   - **Gallery**: 2 or 3 columns; drop several images at once. The images in a row share one
+   - **Gallery**: images, GIFs and MP4 videos together, in 2 or 3 columns. Drop several files
+     at once, in any mix: each lands in the right place by itself, nothing to set. GIFs and
+     videos show a moving thumbnail labelled **GIF** or **Video**. To reorder, hover a tile and
+     drag it by the handle in its top-right corner. On the site GIFs play exactly as uploaded,
+     and videos play silently on a loop while they're on screen. Items in a row share one
      height, so nothing is cropped. 2 columns also suit a before / after. Optional caption.
    - **Animation / GIF**: a GIF or an MP4 loop. Plays silently while it is on screen. Inset or
      full width, optional caption.
@@ -112,7 +116,8 @@ Tags are only for you: organising and finding work in the admin.
 
 - **Upload finished exports** (PNG, JPG, GIF, MP4), not PSD or AI. Your originals are kept
   untouched; the site makes the web sizes itself and never enlarges or crops them.
-- **GIFs** are turned into small, smooth video loops automatically when you publish.
+- **GIFs** are turned into small, smooth video loops automatically when you publish, except
+  in a case study **Gallery**, where the GIF itself is shown, untouched.
 - **Videos**: MP4 (H.264) exported from Premiere or After Effects works best.
 - **If a publish can't go live** (e.g. a project without images), the website stays as it
   was and Cloudflare emails you what to fix.

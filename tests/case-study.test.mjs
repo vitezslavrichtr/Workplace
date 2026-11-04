@@ -99,7 +99,7 @@ try {
         inset: [...pg.querySelectorAll('.cs-figure.is-inset')].map(f => Math.round(box(f).width / inner * 100)),
         rows: [...pg.querySelectorAll('.cs-row')].map(r => [...r.querySelectorAll('.cs-media')].map(m => Math.round(box(m).height))),
         cover: (() => { const i = pg.querySelector('.cs-cover img.media-file:not([aria-hidden])'); return !!i && i.getAttribute('fetchpriority') === 'high' && i.loading !== 'lazy' && /\b1920w\b/.test(i.srcset); })(),
-        lazy: imgs.slice(1).every(i => i.loading === 'lazy' && i.srcset && i.getAttribute('width') && i.getAttribute('height')),
+        lazy: imgs.slice(1).every(i => i.loading === 'lazy' && (i.srcset || /\.gif$/.test(i.getAttribute('src'))) && i.getAttribute('width') && i.getAttribute('height')), // a gallery GIF is its original file
         shape: [...pg.querySelectorAll('.cs-media')].every(m => { const r = box(m); const a = parseFloat(m.style.getPropertyValue('--a')); return Math.abs(r.width / r.height - a) < .02; }),
         h2: [...pg.querySelectorAll('h2.cs-heading')].length,
       };

@@ -1118,11 +1118,17 @@ button.ab-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 .cs-gallery { display: flex; flex-direction: column; gap: var(--cs-g); }
 .cs-row { display: flex; align-items: flex-start; gap: var(--cs-g); }
 .cs-row > * { flex: var(--a) 1 0; min-width: 0; }
+.cs-row > .cs-media { box-sizing: content-box; } /* the shape applies inside the 1px edge, so mixed shapes keep exactly one height */
 /* Video: the cover frame with the viewer's round button; sound and controls once it plays. */
 .cs-video { cursor: pointer; background: var(--marker); }
 .cs-video .cs-play { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .cs-video.is-started { cursor: auto; }
 .cs-video.is-started .cs-play { display: none; }
+/* Gallery video: a silent loop like the gallery's images. The round button appears only when it
+   can't start by itself (reduced motion, or the browser refused to autoplay); a tap plays it. */
+.cs-gvideo .cs-play { position: absolute; z-index: 1; left: 50%; top: 50%; display: none; transform: translate(-50%, -50%); }
+.cs-gvideo.is-blocked:not(.is-started) .cs-play { display: flex; }
+@media (prefers-reduced-motion: reduce) { .cs-gvideo:not(.is-started) .cs-play { display: flex; } }
 
 .cs-text { display: flex; flex-direction: column; gap: 12px; max-width: 65ch; }
 .cs-text p { color: var(--ink); font-size: var(--cs-fs); line-height: 140%; }
@@ -2121,7 +2127,8 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   function syncVideo(v) {
     const root = document.documentElement.classList;
     const run = v.dataset.want && !root.contains('is-page-hidden') && !(v.closest('.work-grid') && root.contains('is-viewer-open')) && !(root.contains('is-case-open') && !v.closest('.case-view'));
-    if (run) v.play().catch(() => {}); else v.pause();
+    // A gallery video the browser won't autoplay shows its play button until it does play.
+    if (run) v.play().then(() => v.closest('.cs-gvideo')?.classList.remove('is-blocked'), err => { if (err?.name === 'NotAllowedError') v.closest('.cs-gvideo')?.classList.add('is-blocked'); }); else v.pause();
   }
   const syncVideos = () => document.querySelectorAll('video:not(.cs-sound)').forEach(syncVideo);
 
@@ -2731,6 +2738,20 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   function csFigure(inner, { inset = false, caption = '', cls = '' } = {}) {
     return `<figure class="cs-figure${inset ? ' is-inset' : ''}${cls}">${inner}${caption ? `<figcaption class="cs-cap">${esc(caption)}</figcaption>` : ''}</figure>`;
   }
+  // Gallery GIF: the original file, untouched (no resizing or format change), so every frame
+  // plays; the browser loads it as it nears the screen.
+  const csGif = (f, alt) => `<img class="media-file" src="${assetPath('images', `${f.i}-${f.w}x${f.h}.${f.x}`)}" alt="${esc(alt)}" width="${f.w}" height="${f.h}" loading="lazy" decoding="async" draggable="false">`;
+  // Gallery video: muted, looping, inline. Nothing loads until it nears the screen (csArm puts
+  // in the address and the cover frame), and it plays only while on screen.
+  const csGalleryVideo = (f, alt, w) => `<video class="media-file" data-src="${videoURL(f)}"${f.p ? ` data-poster="${imgURL(f.p, w, 80)}"` : ''} width="${f.w}" height="${f.h}" muted loop playsinline preload="none" disablepictureinpicture aria-label="${esc(alt)}"></video><button class="arrow-button cs-play" type="button" aria-label="Play video">${CS_PLAY}</button>`;
+  function csArm(box) {
+    const v = box.querySelector('video[data-src]');
+    if (!v) return;
+    if (v.dataset.poster) v.poster = v.dataset.poster;
+    v.preload = v.poster ? 'none' : 'metadata'; // no cover frame yet: its first frame instead
+    v.src = v.dataset.src;
+    v.removeAttribute('data-src');
+  }
   function csGallery(b, p) {
     const cols = b.columns === 3 ? 3 : 2, rows = [];
     for (let i = 0; i < b.media.length; i += cols) rows.push(b.media.slice(i, i + cols));
@@ -2741,7 +2762,9 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
       const items = r.map(f => {
         const share = (f.w / f.h) / total;
         const sizes = `(max-width: 480px) calc(100vw - 32px), (max-width: 799px) calc(100vw - 64px), (max-width: 1440px) calc((100vw - 64px) * ${share.toFixed(3)}), ${Math.round(1376 * share)}px`;
-        return csBox(f, f.v ? csLoop(f, sizes, p.name) : csImg(f, sizes, b.caption || p.name), f.v ? ' cs-loop' : '');
+        const alt = b.caption || p.name;
+        if (f.v) return csBox(f, csGalleryVideo(f, alt, Math.min(1920, Math.max(960, Math.round(1376 * share * 2)))), ' cs-gvideo'); // cover frame: sharp at its width, and full width on phones
+        return csBox(f, f.x === 'gif' ? csGif(f, alt) : csImg(f, sizes, alt));
       }).join('');
       const fill = r.length < cols ? `<span class="cs-row-fill" style="--a:${((cols - r.length) * avg).toFixed(4)}"></span>` : '';
       return `<div class="cs-row">${items}${fill}</div>`;
@@ -2802,11 +2825,23 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     ].join('');
   }
 
-  let caseOpen = null, caseFrom = null, caseIO = null, caseSeq = 0, caseEnterTimer = 0;
+  let caseOpen = null, caseFrom = null, caseIO = null, caseNear = null, caseGIO = null, caseSeq = 0, caseEnterTimer = 0;
+  const caseStopObservers = () => { [caseIO, caseNear, caseGIO].forEach(o => o?.disconnect()); caseIO = caseNear = caseGIO = null; };
   function renderCase(p, low = '') {
-    caseIO?.disconnect();
-    caseIO = null;
+    caseStopObservers();
     casePage.innerHTML = caseHTML(p, low);
+    // Gallery videos: load a screen ahead, play only while on screen (with reduced motion, only
+    // once tapped), pause when scrolled away.
+    const gv = [...casePage.querySelectorAll('.cs-gvideo')];
+    if (gv.length && !('IntersectionObserver' in window)) gv.forEach(csArm);
+    else if (gv.length) {
+      caseNear = new IntersectionObserver((entries, io) => entries.forEach(e => { if (e.isIntersecting) { csArm(e.target); io.unobserve(e.target); } }), { root: caseView, rootMargin: '100% 0px' });
+      caseGIO = new IntersectionObserver(entries => entries.forEach(e => {
+        if (e.isIntersecting) csArm(e.target);
+        setPlaying(e.target, e.isIntersecting && (!REDUCED || e.target.classList.contains('is-started')));
+      }), { root: caseView, threshold: .2 });
+      gv.forEach(el => { caseNear.observe(el); caseGIO.observe(el); });
+    }
     if (REDUCED || !('IntersectionObserver' in window)) return; // loops stay on their first frame
     caseIO = new IntersectionObserver(entries => entries.forEach(e => setPlaying(e.target, e.isIntersecting)), { root: caseView, threshold: .2 });
     casePage.querySelectorAll('.cs-loop').forEach(el => caseIO.observe(el));
@@ -2866,8 +2901,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     caseOpen = null;
     document.title = SITE_TITLE;
     casePage.querySelectorAll('video').forEach(v => v.pause());
-    caseIO?.disconnect();
-    caseIO = null;
+    caseStopObservers();
     const from = caseFrom, seq = caseSeq;
     caseFrom = null;
     const finish = () => {
@@ -2911,6 +2945,16 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
         if (q) openCase(q, null, { history: 'replace' });
       } else if (view === 'design') closeCase();
       else { try { history.replaceState(null, '', '#design'); } catch (err) { /* sandboxed */ } hideCase(); goPrimary('design'); }
+      return;
+    }
+    // A gallery video that couldn't start by itself: the tap plays it (still silent, looping).
+    const gbox = e.target.closest('.cs-play') && e.target.closest('.cs-gvideo');
+    if (gbox) {
+      gbox.classList.add('is-started');
+      csArm(gbox);
+      const v = gbox.querySelector('video');
+      v.dataset.want = '1';
+      v.play().catch(() => {});
       return;
     }
     const box = e.target.closest('.cs-video:not(.is-started)');
