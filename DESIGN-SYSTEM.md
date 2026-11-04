@@ -429,8 +429,26 @@ previous / next skips case study pages.
   with Design behind it. Opening from the site adds one history entry, so Back, ×, Esc and
   "Back to Design" return to where it was opened (focus back on the card); previous / next
   replace the address instead of piling up history. An unknown slug shows nothing.
-- **Motion:** the page fades in (.45s) and its parts rise 32px (.8s expo); closing fades out in
-  .2s. Reduced motion: no animation, loops stay on their first frame.
+- **Motion:** the page fades in (.45s); closing fades out in .2s. Its content comes in the
+  Archive's way, with the cards' own `card-slide-in` (ease-out-expo, 1.5 s + .2 s per column,
+  .15 s then 60 ms apart within a burst), each block once, as it comes into view (one
+  IntersectionObserver, 40px inside the bottom edge):
+  - Opening: the cover first (or it grows out of the card that was clicked), then the header as
+    one group in reading order: title, tags, intro, each fact.
+  - Media (cover, images, GIFs, videos, gallery tiles) start larger and lower like Archive cards:
+    card-sized ones ×1.5 and 300px; wider ones less (a full-width image about ×1.1 and 180px) so
+    they never overshoot the screen. Gallery tiles fan out by column (120px apart) like the
+    cards; stacked on phones they rise straight up. Text, headings, quotes, dividers, captions
+    and the end links rise 64px.
+  - Scrolling back up, a block that hasn't come in yet comes down from above.
+  - A waiting block is only transparent, in its place: transform and opacity only, nothing in
+    the layout moves. Videos and GIFs play as before. The admin preview's live updates don't
+    replay it. Reduced motion: no animation, everything shown, loops stay on their first frame.
+- **Video shape:** a video shows in the shape it's watched in. Phones often save a portrait clip
+  as landscape plus a "turn 90°" flag: the build reads the flag (`videoDisplaySize`), and the
+  cover frame it takes from each video (turned the right way) decides the shape, so clips
+  processed earlier are right too. A gallery video the build hasn't read yet takes its shape
+  from the file as it loads, a screen ahead. The gallery layout itself is unchanged.
 - **Invert mode:** like the rest of the site; artwork (`.media-file`) keeps its own colours.
 - **Admin preview:** a case study draft shows on this page and updates in place, keeping the
   scroll position.

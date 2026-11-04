@@ -118,6 +118,8 @@ Tags are only for you: organising and finding work in the admin.
   untouched; the site makes the web sizes itself and never enlarges or crops them.
 - **GIFs** are turned into small, smooth video loops automatically when you publish, except
   in a case study **Gallery**, where the GIF itself is shown, untouched.
-- **Videos**: MP4 (H.264) exported from Premiere or After Effects works best.
+- **Videos**: MP4 (H.264) exported from Premiere or After Effects works best. Clips straight
+  from a phone are fine too: a portrait video (e.g. an Instagram Story) shows as portrait,
+  never cropped to landscape. Nothing to set.
 - **If a publish can't go live** (e.g. a project without images), the website stays as it
   was and Cloudflare emails you what to fix.

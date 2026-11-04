@@ -352,7 +352,7 @@ img, svg { display: block; }
 }
 .work-grid-card--static:active { transform: scale(.97); box-shadow: var(--shadow-rest); }
 @keyframes card-slide-in {
-  0% { opacity: 0; transform: translate(var(--card-x, 0), var(--card-y, 500px)) scale(1.5); }
+  0% { opacity: 0; transform: translate(var(--card-x, 0), var(--card-y, 500px)) scale(var(--card-s, 1.5)); }
   5% { opacity: 1; }
   100% { opacity: 1; transform: translate(0) scale(1); }
 }
@@ -1078,9 +1078,12 @@ button.ab-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
 .case-view { position: fixed; inset: 0; z-index: 100; overflow: hidden auto; overscroll-behavior: contain; background: var(--surface); }
 .case-view[hidden] { display: none; }
 .case-view--entering { animation: wm-bg-enter .45s var(--ease-out-expo) both; }
-.case-view--entering .cs > :not(.cs-cover) { animation: cs-rise .8s var(--ease-out-expo) both; }
+/* Entrance: the Archive cards' own card-slide-in (same curve, timing and stagger), once per block
+   as it comes into view (caseReveal). A block waits in place at opacity 0, so nothing in the
+   layout moves; the motion is transform and opacity only. */
+.cs-rv { opacity: 0; }
+.cs-rv--in { animation: card-slide-in var(--card-dur, 1.5s) var(--ease-out-expo) var(--card-delay, 0s) both; will-change: transform, opacity; }
 .case-view--exiting { pointer-events: none; animation: wm-exit .2s ease-in forwards; }
-@keyframes cs-rise { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
 .case-view .cs-close { position: fixed; }
 .cs {
   --cs-fs: clamp(16px, calc(10.07px + .436vw), 19px); /* About's large-screen text curve */
@@ -1240,13 +1243,14 @@ html.is-booting .site-loader { animation: site-loader-out .3s ease-out 4s forwar
 :root.is-page-hidden .site-loader .ruler-lines::before { animation-play-state: paused; }
 .site-loader.is-done .ruler-lines::before { animation: none; } /* nothing loops once it lifts */
 /* Grid entrances wait under the cover, so they play when the page is seen. */
-html.is-booting .work-grid-card--in { animation-play-state: paused; }
+html.is-booting .work-grid-card--in, html.is-booting .cs-rv--in { animation-play-state: paused; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
   .site-loader .ruler-lines::before { animation: none; }
   .site-loader.is-done { transition: none; }
   .work-grid-card, .work-grid-card--in, .work-grid-card--static { opacity: 1; transform: none; animation: none; transition: none; }
+  .cs-rv, .cs-rv--in { opacity: 1; animation: none; }
   .work-grid-card--static:hover, .work-grid-card--static:active { transform: none; }
   .nav-viewport[data-ready="true"][data-ease="true"] .active-container,
   .nav-item-marker, .active-menu-chevron > svg, .nav-item-active-chevron > svg { transition-duration: .01ms; }
@@ -2743,12 +2747,17 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   const csGif = (f, alt) => `<img class="media-file" src="${assetPath('images', `${f.i}-${f.w}x${f.h}.${f.x}`)}" alt="${esc(alt)}" width="${f.w}" height="${f.h}" loading="lazy" decoding="async" draggable="false">`;
   // Gallery video: muted, looping, inline. Nothing loads until it nears the screen (csArm puts
   // in the address and the cover frame), and it plays only while on screen.
-  const csGalleryVideo = (f, alt, w) => `<video class="media-file" data-src="${videoURL(f)}"${f.p ? ` data-poster="${imgURL(f.p, w, 80)}"` : ''} width="${f.w}" height="${f.h}" muted loop playsinline preload="none" disablepictureinpicture aria-label="${esc(alt)}"></video><button class="arrow-button cs-play" type="button" aria-label="Play video">${CS_PLAY}</button>`;
+  const csGalleryVideo = (f, alt, w) => `<video class="media-file" data-src="${videoURL(f)}"${f.p ? ` data-poster="${imgURL(f.p, w, 80)}"` : ''}${f.u ? ' data-u="1"' : ''} width="${f.w}" height="${f.h}" muted loop playsinline preload="none" disablepictureinpicture aria-label="${esc(alt)}"></video><button class="arrow-button cs-play" type="button" aria-label="Play video">${CS_PLAY}</button>`;
   function csArm(box) {
     const v = box.querySelector('video[data-src]');
     if (!v) return;
     if (v.dataset.poster) v.poster = v.dataset.poster;
     v.preload = v.poster ? 'none' : 'metadata'; // no cover frame yet: its first frame instead
+    // Size not known yet (published before the build could read it): take the file's own shape.
+    if (v.dataset.u) v.addEventListener('loadedmetadata', () => {
+      const a = v.videoWidth / v.videoHeight;
+      if (a && Math.abs(a - parseFloat(box.style.getPropertyValue('--a'))) > .01) box.style.setProperty('--a', a.toFixed(4));
+    }, { once: true });
     v.src = v.dataset.src;
     v.removeAttribute('data-src');
   }
@@ -2825,11 +2834,70 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     ].join('');
   }
 
-  let caseOpen = null, caseFrom = null, caseIO = null, caseNear = null, caseGIO = null, caseSeq = 0, caseEnterTimer = 0;
-  const caseStopObservers = () => { [caseIO, caseNear, caseGIO].forEach(o => o?.disconnect()); caseIO = caseNear = caseGIO = null; };
-  function renderCase(p, low = '') {
+  let caseOpen = null, caseFrom = null, caseIO = null, caseNear = null, caseGIO = null, caseRV = null, caseSeq = 0, caseEnterTimer = 0;
+  const caseStopObservers = () => { [caseIO, caseNear, caseGIO, caseRV].forEach(o => o?.disconnect()); caseIO = caseNear = caseGIO = caseRV = null; };
+  // Entrance, the Archive's way (observeCards): one observer, each block once as it comes into
+  // view, 60 ms apart within a burst, with the cards' own card-slide-in. The cover comes first
+  // (unless it is growing out of its card), then the title, tags, intro and each fact, then each
+  // block as you scroll; gallery tiles fan out by column like Archive cards. Media start larger
+  // and lower like the cards (less for wide media, so they never overshoot the screen); text only
+  // rises. Whatever comes in at the top while scrolling back up slides down instead.
+  const CS_REVEAL = '.cs-cover-media, .cs-title, .cs-chips, .cs-intro, .cs-fact, .cs > .cs-heading, .cs > .cs-text, .cs > .cs-quote, .cs > .cs-rule, .cs > .cs-figure > .cs-media, .cs-row > .cs-media, .cs > .cs-figure > .cs-cap, .cs-end';
+  function caseReveal({ coverMorph = false } = {}) {
+    if (REDUCED || !('IntersectionObserver' in window)) return;
+    const els = [...casePage.querySelectorAll(CS_REVEAL)].filter(el => !(coverMorph && el.classList.contains('cs-cover-media')));
+    els.forEach(el => el.classList.add('cs-rv'));
+    let batch = coverMorph ? 1 : 0, batchTimer = 0;
+    // The header comes in as one group, in reading order: title, tags, intro, then each fact.
+    const head = casePage.querySelector('.cs-head'), headEls = els.filter(el => head?.contains(el));
+    const reveal = (el, dir, io) => {
+      io.unobserve(el);
+      let x = 0, col = 0, y = 64, s = 1;
+      if (el.classList.contains('cs-media')) {
+        const row = el.parentElement;
+        if (row.classList.contains('cs-row') && getComputedStyle(row).flexDirection === 'row') {
+          const tiles = [...row.children].filter(c => c.classList.contains('cs-media'));
+          col = tiles.indexOf(el);
+          x = (col - (tiles.length - 1) / 2) * 120; // the Archive's column spread
+        }
+        const k = Math.min(1, 480 / (el.offsetWidth || 480)); // 1 for card-sized media
+        s = Math.min(1.5, 1 + .5 * k ** 1.5); // Archive cards: 1.5
+        y = 120 + 180 * k; // Archive cards: 300px
+      }
+      el.style.setProperty('--card-x', `${x}px`);
+      el.style.setProperty('--card-y', `${y * dir}px`);
+      el.style.setProperty('--card-s', s.toFixed(3));
+      el.style.setProperty('--card-dur', `${1.5 + col * .2 + (batch % 3) * .1}s`);
+      el.style.setProperty('--card-delay', `${.15 + batch * .06}s`);
+      batch++;
+      el.classList.replace('cs-rv', 'cs-rv--in');
+    };
+    let lastTop = null; // the first look after opening counts as coming from below
+    caseRV = new IntersectionObserver((entries, io) => {
+      // Scrolling back up (or a block reaching in at the top): it comes down from above.
+      const top = caseView.scrollTop, up = lastTop !== null && top < lastTop;
+      lastTop = top;
+      entries.forEach(e => {
+        if (!e.isIntersecting || !e.target.classList.contains('cs-rv')) return;
+        const dir = up || e.boundingClientRect.top < (e.rootBounds?.top ?? 0) ? -1 : 1;
+        (headEls.includes(e.target) ? headEls.filter(h => h.classList.contains('cs-rv')) : [e.target]).forEach(el => reveal(el, dir, io));
+      });
+      clearTimeout(batchTimer);
+      batchTimer = setTimeout(() => { batch = 0; }, 200);
+    }, { root: caseView, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(el => caseRV.observe(el));
+  }
+  // One listener for the page: a finished entrance leaves the block exactly as laid out.
+  casePage.addEventListener('animationend', e => {
+    if (e.animationName !== 'card-slide-in' || !e.target.classList.contains('cs-rv--in')) return;
+    e.target.classList.remove('cs-rv--in');
+    ['--card-x', '--card-y', '--card-s', '--card-dur', '--card-delay'].forEach(k => e.target.style.removeProperty(k));
+  });
+  // reveal: run the entrance (not for the admin preview's live updates).
+  function renderCase(p, low = '', { reveal = false, coverMorph = false } = {}) {
     caseStopObservers();
     casePage.innerHTML = caseHTML(p, low);
+    if (reveal) caseReveal({ coverMorph });
     // Gallery videos: load a screen ahead, play only while on screen (with reduced motion, only
     // once tapped), pause when scrolled away.
     const gv = [...casePage.querySelectorAll('.cs-gvideo')];
@@ -2853,7 +2921,10 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     if (!already) caseFrom = card || document.activeElement;
     caseOpen = p;
     const y = caseView.scrollTop;
-    renderCase(p, card?.querySelector('img.media-file')?.currentSrc || '');
+    // The card grows into the cover, as it grows into the viewer's image.
+    const media = !already && !REDUCED ? card?.querySelector('.grid-content') : null;
+    const morph = !!media && (isInverted() || !!document.startViewTransition);
+    renderCase(p, card?.querySelector('img.media-file')?.currentSrc || '', { reveal: !keepScroll, coverMorph: morph });
     document.title = `${p.name} — ${SITE_TITLE}`;
     const url = `#case/${encodeURIComponent(p.slug)}`;
     try {
@@ -2874,10 +2945,8 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
       clearTimeout(caseEnterTimer);
       caseEnterTimer = setTimeout(() => caseView.classList.remove('case-view--entering'), 900);
     };
-    // The card grows into the cover, as it grows into the viewer's image.
-    const media = card?.querySelector('.grid-content');
     const cover = () => casePage.querySelector('.cs-cover-media');
-    if (media && !REDUCED && isInverted()) {
+    if (morph && isInverted()) {
       const from = media.getBoundingClientRect();
       show();
       const el = cover(), to = el?.getBoundingClientRect();
@@ -2888,7 +2957,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
           { transformOrigin: '0 0', transform: 'none', borderRadius: `${r}px` },
         ], { duration: 820, easing: 'cubic-bezier(.16, 1, .3, 1)' });
       }
-    } else if (media && !REDUCED && document.startViewTransition) {
+    } else if (morph) {
       media.style.viewTransitionName = 'cs-cover';
       const t = document.startViewTransition(() => { media.style.viewTransitionName = ''; show(); const c = cover(); if (c) c.style.viewTransitionName = 'cs-cover'; });
       t.finished.finally(() => { const c = cover(); if (c) c.style.viewTransitionName = ''; });

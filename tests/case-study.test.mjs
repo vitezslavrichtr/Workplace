@@ -280,6 +280,7 @@ try {
   /* ---------- Phone and in-between widths ---------- */
   {
     const { ctx, page, errors } = await load('fx/three.html', `#case/${GMG.slug}`, { ...devices['iPhone 13'] });
+    await page.evaluate(() => document.getAnimations().forEach(a => a.finish())); // measured once the entrance has settled
     const p = await page.evaluate(() => {
       const pg = document.getElementById('cs-page'), w = el => Math.round(el.getBoundingClientRect().width);
       const facts = [...pg.querySelectorAll('.cs-fact')].map(f => Math.round(f.getBoundingClientRect().left));
