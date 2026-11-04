@@ -361,8 +361,8 @@ Both states are built from existing pieces; they add no tokens of their own.
   insensitive, e.g. "GMG Hockey — Matchday") becomes a button with the dropdown chevron that
   opens a strip of that work, newest first; the others stay plain rows.
 - **Selected work:** the three newest projects in the *Case studies* category, as square tiles
-  (radius 24) that open the viewer. On phones a sideways snap carousel. Hidden while there are
-  no case studies.
+  (radius 24) that open the case study page (section 18). On phones a sideways snap carousel.
+  Hidden while there are no case studies.
 - **Tools:** one row of the site's rounded category tags, no groups. Tags and contact chips take
   the round buttons' hover (#333 fill, white text, .16 s) with a mouse, and the press feedback on
   phones; size and position never change. **Education:** one quiet line.
@@ -371,3 +371,58 @@ Both states are built from existing pieces; they add no tokens of their own.
   Reduced motion: still.
 - **Invert mode:** the district and the availability wash are pre-inverted so they keep their
   real colours, like the map pin.
+
+## 18. Case study page
+
+A project marked *Case study* in the admin, with page content, opens on its own page instead of
+the viewer (`#case-view`, classes `cs-*` in `site/index.html`). Every other project, and a case
+study without page content (the placeholder demo), keeps the viewer unchanged; the viewer's
+previous / next skips case study pages.
+
+- **Frame:** one long column in the portfolio's own frame: max 1440px, 32px side padding (16
+  at ≤480), 80px above the cover (64 at ≤800) so it starts clear of the fixed × (the viewer's
+  round close button, top right). The page is a full-screen layer over the site, white, scrolls
+  on its own; the site behind stays still.
+- **Order:** cover → header → the admin's blocks in their order → end. Blocks sit 88px apart
+  (56 at ≤480); a heading and its text 16px, two texts 24px, text and the visual it introduces
+  32px.
+- **Cover:** full width at its true shape (never cropped), radius 24, the cards' 1px edge.
+  Loaded first (`fetchpriority="high"`, viewer sizes up to 3200w); when opened from a card the
+  card's image sits under it, so it never shows an empty frame, and the card grows into it
+  (view transition `cs-cover`, .82s expo; a plain FLIP in invert mode).
+- **Header:** four columns (two below 1180px). Title in the wordmark's face (Manufacturing
+  Consent, `clamp(56px, 7vw, 104px)`, line height 80%, −2px) over the category tags, then the
+  intro (ink) and the description (body grey) at About's text curve `--cs-fs` (16 → 19px), 65ch.
+  Facts (Year, Client, Role, Type; empty ones left out) in columns 3–4 as `lg-text` /
+  `body-text` pairs; a row of four below 1180px, two columns at ≤799px. Tools below them, across
+  the facts' full width.
+- **Tags:** the category tags and the tools are About's tags (`.ab-tags` / `.ab-tag`, section 17):
+  the same look, the mouse hover (#333, white text, .16 s), the press feedback on touch, and from
+  1500px the same growing size (`--ab-tag-fs`). They wrap onto more rows when narrow. Category
+  tags come from the project's categories, each followed by its own subcategories (Case
+  studies, Sports, Hockey); tools are the admin's comma-separated Tools, one tag each. About's
+  1180–1499px squeeze (3px gap, 7px padding) belongs to its narrow Tools column and is not used
+  here.
+- **Visuals:** cards like the grid's (radius 24, 1px edge), at their own shape. *Full width* or
+  *inset* (half the column, centred; full width at ≤799px). Captions: Inter 14px, body
+  grey, 12px under. Gallery: rows of 2 or 3 sharing one height (widths follow the images'
+  shapes, so nothing is cropped); a short last row keeps the others' height; one column at
+  ≤799px. Images use the viewer's quality (q90) with `sizes` cut to the width shown, lazily.
+  Animations (GIFs as video loops) play muted only while on screen. Video: its cover frame on a
+  `--marker` grey with the round play button; sound and controls once pressed.
+- **Text:** paragraphs `--cs-fs`/140%, 65ch, bold and italic only. Heading ×1.25, 500. Quote
+  ×1.5, 500, −.02em, 32ch, with who said it as a caption. Divider: the site's ruler ticks
+  (13px repeat, `--tick`).
+- **End:** previous | Back to Design | next. Newest first, wrapping round (next from 2 case
+  studies, previous from 3), with the viewer's arrow buttons; "Back to Design" in Plex 14px
+  underlined. At ≤799px Back moves to its own row; at ≤480px the labels shorten to
+  "Previous" / "Next".
+- **Address and history:** `#case/<slug>` (the admin's Web address) opens the page directly,
+  with Design behind it. Opening from the site adds one history entry, so Back, ×, Esc and
+  "Back to Design" return to where it was opened (focus back on the card); previous / next
+  replace the address instead of piling up history. An unknown slug shows nothing.
+- **Motion:** the page fades in (.45s) and its parts rise 32px (.8s expo); closing fades out in
+  .2s. Reduced motion: no animation, loops stay on their first frame.
+- **Invert mode:** like the rest of the site; artwork (`.media-file`) keeps its own colours.
+- **Admin preview:** a case study draft shows on this page and updates in place, keeping the
+  scroll position.

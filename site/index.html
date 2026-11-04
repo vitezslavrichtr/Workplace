@@ -659,6 +659,8 @@ img, svg { display: block; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-group(wm-media) { animation-duration: .82s; animation-timing-function: var(--ease-out-expo); }
 ::view-transition-old(wm-media), ::view-transition-new(wm-media) { height: 100%; overflow: clip; mix-blend-mode: normal; }
+::view-transition-group(cs-cover) { animation-duration: .82s; animation-timing-function: var(--ease-out-expo); }
+::view-transition-old(cs-cover), ::view-transition-new(cs-cover) { height: 100%; overflow: clip; mix-blend-mode: normal; }
 
 @media (width <= 800px) {
   a, button { touch-action: manipulation; }
@@ -1061,11 +1063,104 @@ button.ab-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px
   .ab-cols .about-description { font-size: var(--ab-fs); }
   .ab-cols .ab-small { font-size: calc(var(--ab-fs) * .8125); }
 }
-@media (width >= 1500px) {
-  .ab { --ab-tag-fs: clamp(14px, calc(6.8125px + .479vw), 16.625px); }
-  .ab-cols .ab-tags, .ab .social-links { gap: calc(var(--ab-tag-fs) * 2 / 7); }
-  .ab-cols .ab-tag, .ab .social-link { font-size: var(--ab-tag-fs); padding: calc(var(--ab-tag-fs) * 2 / 7) calc(var(--ab-tag-fs) * 4 / 7); }
+@media (width >= 1500px) { /* .cs: the case study page's tags are About's tags, at the same size */
+  .ab, .cs { --ab-tag-fs: clamp(14px, calc(6.8125px + .479vw), 16.625px); }
+  .ab-cols .ab-tags, .ab .social-links, .cs .ab-tags { gap: calc(var(--ab-tag-fs) * 2 / 7); }
+  .ab-cols .ab-tag, .ab .social-link, .cs .ab-tag { font-size: var(--ab-tag-fs); padding: calc(var(--ab-tag-fs) * 2 / 7) calc(var(--ab-tag-fs) * 4 / 7); }
 }
+
+/* ---------- Case study page ---------- */
+/* A project marked "Case study" in the admin opens here instead of the viewer: the approved
+   concept (DESIGN-SYSTEM.md → Case study page). One long column in the portfolio's own frame
+   (1440 max, 32px sides): the cover as a big card at its true shape (never cropped), the
+   title in the wordmark's face with the chips and the facts in About's four-column rhythm,
+   then the admin's blocks in their order, and the previous / next case study. */
+.case-view { position: fixed; inset: 0; z-index: 100; overflow: hidden auto; overscroll-behavior: contain; background: var(--surface); }
+.case-view[hidden] { display: none; }
+.case-view--entering { animation: wm-bg-enter .45s var(--ease-out-expo) both; }
+.case-view--entering .cs > :not(.cs-cover) { animation: cs-rise .8s var(--ease-out-expo) both; }
+.case-view--exiting { pointer-events: none; animation: wm-exit .2s ease-in forwards; }
+@keyframes cs-rise { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
+.case-view .cs-close { position: fixed; }
+.cs {
+  --cs-fs: clamp(16px, calc(10.07px + .436vw), 19px); /* About's large-screen text curve */
+  --cs-gap: 88px;
+  --cs-g: clamp(8px, 1.5vw, 24px);
+  display: flex;
+  flex-direction: column;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 80px 32px calc(64px + env(safe-area-inset-bottom, 0px)); /* the cover starts clear of the × */
+}
+/* Blocks sit 88px apart; a heading and its text, and text and the visual it introduces, stay together. */
+.cs > * + * { margin-top: var(--cs-gap); }
+.cs > .cs-heading + .cs-text { margin-top: 16px; }
+.cs > .cs-text + .cs-text { margin-top: 24px; }
+.cs > :is(.cs-heading, .cs-text) + .cs-figure { margin-top: 32px; }
+
+.cs-head { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; align-items: start; }
+.cs-title { grid-column: 1 / 3; color: var(--ink); font-family: "Manufacturing Consent", "UnifrakturMaguntia", "Old English Text MT", serif; font-size: clamp(56px, 7vw, 104px); font-weight: 400; line-height: 80%; letter-spacing: -2px; text-wrap: balance; overflow-wrap: anywhere; }
+.cs-chips { grid-column: 1 / 3; } /* About's tags (.ab-tags) */
+.cs-intro { grid-column: 1 / 3; display: flex; flex-direction: column; gap: 16px; max-width: 65ch; }
+.cs-lead, .cs-desc { font-size: var(--cs-fs); line-height: 140%; white-space: pre-line; }
+.cs-lead { color: var(--ink); }
+.cs-desc { color: var(--ink-body); }
+.cs-facts { grid-column: 3 / 5; grid-row: 1 / span 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; }
+.cs-fact { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cs-fact .lg-text, .cs-fact .body-text { font-size: var(--cs-fs); }
+.cs-fact--tools { grid-column: 1 / -1; } /* the tags get the facts' full width and wrap there */
+
+.cs-figure { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cs-figure.is-inset { align-self: center; width: min(100%, 50%); }
+.cs-media { position: relative; overflow: hidden; aspect-ratio: var(--a); border: 1px solid var(--card-edge); border-radius: var(--r-card); background: var(--surface); }
+.cs-cap { color: var(--ink-body); font-size: 14px; line-height: 121.101%; }
+/* Gallery: the images of a row share one height (widths follow their shapes), so nothing is cropped. */
+.cs-gallery { display: flex; flex-direction: column; gap: var(--cs-g); }
+.cs-row { display: flex; align-items: flex-start; gap: var(--cs-g); }
+.cs-row > * { flex: var(--a) 1 0; min-width: 0; }
+/* Video: the cover frame with the viewer's round button; sound and controls once it plays. */
+.cs-video { cursor: pointer; background: var(--marker); }
+.cs-video .cs-play { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.cs-video.is-started { cursor: auto; }
+.cs-video.is-started .cs-play { display: none; }
+
+.cs-text { display: flex; flex-direction: column; gap: 12px; max-width: 65ch; }
+.cs-text p { color: var(--ink); font-size: var(--cs-fs); line-height: 140%; }
+.cs-heading { max-width: 32ch; color: var(--ink); font-size: calc(var(--cs-fs) * 1.25); font-weight: 500; line-height: 121.101%; text-wrap: balance; }
+.cs-quote { display: flex; flex-direction: column; gap: 12px; max-width: 32ch; }
+.cs-quote blockquote { color: var(--ink); font-size: calc(var(--cs-fs) * 1.5); font-weight: 500; letter-spacing: -.02em; line-height: 121.101%; text-wrap: balance; }
+.cs-rule { height: 8px; background-image: linear-gradient(90deg, transparent 0 6px, var(--tick) 6px 7px, transparent 7px 13px); background-size: 13px 8px; background-repeat: repeat-x; }
+
+/* End: previous / next case study with the viewer's arrow buttons, and the way back to Design. */
+.cs-end { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px 16px; }
+.cs-end a { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--ink); text-decoration: none; }
+.cs-end .cs-next { justify-self: end; text-align: right; }
+.cs-end-label { display: block; color: var(--ink-body); font-size: 14px; line-height: 121.101%; }
+.cs-end-title { display: block; color: var(--ink); font-size: var(--cs-fs); font-weight: 500; line-height: 121.101%; overflow-wrap: anywhere; }
+.cs-end .cs-back { justify-self: center; font-family: var(--font-plex); font-size: 14px; text-decoration: underline; text-decoration-color: var(--tick); text-underline-offset: 3px; }
+.cs-end a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .cs-end a:hover .arrow-button { background: #333; }
+  .cs-end a:hover .arrow-button svg path { fill: #fff; }
+}
+
+@media (width < 1180px) {
+  .cs-head { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-title, .cs-chips, .cs-intro { grid-column: 1 / -1; }
+  .cs-facts { grid-column: 1 / -1; grid-row: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (width <= 799px) {
+  .cs-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-figure.is-inset { width: 100%; }
+  .cs-row { flex-direction: column; }
+  .cs-row > * { flex: none; width: 100%; }
+  .cs-row-fill { display: none; }
+  .cs-end { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cs-end .cs-back { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (width <= 480px) { .cs-end-more { display: none; } }
+@media (width <= 800px) { .cs { padding-top: calc(64px + env(safe-area-inset-top, 0px)); } } /* the × moves to 16px */
+@media (width <= 480px) { .cs { --cs-gap: 56px; padding-inline: 16px; } }
 
 /* ---------- Color inversion ---------- */
 /* The round icon button, top right, centered on the primary ruler. Absolute, so it
@@ -1191,7 +1286,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   .card-peek, .card-peek.is-on { transition: opacity .16s; transform: translate(-50%, -100%); }
 }
 </style>
-<script>document.documentElement.classList.add('is-booting'); if (document.documentElement.hasAttribute('data-not-found') || !['', '#about', '#design', '#archive'].includes(location.hash)) document.documentElement.classList.add('is-not-found'); try { if (localStorage.getItem('invert') === '1') document.documentElement.setAttribute('data-invert', ''); } catch (e) { /* storage blocked: original colors */ }</script>
+<script>document.documentElement.classList.add('is-booting'); if (document.documentElement.hasAttribute('data-not-found') || !['', '#about', '#design', '#archive'].includes(location.hash) && !/^#case\//.test(location.hash)) document.documentElement.classList.add('is-not-found'); try { if (localStorage.getItem('invert') === '1') document.documentElement.setAttribute('data-invert', ''); } catch (e) { /* storage blocked: original colors */ }</script>
 <div class="site-loader" id="site-loader" role="status">
   <div class="nav" aria-hidden="true">
     <div class="nav-wrapper">
@@ -1404,6 +1499,13 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   </div>
 </div>
 
+<div class="case-view" id="case-view" role="dialog" aria-modal="true" aria-labelledby="cs-title" hidden>
+  <button class="wm-close-button cs-close" type="button" id="cs-close" aria-label="Close case study">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 8.943 3.138 13.805l-.943-.943L7.057 8 2.195 3.138l.943-.943L8 7.057l4.862-4.862.943.943L8.943 8l4.862 4.862-.943.943L8 8.943Z" fill="#767676" stroke="#767676" stroke-width=".667"/></svg>
+  </button>
+  <article class="cs" id="cs-page"></article>
+</div>
+
 <script>
 (() => {
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1512,11 +1614,13 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   // images {i: asset hash, w, h, x: extension, c: crisp}, videos {v: file hash, x, w, h, p: poster
   // image}, g: 0 = not shown as a grid card (viewer only).
   function toProject(p, id) {
-    const project = { id, key: p.id, slug: p.slug, name: p.title || '', cats: p.cats || [], subs: p.subs || [], year: p.year || '', date: p.date || '', desc: p.desc || '', chips: p.chips || [], kind: p.kind, latest: p.latest, media: [] };
+    const project = { id, key: p.id, slug: p.slug, name: p.title || '', cats: p.cats || [], subs: p.subs || [], year: p.year || '', date: p.date || '', desc: p.desc || '', chips: p.chips || [], kind: p.kind, latest: p.latest, cs: p.cs || null, media: [] };
     (p.media || []).forEach((f, index) => project.media.push({ project, index, file: f, aspect: f.w / f.h, width: f.w, height: f.h, grid: f.g !== 0, order: 0 }));
     project.lead = project.media[0];
     return project;
   }
+  // A case study with page content opens on its own page; everything else opens the viewer.
+  const hasCasePage = p => p?.kind === 'caseStudy' && !!p.cs;
   function loadContent(C) {
     let order = 0;
     C.projects.forEach((p, i) => {
@@ -2016,10 +2120,10 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   // A video plays only if it is on screen (want), the tab is visible and the viewer isn't covering it.
   function syncVideo(v) {
     const root = document.documentElement.classList;
-    const run = v.dataset.want && !root.contains('is-page-hidden') && !(v.closest('.work-grid') && root.contains('is-viewer-open'));
+    const run = v.dataset.want && !root.contains('is-page-hidden') && !(v.closest('.work-grid') && root.contains('is-viewer-open')) && !(root.contains('is-case-open') && !v.closest('.case-view'));
     if (run) v.play().catch(() => {}); else v.pause();
   }
-  const syncVideos = () => document.querySelectorAll('video').forEach(syncVideo);
+  const syncVideos = () => document.querySelectorAll('video:not(.cs-sound)').forEach(syncVideo);
 
   function observeCards(g = grid) {
     g._io?.disconnect();
@@ -2064,11 +2168,11 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   [grid, archiveGrid].forEach(g => {
     g.addEventListener('click', e => {
       const card = e.target.closest('.work-grid-card');
-      if (card) openModal(card.parentElement._media, card, listFor(g));
+      if (card) openWork(card.parentElement._media, card, listFor(g));
     });
     g.addEventListener('keydown', e => {
       const card = e.target.closest('.work-grid-card');
-      if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModal(card.parentElement._media, card, listFor(g)); }
+      if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openWork(card.parentElement._media, card, listFor(g)); }
     });
   });
 
@@ -2127,7 +2231,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     mediaDial.active = m.index;
     showMedia(m, low);
   }
-  function uniqueProjects() { return [...new Set(viewerList.map(m => m.project))]; }
+  function uniqueProjects() { return [...new Set(viewerList.map(m => m.project))].filter(p => !hasCasePage(p) || p === current?.project); }
 
   /* ---------- Zoom ---------- */
   // The magnifier turns zoom mode on (the image stays fitted until you zoom): click a point to
@@ -2427,6 +2531,11 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     a.finished.then(() => { if (touch !== t) return; closeModal(true); clearTouch(); }, () => {});
   }
 
+  // Work opened from a card or tile: a case study's page, or the viewer.
+  function openWork(m, card, list) {
+    if (hasCasePage(m.project)) openCase(m.project, card);
+    else openModal(m, card, list);
+  }
   function openModal(m, card, list = state.list) {
     sourceCard = card;
     viewerList = list;
@@ -2557,6 +2666,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   });
   // A hash typed into the address bar of the open page.
   addEventListener('hashchange', () => {
+    if (caseRoute()) return; // #case/<slug>: the case study's page
     const name = HASH_VIEWS[location.hash] || 'notfound';
     if (name !== 'notfound') goPrimary(name);
     else if (view === 'notfound') document.getElementById('notfound-path').textContent = location.hash;
@@ -2574,9 +2684,244 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
       if (fi >= 0) filterDial.select(fi, { smooth: false, notify: true });
     } else if (link.dataset.project) {
       const project = PROJECTS.find(pr => pr.name === link.dataset.project);
-      if (project) openModal(project.lead, null);
+      if (project) openWork(project.lead, null);
     }
   });
+
+  /* ---------- Case study page ---------- */
+  // A project marked "Case study" in the admin opens on its own page instead of the viewer (the
+  // approved concept; DESIGN-SYSTEM.md → Case study page): the cover, title, chips and facts,
+  // then the page's blocks in the admin's order, and the previous / next case study. It has its
+  // own address (#case/<slug>) to share; ×, Esc or Back returns to where it was opened. Every
+  // other project, and a case study without page content (the placeholder demo), keeps the viewer.
+  const caseView = document.getElementById('case-view');
+  const casePage = document.getElementById('cs-page');
+  const CASE_HASH = /^#case\/(.+)$/;
+  const caseList = () => PROJECTS.filter(hasCasePage).sort(byLatest);
+  function caseFromHash() {
+    const m = location.hash.match(CASE_HASH);
+    if (!m) return null;
+    let slug = m[1];
+    try { slug = decodeURIComponent(slug); } catch (e) { /* keep as typed */ }
+    return caseList().find(p => p.slug === slug) || null;
+  }
+  // Images: the viewer's sizes and quality, cut to the width the page shows them at.
+  const CS_FULL = '(max-width: 480px) calc(100vw - 32px), (max-width: 1440px) calc(100vw - 64px), 1376px';
+  const CS_INSET = '(max-width: 480px) calc(100vw - 32px), (max-width: 799px) calc(100vw - 64px), (max-width: 1440px) calc(50vw - 32px), 688px';
+  const CS_PLAY = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5L5 3.5Z" fill="#303030"/></svg>';
+  const CS_PREV = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.219 7.333h8.114v1.334H5.22l3.576 3.576-.943.943L2.667 8l5.185-5.186.943.943-3.576 3.576Z" fill="#303030"/></svg>', CS_NEXT = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10.781 7.333 7.205 3.757l.943-.943L13.333 8l-5.185 5.186-.943-.943 3.576-3.576H2.667V7.333h8.114Z" fill="#303030"/></svg>';
+  const csBox = (f, inner, cls = '') => `<div class="cs-media${cls}" style="--a:${(f.w / f.h).toFixed(4)}">${inner}</div>`;
+  function csImg(f, sizes, alt, { eager = false, low = '' } = {}) {
+    // The card's image (already loaded) sits under the cover, so it never shows an empty frame.
+    const under = low ? `<img class="media-file" src="${esc(low)}" alt="" aria-hidden="true" width="${f.w}" height="${f.h}" draggable="false">` : '';
+    return `${under}<img class="media-file" srcset="${srcsetFor(f, VIEW_W, 90)}" sizes="${sizes}" src="${imgURL(f, 1280, 90)}" alt="${esc(alt)}" width="${f.w}" height="${f.h}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" draggable="false">`;
+  }
+  // A silent loop (an Animation block; GIFs become small video loops): plays only while on screen.
+  function csLoop(f, sizes, alt) {
+    if (!f.v) return csImg(f, sizes, alt); // a GIF not converted yet: the GIF itself
+    const poster = f.p ? ` poster="${imgURL(f.p, 1920, 80)}"` : '';
+    return `<video class="media-file" src="${videoURL(f)}"${poster} width="${f.w}" height="${f.h}" muted loop playsinline preload="${f.p ? 'none' : 'metadata'}" disablepictureinpicture aria-label="${esc(alt)}"></video>`;
+  }
+  function csSpan(s) {
+    let t = esc(s.text).replace(/\n/g, '<br>');
+    if (s.marks.includes('em')) t = `<em>${t}</em>`;
+    if (s.marks.includes('strong')) t = `<strong>${t}</strong>`;
+    return t;
+  }
+  function csFigure(inner, { inset = false, caption = '', cls = '' } = {}) {
+    return `<figure class="cs-figure${inset ? ' is-inset' : ''}${cls}">${inner}${caption ? `<figcaption class="cs-cap">${esc(caption)}</figcaption>` : ''}</figure>`;
+  }
+  function csGallery(b, p) {
+    const cols = b.columns === 3 ? 3 : 2, rows = [];
+    for (let i = 0; i < b.media.length; i += cols) rows.push(b.media.slice(i, i + cols));
+    const avg = b.media.reduce((sum, f) => sum + f.w / f.h, 0) / b.media.length;
+    return `<div class="cs-gallery">${rows.map(r => {
+      // A short last row keeps the others' height: the missing images' room stays empty.
+      const total = r.reduce((sum, f) => sum + f.w / f.h, 0) + (cols - r.length) * avg;
+      const items = r.map(f => {
+        const share = (f.w / f.h) / total;
+        const sizes = `(max-width: 480px) calc(100vw - 32px), (max-width: 799px) calc(100vw - 64px), (max-width: 1440px) calc((100vw - 64px) * ${share.toFixed(3)}), ${Math.round(1376 * share)}px`;
+        return csBox(f, f.v ? csLoop(f, sizes, p.name) : csImg(f, sizes, b.caption || p.name), f.v ? ' cs-loop' : '');
+      }).join('');
+      const fill = r.length < cols ? `<span class="cs-row-fill" style="--a:${((cols - r.length) * avg).toFixed(4)}"></span>` : '';
+      return `<div class="cs-row">${items}${fill}</div>`;
+    }).join('')}</div>`;
+  }
+  function csBlock(b, p) {
+    const f = b.media?.[0], inset = b.width === 'inset', sizes = inset ? CS_INSET : CS_FULL, alt = b.caption || p.name;
+    switch (b.t) {
+      case 'image': return csFigure(csBox(f, csImg(f, sizes, alt)), { inset, caption: b.caption });
+      case 'gallery': return csFigure(csGallery(b, p), { caption: b.caption });
+      case 'animation': return csFigure(csBox(f, csLoop(f, sizes, alt), f.v ? ' cs-loop' : ''), { inset, caption: b.caption });
+      case 'video': {
+        const poster = f.p ? ` poster="${imgURL(f.p, 1920, 85)}"` : '';
+        const video = `<video class="media-file cs-sound" src="${videoURL(f)}"${poster} width="${f.w}" height="${f.h}" playsinline preload="${f.p ? 'none' : 'metadata'}" disablepictureinpicture aria-label="${esc(alt)}"></video><button class="arrow-button cs-play" type="button" aria-label="Play video">${CS_PLAY}</button>`;
+        return csFigure(csBox(f, video, ' cs-video'), { inset, caption: b.caption });
+      }
+      case 'text': {
+        const paras = (b.text || []).filter(par => par.spans.some(sp => sp.text.trim()));
+        return paras.length ? `<div class="cs-text">${paras.map(par => `<p>${par.spans.map(csSpan).join('')}</p>`).join('')}</div>` : '';
+      }
+      case 'heading': return `<h2 class="cs-heading">${esc(b.text)}</h2>`;
+      case 'quote': return `<figure class="cs-quote"><blockquote>${esc(b.text)}</blockquote>${b.by ? `<figcaption class="cs-cap">${esc(b.by)}</figcaption>` : ''}</figure>`;
+      case 'divider': return '<div class="cs-rule" role="separator"></div>';
+      default: return '';
+    }
+  }
+  function caseEndHTML(p) {
+    const list = caseList(), n = list.length, i = list.indexOf(p);
+    const next = i >= 0 && n >= 2 ? list[(i + 1) % n] : null;
+    const prev = i >= 0 && n >= 3 ? list[(i - 1 + n) % n] : null;
+    const link = (q, dir) => {
+      if (!q) return '<span></span>';
+      const arrow = `<span class="arrow-button" aria-hidden="true">${dir === 'prev' ? CS_PREV : CS_NEXT}</span>`;
+      const text = `<span><span class="cs-end-label">${dir === 'prev' ? 'Previous' : 'Next'}<span class="cs-end-more"> case study</span></span><span class="cs-end-title">${esc(q.name)}</span></span>`;
+      return `<a class="cs-${dir}" href="#case/${encodeURIComponent(q.slug)}" data-case="${esc(q.slug)}">${dir === 'prev' ? arrow + text : text + arrow}</a>`;
+    };
+    return `<nav class="cs-end" aria-label="More case studies">${link(prev, 'prev')}<a class="cs-back" href="#design" data-back>Back to Design</a>${link(next, 'next')}</nav>`;
+  }
+  function caseHTML(p, low) {
+    const cs = p.cs, cover = p.media[0]?.file;
+    const facts = [['Year', p.year], ['Client', cs.client], ['Role', cs.role], ['Type', cs.type]].filter(([, v]) => v);
+    const tools = Array.isArray(cs.tools) ? cs.tools : String(cs.tools || '').split(/[,;\n]/).map(t => t.trim()).filter(Boolean);
+    // Each category followed by its own subcategories: Case studies, Sports, Hockey.
+    const cats = (p.cats || []).flatMap(c => [c, ...(p.subs || []).filter(s => s.startsWith(`${c}/`)).map(s => s.slice(c.length + 1))]);
+    const chips = cats.length ? cats : p.chips || [];
+    // Category tags and tools use About's tags (.ab-tags / .ab-tag): same look, hover and press.
+    const tags = (list, cls = '') => `<div class="ab-tags${cls}">${list.map(t => `<span class="ab-tag">${esc(t)}</span>`).join('')}</div>`;
+    return [
+      cover ? `<figure class="cs-figure cs-cover">${csBox(cover, cover.v ? csLoop(cover, CS_FULL, p.name) : csImg(cover, CS_FULL, p.name, { eager: true, low }), ' cs-cover-media')}</figure>` : '',
+      `<header class="cs-head">`,
+      `<h1 class="cs-title" id="cs-title">${esc(p.name)}</h1>`,
+      chips.length ? tags(chips, ' cs-chips') : '',
+      cs.intro || p.desc ? `<div class="cs-intro">${cs.intro ? `<p class="cs-lead">${esc(cs.intro)}</p>` : ''}${p.desc ? `<p class="cs-desc">${esc(p.desc)}</p>` : ''}</div>` : '',
+      facts.length || tools.length ? `<dl class="cs-facts">${facts.map(([k, v]) => `<div class="cs-fact"><dt class="lg-text">${k}</dt><dd class="body-text">${esc(String(v))}</dd></div>`).join('')}${tools.length ? `<div class="cs-fact cs-fact--tools"><dt class="lg-text">Tools</dt><dd>${tags(tools)}</dd></div>` : ''}</dl>` : '',
+      `</header>`,
+      ...cs.blocks.map(b => csBlock(b, p)),
+      caseEndHTML(p),
+    ].join('');
+  }
+
+  let caseOpen = null, caseFrom = null, caseIO = null, caseSeq = 0, caseEnterTimer = 0;
+  function renderCase(p, low = '') {
+    caseIO?.disconnect();
+    caseIO = null;
+    casePage.innerHTML = caseHTML(p, low);
+    if (REDUCED || !('IntersectionObserver' in window)) return; // loops stay on their first frame
+    caseIO = new IntersectionObserver(entries => entries.forEach(e => setPlaying(e.target, e.isIntersecting)), { root: caseView, threshold: .2 });
+    casePage.querySelectorAll('.cs-loop').forEach(el => caseIO.observe(el));
+  }
+  // history: 'push' (opened from the site, so Back closes it), 'replace' (previous / next), false.
+  function openCase(p, card = null, { history: how = 'push', keepScroll = false } = {}) {
+    if (!hasCasePage(p)) return false;
+    const already = !caseView.hidden && !caseView.classList.contains('case-view--exiting');
+    if (!already) caseFrom = card || document.activeElement;
+    caseOpen = p;
+    const y = caseView.scrollTop;
+    renderCase(p, card?.querySelector('img.media-file')?.currentSrc || '');
+    document.title = `${p.name} — ${SITE_TITLE}`;
+    const url = `#case/${encodeURIComponent(p.slug)}`;
+    try {
+      if (how === 'push') history.pushState({ cs: p.slug }, '', url);
+      else if (how === 'replace') history.replaceState(history.state?.cs ? { cs: p.slug } : null, '', url);
+    } catch (e) { /* sandboxed */ }
+    if (already) { caseView.scrollTop = keepScroll ? y : 0; return true; }
+    const show = () => {
+      caseSeq++;
+      caseView.hidden = false;
+      caseView.classList.remove('case-view--exiting');
+      caseView.scrollTop = 0;
+      document.body.classList.add('is-locked');
+      document.documentElement.classList.add('is-case-open');
+      syncVideos();
+      if (REDUCED) return;
+      caseView.classList.add('case-view--entering');
+      clearTimeout(caseEnterTimer);
+      caseEnterTimer = setTimeout(() => caseView.classList.remove('case-view--entering'), 900);
+    };
+    // The card grows into the cover, as it grows into the viewer's image.
+    const media = card?.querySelector('.grid-content');
+    const cover = () => casePage.querySelector('.cs-cover-media');
+    if (media && !REDUCED && isInverted()) {
+      const from = media.getBoundingClientRect();
+      show();
+      const el = cover(), to = el?.getBoundingClientRect();
+      if (from.width && to?.width) {
+        const s = from.width / to.width, r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+        el.animate([
+          { transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${s})`, borderRadius: `${r / s}px` },
+          { transformOrigin: '0 0', transform: 'none', borderRadius: `${r}px` },
+        ], { duration: 820, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+      }
+    } else if (media && !REDUCED && document.startViewTransition) {
+      media.style.viewTransitionName = 'cs-cover';
+      const t = document.startViewTransition(() => { media.style.viewTransitionName = ''; show(); const c = cover(); if (c) c.style.viewTransitionName = 'cs-cover'; });
+      t.finished.finally(() => { const c = cover(); if (c) c.style.viewTransitionName = ''; });
+    } else show();
+    setTimeout(() => document.getElementById('cs-close').focus({ preventScroll: true }), 50);
+    return true;
+  }
+  function hideCase() {
+    if (caseView.hidden) return;
+    caseOpen = null;
+    document.title = SITE_TITLE;
+    casePage.querySelectorAll('video').forEach(v => v.pause());
+    caseIO?.disconnect();
+    caseIO = null;
+    const from = caseFrom, seq = caseSeq;
+    caseFrom = null;
+    const finish = () => {
+      if (seq !== caseSeq) return; // opened again meanwhile
+      caseView.hidden = true;
+      caseView.classList.remove('case-view--entering', 'case-view--exiting');
+      casePage.innerHTML = '';
+      document.body.classList.remove('is-locked');
+      document.documentElement.classList.remove('is-case-open');
+      syncVideos();
+      if (from?.isConnected) from.focus({ preventScroll: true });
+    };
+    if (REDUCED) { finish(); return; }
+    caseView.classList.remove('case-view--entering');
+    caseView.classList.add('case-view--exiting');
+    setTimeout(finish, 200);
+  }
+  // × and Esc: back to where it was opened. If the page put its address in the history, going
+  // back there also takes the address back (hashchange then hides the page).
+  function closeCase() {
+    if (caseView.hidden) return;
+    if (history.state?.cs && CASE_HASH.test(location.hash)) { history.back(); return; }
+    try { history.replaceState(null, '', `#${view === 'notfound' ? 'design' : view}`); } catch (e) { /* sandboxed */ }
+    hideCase();
+  }
+  // The address changed (typed, Back, Forward): show that case study, or leave the page.
+  function caseRoute() {
+    const p = CASE_HASH.test(location.hash) ? caseFromHash() : null;
+    if (!p) { hideCase(); return false; }
+    if (caseOpen !== p) openCase(p, null, { history: false });
+    return true;
+  }
+  document.getElementById('cs-close').addEventListener('click', closeCase);
+  casePage.addEventListener('click', e => {
+    const link = e.target.closest('a[data-case], a[data-back]');
+    if (link) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // a new tab gets the address
+      e.preventDefault();
+      if (link.dataset.case) {
+        const q = caseList().find(x => x.slug === link.dataset.case);
+        if (q) openCase(q, null, { history: 'replace' });
+      } else if (view === 'design') closeCase();
+      else { try { history.replaceState(null, '', '#design'); } catch (err) { /* sandboxed */ } hideCase(); goPrimary('design'); }
+      return;
+    }
+    const box = e.target.closest('.cs-video:not(.is-started)');
+    if (box) {
+      const v = box.querySelector('video');
+      box.classList.add('is-started');
+      v.controls = true;
+      v.play().catch(() => {});
+    }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !caseView.hidden && modal.hidden) closeCase(); });
 
   // Wordmark: fit the viewBox to the glyphs' ink so the name spans the full width. The 404
   // page's "404" gets the same treatment at the name's scale: its share of the name's width.
@@ -2891,7 +3236,7 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
   // A tile opens its project in the viewer, which then steps through the tiles beside it.
   aboutView.addEventListener('click', e => {
     const t = e.target.closest('.ab-tile');
-    if (t) openModal(t._media, t, t.parentElement._list);
+    if (t) openWork(t._media, t, t.parentElement._list);
   });
 
   // Experience: a role whose company starts a project's title on the site gets the dropdown
@@ -3157,6 +3502,12 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
       if (d.media) MEDIA_CFG = d.media;
       const project = toProject(d.project, 1e6);
       if (!project.media.length) return;
+      if (hasCasePage(project)) {
+        if (!modal.hidden) closeModal(true);
+        openCase(project, null, { history: false, keepScroll: true });
+        return;
+      }
+      hideCase();
       const at = modal.hidden ? 0 : Math.min(current?.index || 0, project.media.length - 1);
       if (modal.hidden) openModal(project.media[0], null, project.media);
       else { viewerList = project.media; fillModal(project.media[at]); requestAnimationFrame(() => mediaDial.layout()); }
@@ -3193,10 +3544,12 @@ html.is-booting .work-grid-card--in { animation-play-state: paused; }
     clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 80);
   });
   renderGrid();
-  const startView = NOT_FOUND_PAGE ? 'notfound' : HASH_VIEWS[location.hash] || 'notfound';
+  const startCase = NOT_FOUND_PAGE ? null : caseFromHash();
+  const startView = NOT_FOUND_PAGE ? 'notfound' : startCase ? 'design' : HASH_VIEWS[location.hash] || 'notfound';
   if (startView === 'design') { primary.active = 1; primary.mark(1); }
   else if (startView === 'archive') { primary.active = 2; primary.mark(2); }
   showView(startView, { updateHash: false });
+  if (startCase) openCase(startCase, null, { history: false });
   primary.layout();
   filterDial.layout();
   (document.fonts?.ready || Promise.resolve()).then(() => { primary.layout(); filterDial.layout(); });

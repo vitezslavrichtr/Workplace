@@ -106,8 +106,9 @@ export function normalize(docs, { media, adminOrigins = [] } = {}) {
       const cover = file(p.cover, `${where} cover`);
       if (!cover) errors.push(`${where}: add a cover image.`);
       const blocks = (p.content || []).map((b, i) => block(b, `${where} block ${i + 1}`)).filter(Boolean);
-      cs = { intro: p.intro || '', client: p.client || '', role: p.role || '', tools: p.tools || '', blocks };
-      // Until the case-study page is live, the viewer shows the cover and every visual in it.
+      cs = { intro: p.intro || '', client: p.client || '', role: p.role || '', type: p.projectType || '', tools: toolList(p.tools), blocks };
+      // The site shows case studies on their own page from \`cs\`; \`media\` still lists the cover (the
+      // Design card) and every visual in it, hidden from the grid.
       mediaFiles = [cover, ...blocks.flatMap(b => b.media || [])].filter(Boolean).map((f, i) => withGrid(f, i === 0));
     } else {
       mediaFiles = (p.media || []).map((m, i) => withGrid(file(m, `${where} image ${i + 1}`), !m.hideInGrid)).filter(Boolean);
@@ -132,10 +133,10 @@ export function normalize(docs, { media, adminOrigins = [] } = {}) {
   function block(b, where) {
     switch (b._type) {
       case 'csImage': { const f = file(b.image, where); return f && { t: 'image', width: b.width || 'full', caption: b.caption || '', media: [f] }; }
-      case 'csGallery': { const media = (b.images || []).map((m, i) => file(m, `${where} image ${i + 1}`)).filter(Boolean); return media.length ? { t: 'gallery', columns: b.columns || 2, media } : null; }
+      case 'csGallery': { const media = (b.images || []).map((m, i) => file(m, `${where} image ${i + 1}`)).filter(Boolean); return media.length ? { t: 'gallery', columns: b.columns || 2, caption: b.caption || '', media } : null; }
       // Animation: a GIF (image slot, converted to a looping video) or an MP4 loop.
-      case 'csAnimation': { const f = b.video?.asset ? file({ ...b.video, _type: 'mediaVideo' }, where) : file(b.animation, where); return f && { t: 'animation', media: [f] }; }
-      case 'csVideo': { const f = file({ ...b.file, _type: 'csVideo', poster: b.poster }, where); return f && { t: 'video', media: [f] }; }
+      case 'csAnimation': { const f = b.video?.asset ? file({ ...b.video, _type: 'mediaVideo' }, where) : file(b.animation, where); return f && { t: 'animation', width: b.width || 'inset', caption: b.caption || '', media: [f] }; }
+      case 'csVideo': { const f = file({ ...b.file, _type: 'csVideo', poster: b.poster }, where); return f && { t: 'video', width: b.width || 'full', caption: b.caption || '', media: [f] }; }
       case 'csText': return { t: 'text', text: plainBlocks(b.text) };
       case 'csHeading': return b.text ? { t: 'heading', text: b.text } : null;
       case 'csQuote': return b.text ? { t: 'quote', text: b.text, by: b.attribution || '' } : null;
@@ -168,6 +169,12 @@ export function normalize(docs, { media, adminOrigins = [] } = {}) {
     content: { v: 1, media, adminOrigins, categories, projects, archive },
     errors, warnings, pending: [...pending],
   };
+}
+
+// Case-study tools: typed as one line ("Photoshop, Illustrator, After Effects") → one tag each.
+function toolList(value) {
+  const list = Array.isArray(value) ? value : String(value || '').split(/[,;\n]/);
+  return [...new Set(list.map(t => String(t).trim()).filter(Boolean))];
 }
 
 // Case-study text: Portable Text paragraphs → [{ style, spans: [{ text, marks }] }], kept simple.

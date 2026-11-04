@@ -1040,7 +1040,8 @@
        "_ref": "image-b428c5a3c56558a01995416bb5e672c994cc7e09-1600x2000-png"
       }
      }
-    ]
+    ],
+    "caption": "Player graphics for the season"
    },
    {
     "_type": "csAnimation",
@@ -1052,7 +1053,9 @@
       "_type": "reference",
       "_ref": "image-4675403307bb6fa2286d5fe5e29acfd6b32d5a53-1200x1200-gif"
      }
-    }
+    },
+    "width": "inset",
+    "caption": "Goal animation for the arena screen"
    },
    {
     "_type": "csQuote",
@@ -1073,7 +1076,9 @@
       "_type": "reference",
       "_ref": "file-70a74db97b69607f44d1375ac0915d287b5944bd-mp4"
      }
-    }
+    },
+    "width": "full",
+    "caption": "Arena screen loop"
    },
    {
     "_type": "csImage",
@@ -1089,7 +1094,8 @@
     "width": "inset",
     "caption": ""
    }
-  ]
+  ],
+  "projectType": "Season identity"
  },
  {
   "_id": "derived-x",
