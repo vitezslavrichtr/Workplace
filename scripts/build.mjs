@@ -23,7 +23,7 @@ import os from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { normalize, derivedId, parseImageRef, parseFileRef } from '../shared/content.mjs';
+import { normalize, derivedId, parseImageRef, parseFileRef, videoDisplaySize } from '../shared/content.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -120,8 +120,8 @@ async function processMedia(pending) {
         const img = parseImageRef(ref); doc.width = img.w; doc.height = img.h;
       } else {
         const probe = await run(ffmpeg, ['-i', src]).catch(e => e); // ffmpeg prints stream info to stderr and exits 1
-        const m = /Video:.*?(\d{2,5})x(\d{2,5})/.exec(probe.stderr || '');
-        if (m) { doc.width = +m[1]; doc.height = +m[2]; }
+        const size = videoDisplaySize(probe.stderr); // turned the way it's watched (phone portrait clips)
+        if (size) { doc.width = size.w; doc.height = size.h; }
       }
       doc.poster = { _type: 'image', asset: { _type: 'reference', _ref: await upload('images', poster, 'poster.png', 'image/png') } };
       await mutate([{ createOrReplace: doc }]);

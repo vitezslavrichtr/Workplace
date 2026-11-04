@@ -19,6 +19,21 @@ export function parseFileRef(ref) {
 }
 export const derivedId = assetRef => `derived-${assetRef.replace(/[^a-zA-Z0-9-]/g, '-')}`;
 
+// The size a video is watched at, from ffmpeg's stream info (\`ffmpeg -i file\`). Phones often
+// save a portrait clip as landscape plus a "turn 90°" flag (shown as a displaymatrix rotation,
+// or a rotate tag in older ffmpeg), so width and height swap for a quarter turn.
+export function videoDisplaySize(info) {
+  const text = String(info || '');
+  const m = /Stream #[^\n]*Video:[^\n]*?(\d{2,5})x(\d{2,5})/.exec(text);
+  if (!m) return null;
+  let w = +m[1], h = +m[2];
+  const rest = text.slice(m.index + m[0].length), next = rest.search(/\n\s*Stream #/);
+  const block = next < 0 ? rest : rest.slice(0, next); // this stream's metadata and side data only
+  const r = /displaymatrix:\s*rotation of\s*(-?\d+(?:\.\d+)?)\s*degrees/.exec(block) || /\brotate\s*:\s*(-?\d+)/.exec(block);
+  if (r && Math.abs(Math.round(+r[1] / 90)) % 2 === 1) [w, h] = [h, w];
+  return { w, h };
+}
+
 export function slugify(s) {
   return String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
     .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'project';
@@ -66,9 +81,13 @@ export function normalize(docs, { media, adminOrigins = [] } = {}) {
       const d = derived[ref];
       const poster = parseImageRef(refOf(member.poster)) || parseImageRef(refOf(d?.poster));
       if (!d) pending.add(ref);
-      const w = d?.width || poster?.w, h = d?.height || poster?.h;
-      if (!w || !h) warnings.push(`${where}: video size not known yet, shown as 16:9 until processed.`);
-      return { v: f.v, x: f.x, w: w || 1920, h: h || 1080, ...(poster ? { p: poster } : {}) };
+      // Its shape as watched: the frame the build took from it (ffmpeg turns it the way the phone
+      // recorded it), else the size the build read, else the cover frame you chose.
+      const frame = parseImageRef(refOf(d?.poster));
+      const size = frame || (d?.width && d?.height ? { w: d.width, h: d.height } : null) || poster;
+      if (!size) warnings.push(`${where}: video size not known yet, shown as 16:9 until processed.`);
+      // u: size unknown yet (the page reads it from the file where it can).
+      return { v: f.v, x: f.x, w: size?.w || 1920, h: size?.h || 1080, ...(poster ? { p: poster } : {}), ...(size ? {} : { u: 1 }) };
     }
     const img = parseImageRef(ref);
     if (!img) { errors.push(`${where}: an image slot is empty (no file uploaded).`); return null; }
