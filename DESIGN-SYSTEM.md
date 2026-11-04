@@ -410,6 +410,14 @@ previous / next skips case study pages.
   ≤799px. Images use the viewer's quality (q90) with `sizes` cut to the width shown, lazily.
   Animations (GIFs as video loops) play muted only while on screen. Video: its cover frame on a
   `--marker` grey with the round play button; sound and controls once pressed.
+- **Gallery media:** images, GIFs and MP4 videos mix freely; each tile is the same card at its
+  own shape. Images as above. GIFs: the original file, untouched (no resizing or format change,
+  so every frame plays), `loading="lazy"`. Videos (`.cs-gvideo`): muted, looping, inline,
+  `preload="none"`; their address and cover frame are put in a screen ahead, they play while at
+  least 20% on screen and pause when scrolled away or when the page closes. With reduced motion,
+  or when the browser refuses to autoplay, the cover frame shows the round play button and a tap
+  plays it (still silent). Gallery tiles size their shape inside the 1px edge
+  (`box-sizing: content-box`), so mixed shapes keep exactly one height per row.
 - **Text:** paragraphs `--cs-fs`/140%, 65ch, bold and italic only. Heading ×1.25, 500. Quote
   ×1.5, 500, −.02em, 32ch, with who said it as a caption. Divider: the site's ruler ticks
   (13px repeat, `--tick`).

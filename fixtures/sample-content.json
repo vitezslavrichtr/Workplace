@@ -1044,6 +1044,62 @@
     "caption": "Player graphics for the season"
    },
    {
+    "_type": "csGallery",
+    "_key": "g2",
+    "columns": 3,
+    "images": [
+     {
+      "_type": "image",
+      "_key": "m1",
+      "asset": {
+       "_type": "reference",
+       "_ref": "image-ab2ce9b27f4a733dc4bfa300ee80e6ef1cf65c08-1600x2000-png"
+      }
+     },
+     {
+      "_type": "image",
+      "_key": "m2",
+      "asset": {
+       "_type": "reference",
+       "_ref": "image-a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1-640x480-gif"
+      }
+     },
+     {
+      "_type": "galleryVideo",
+      "_key": "m3",
+      "asset": {
+       "_type": "reference",
+       "_ref": "file-c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3-mp4"
+      }
+     },
+     {
+      "_type": "galleryVideo",
+      "_key": "m4",
+      "asset": {
+       "_type": "reference",
+       "_ref": "file-d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4-mp4"
+      }
+     },
+     {
+      "_type": "image",
+      "_key": "m5",
+      "asset": {
+       "_type": "reference",
+       "_ref": "image-b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2-600x600-gif"
+      }
+     },
+     {
+      "_type": "image",
+      "_key": "m6",
+      "asset": {
+       "_type": "reference",
+       "_ref": "image-b428c5a3c56558a01995416bb5e672c994cc7e09-1600x2000-png"
+      }
+     }
+    ],
+    "caption": "Matchday graphics in motion"
+   },
+   {
     "_type": "csAnimation",
     "_key": "a1",
     "animation": {
@@ -1172,5 +1228,33 @@
     }
    }
   ]
+ },
+ {
+  "_id": "derived-file-c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3-mp4",
+  "_type": "derivedMedia",
+  "source": "file-c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3-mp4",
+  "poster": {
+   "_type": "image",
+   "asset": {
+    "_type": "reference",
+    "_ref": "image-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5-1280x720-png"
+   }
+  },
+  "width": 1280,
+  "height": 720
+ },
+ {
+  "_id": "derived-file-d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4-mp4",
+  "_type": "derivedMedia",
+  "source": "file-d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4-mp4",
+  "poster": {
+   "_type": "image",
+   "asset": {
+    "_type": "reference",
+    "_ref": "image-f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6-1080x1350-png"
+   }
+  },
+  "width": 1080,
+  "height": 1350
  }
 ]

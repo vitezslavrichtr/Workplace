@@ -26,7 +26,7 @@ export function slugify(s) {
 
 const byRank = (a, b) => String(a.orderRank || '').localeCompare(String(b.orderRank || '')) || String(a.title || '').localeCompare(String(b.title || ''));
 const refOf = x => x?._ref || x?.asset?._ref || null;
-const isVideoType = t => t === 'mediaVideo' || t === 'csVideo';
+const isVideoType = t => t === 'mediaVideo' || t === 'csVideo' || t === 'galleryVideo';
 
 /**
  * docs: published documents (projects, categories, subcategories, archive, derivedMedia).
@@ -55,8 +55,9 @@ export function normalize(docs, { media, adminOrigins = [] } = {}) {
     return f ? `${media.host}/files/${media.projectId}/${media.dataset}/${f.v}.${f.x}` : '';
   }
 
-  // ---- one media item (image, GIF or video) → file record
-  function file(member, where) {
+  // ---- one media item (image, GIF or video) → file record. keepGif: a GIF stays the original
+  // GIF (Gallery), instead of the small video loop it becomes elsewhere.
+  function file(member, where, { keepGif = false } = {}) {
     if (!member) return null;
     const ref = refOf(member);
     if (isVideoType(member._type) || /^file-/.test(ref || '')) {
@@ -71,7 +72,7 @@ export function normalize(docs, { media, adminOrigins = [] } = {}) {
     }
     const img = parseImageRef(ref);
     if (!img) { errors.push(`${where}: an image slot is empty (no file uploaded).`); return null; }
-    if (img.x === 'gif') {
+    if (img.x === 'gif' && !keepGif) {
       // GIFs play as small looping videos once converted; until then the GIF itself is used.
       const d = derived[ref];
       const v = parseFileRef(refOf(d?.video));
@@ -133,7 +134,8 @@ export function normalize(docs, { media, adminOrigins = [] } = {}) {
   function block(b, where) {
     switch (b._type) {
       case 'csImage': { const f = file(b.image, where); return f && { t: 'image', width: b.width || 'full', caption: b.caption || '', media: [f] }; }
-      case 'csGallery': { const media = (b.images || []).map((m, i) => file(m, `${where} image ${i + 1}`)).filter(Boolean); return media.length ? { t: 'gallery', columns: b.columns || 2, caption: b.caption || '', media } : null; }
+      // Gallery: images, GIFs (kept as GIFs, animation intact) and MP4 videos, in the admin's order.
+      case 'csGallery': { const media = (b.images || []).map((m, i) => file(m, `${where} item ${i + 1}`, { keepGif: true })).filter(Boolean); return media.length ? { t: 'gallery', columns: b.columns || 2, caption: b.caption || '', media } : null; }
       // Animation: a GIF (image slot, converted to a looping video) or an MP4 loop.
       case 'csAnimation': { const f = b.video?.asset ? file({ ...b.video, _type: 'mediaVideo' }, where) : file(b.animation, where); return f && { t: 'animation', width: b.width || 'inset', caption: b.caption || '', media: [f] }; }
       case 'csVideo': { const f = file({ ...b.file, _type: 'csVideo', poster: b.poster }, where); return f && { t: 'video', width: b.width || 'full', caption: b.caption || '', media: [f] }; }
