@@ -141,11 +141,12 @@ const TITLE = 'Chill Design';
 const DESCRIPTION = 'Vítězslav Richtr — Czech graphic designer for sports, esports, digital media and YouTube thumbnails.';
 
 // ---- link previews (X, Discord, iMessage, Facebook, LinkedIn, Slack, WhatsApp …)
-// The picture shown when chilldesign.net is shared: site/og-image.png, 1200 × 630 px, made by
-// tools/build-og-image.mjs. It is published as /social/og-image.<hash>.png: a changed picture gets
-// a new address, so every platform fetches it afresh instead of showing its cached old copy.
+// The picture shown when chilldesign.net is shared: site/og-image.png, 1200 × 630 px, rendered by
+// tools/build-og-image.mjs from assets/og-image/og-card.html. It is published as
+// /social/og-image.<hash>.png: a changed picture gets a new address, so every platform fetches it
+// afresh instead of showing its cached old copy.
 // Without the file the site still publishes, with text-only previews.
-const OG_IMAGE = { src: path.join(ROOT, 'site/og-image.png'), dir: 'social', alt: 'Chill Design — portfolio of Vítězslav Richtr, graphic designer' };
+const OG_IMAGE = { src: path.join(ROOT, 'site/og-image.png'), dir: 'social', alt: 'Vítězslav Richtr in blackletter, with the Chill Design star. Graphic Design · Sports · Esports. chilldesign.net' };
 const X_ACCOUNT = '@chillldesign';
 
 async function socialImage() {
