@@ -1,0 +1,1680 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Ozvy</title>
+<meta name="description" content="Ozvy připomenou vašim zákazníkům, že je čas vrátit se na servis, kontrolu nebo další návštěvu. Automaticky a vaším jménem.">
+<meta name="theme-color" content="#F8F6FE">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 440 380'%3E%3Cpath d='M200 0C262 0 300 40 322 86C380 96 401 140 401 190C401 290 340 340 246 340H154C60 340-1 290-1 190C-1 140 20 96 78 86C100 40 138 0 200 0Z' fill='%2310103C' stroke='%23B688FF' stroke-width='22'/%3E%3Cellipse cx='164' cy='214' rx='26' ry='46' fill='%23F8F6FE'/%3E%3Cellipse cx='236' cy='214' rx='26' ry='46' fill='%23F8F6FE'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..700&family=Inter:opsz,wght@14..32,400..800&display=swap">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ---------- Fonts ----------
+   Headlines use Agrandir Narrow (Brand Guidelines §4). It is a licensed Pangram Pangram face and
+   is not in this repository, so it is picked up from the viewer's machine when installed; to ship
+   it, add the licensed .woff2 files next to this page and append url(...) sources below.
+   Until then Bricolage Grotesque, narrowed with its width axis, stands in. */
+@font-face { font-family: "Agrandir Narrow"; font-weight: 500; font-display: swap; src: local("Agrandir Narrow Medium"), local("AgrandirNarrow-Medium"), local("Agrandir Narrow"); }
+@font-face { font-family: "Agrandir Narrow"; font-weight: 700; font-display: swap; src: local("Agrandir Narrow Bold"), local("AgrandirNarrow-Bold"); }
+
+/* ---------- Tokens ----------
+   Layout: night bands show what Ozvy does in the background, day bands show what the business
+   owner sees and decides. Left-aligned editorial type on a 1200px wrap. */
+:root {
+  /* Primary palette (Brand Guidelines §3) */
+  --bolt-black: #020A18;
+  --medium-black: #10103C;
+  --dark-purple: #4322AA;
+  --bolt-blue: #133EE3;
+  --cyan: #68D8FC;
+  --purple: #B688FF;
+  --brand-white: #F8F6FE;
+  /* Secondary palette: only inside light gradients and small illustration details */
+  --mid-blue: #006CFF;
+  --light-blue: #D1D8FA;
+  --light-cyan: #B2ECFF;
+  --light-purple: #C5BFFF;
+  --light-pink: #DECFFF;
+  /* Neutrals */
+  --gray-100: #121624;
+  --gray-200: #333747;
+  --gray-300: #4B4F5E;
+  --gray-500: #8B8FA3;
+  --gray-600: #B6BBCF;
+  --gray-700: #D6D6E1;
+  --gray-800: #E9EBF7;
+  --gray-900: #EFEFFA;
+  --gray-950: #F4F4FC;
+
+  /* Gradients, sampled from the guideline swatches; used as backgrounds only */
+  --grad-dark-1:
+    radial-gradient(70% 60% at 88% 96%, rgba(94, 77, 190, .9) 0%, rgba(52, 51, 161, .55) 38%, transparent 72%),
+    linear-gradient(162deg, #020A18 0%, #070F33 34%, #111241 62%, #1B207C 100%);
+  --grad-dark-2: linear-gradient(135deg, #1B1C4D 0%, #0C1D6A 26%, #003CD3 62%, #3168FA 86%, #677FFF 100%);
+  --grad-light-1:
+    radial-gradient(52% 46% at 92% 6%, rgba(209, 216, 250, .95) 0%, transparent 70%),
+    radial-gradient(44% 40% at 4% 98%, rgba(197, 191, 255, .55) 0%, transparent 72%),
+    var(--brand-white);
+  /* Light Gradient 3 is drawn in .anatomy, where its height follows the conversation. */
+  /* Backgrounds follow boltapp.com/pay: a light hero, flat Bolt Black below, one raised band. */
+  --raised: #101425;
+
+  --font-display: "Agrandir Narrow", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display-stretch: 90%;
+
+  --text-hero: clamp(3.1rem, 1.85rem + 5.3vw, 6.6rem);
+  --text-h2: clamp(2rem, 1.45rem + 2.3vw, 3.5rem);
+  --text-h3: clamp(1.3rem, 1.15rem + .6vw, 1.65rem);
+  --text-lead: clamp(1.125rem, 1.05rem + .32vw, 1.3rem);
+  --text-body: 1.0625rem;
+  --text-small: .9375rem;
+  --text-micro: .8125rem;
+
+  --gutter: clamp(16px, 4.5vw, 56px);
+  --wrap: 1200px;
+  --band-y: clamp(72px, 8.5vw, 120px);
+  --r-tile: 28px;
+  --r-card: 20px;
+  --r-bubble: 22px;
+
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --ease-spring: linear(0, .009, .035 2.1%, .141 4.4%, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1);
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  background: var(--bolt-black);
+  color: var(--brand-white);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--bolt-black); }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+svg { display: block; }
+strong, b { font-weight: 600; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+.day :focus-visible { outline-color: var(--bolt-blue); }
+.skip {
+  position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 80;
+  padding: 10px 16px; border-radius: 999px; background: var(--cyan); color: var(--bolt-black);
+  font-weight: 600; text-decoration: none; transform: translateY(-160%); transition: transform .2s var(--ease-out);
+}
+.skip:focus-visible { transform: none; }
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--wrap) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+.band { position: relative; padding-block: var(--band-y); }
+.night { color: var(--brand-white); }
+.day { color: var(--bolt-black); background: var(--brand-white); }
+.day + .day { padding-top: calc(var(--band-y) * .4); }
+.night:not(.roi) + .night:not(.roi, .contact) { padding-top: calc(var(--band-y) * .4); }
+
+/* ---------- Type ---------- */
+.display {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 700;
+  letter-spacing: -.018em;
+  line-height: .98;
+  text-wrap: balance;
+}
+.h-hero { font-size: var(--text-hero); line-height: .92; letter-spacing: -.024em; }
+.h2 { font-size: var(--text-h2); }
+.h3 { font-size: var(--text-h3); line-height: 1.1; letter-spacing: -.01em; }
+.subline { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 500; letter-spacing: -.01em; }
+.lead { font-size: var(--text-lead); line-height: 1.5; text-wrap: pretty; }
+.night .lead { color: var(--gray-600); }
+.day .lead { color: var(--gray-300); }
+.hl-night { color: var(--cyan); }
+.hl-day { color: var(--mid-blue); }
+p { text-wrap: pretty; }
+.head { display: grid; gap: 18px; max-width: 46rem; }
+.caption { font-size: var(--text-micro); }
+.day .caption { color: var(--gray-300); }
+.night .caption { color: var(--gray-600); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 26px; border-radius: 999px;
+  font-size: 1rem; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap;
+  transition: transform .16s var(--ease-out), background-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.btn:active { transform: scale(.97); }
+.btn--cyan { background: var(--cyan); color: var(--bolt-black); }
+.btn--blue { background: var(--bolt-blue); color: var(--brand-white); }
+.btn--ghost { color: var(--brand-white); box-shadow: inset 0 0 0 1.5px rgba(248, 246, 254, .28); }
+.btn--ghost-day { color: var(--bolt-black); box-shadow: inset 0 0 0 1.5px rgba(16, 16, 60, .22); }
+.btn--sm { min-height: 42px; padding: 0 18px; font-size: .9375rem; }
+@media (hover: hover) and (pointer: fine) {
+  .btn--cyan:hover { background: var(--light-cyan); box-shadow: 0 10px 34px -10px rgba(104, 216, 252, .7); }
+  .btn--blue:hover { background: #2a52f0; box-shadow: 0 10px 30px -12px rgba(19, 62, 227, .8); }
+  .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px rgba(248, 246, 254, .7); }
+  .btn--ghost-day:hover { box-shadow: inset 0 0 0 1.5px rgba(16, 16, 60, .55); }
+}
+
+/* ---------- Navigation ---------- */
+.nav {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
+  transition: color .3s ease, box-shadow .3s ease;
+}
+.nav::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: rgba(2, 10, 24, .62);
+  -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  opacity: 0; transition: opacity .3s ease, background-color .3s ease;
+}
+.nav.is-stuck::before { opacity: 1; }
+.nav[data-tone="day"] { color: var(--bolt-black); }
+.nav[data-tone="day"]::before { background: rgba(248, 246, 254, .8); }
+.nav[data-tone="day"].is-stuck { box-shadow: 0 1px 0 rgba(16, 16, 60, .08); }
+.nav__inner { display: flex; align-items: center; gap: 24px; min-height: 72px; }
+/* Temporary wordmark: the final Ozvy logo is not designed yet. Swap this element for the logo. */
+.wordmark {
+  font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700;
+  font-size: 1.85rem; letter-spacing: -.035em; line-height: 1; text-decoration: none;
+  color: var(--brand-white); padding-block: 8px 11px; transition: color .3s ease;
+}
+.nav[data-tone="day"] .wordmark { color: var(--bolt-blue); }
+.nav__links { display: flex; gap: 2px; list-style: none; }
+.nav__links a {
+  display: block; padding: 10px 13px; border-radius: 999px; font-size: .9375rem; font-weight: 600;
+  text-decoration: none; opacity: .82; transition: opacity .2s ease, background-color .2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav__links a:hover { opacity: 1; background: rgba(248, 246, 254, .1); }
+  .nav[data-tone="day"] .nav__links a:hover { background: rgba(16, 16, 60, .06); }
+}
+.nav[data-tone="day"] .btn--cyan { background: var(--bolt-blue); color: var(--brand-white); }
+.nav__menu-btn { display: none; width: 44px; height: 44px; border-radius: 999px; place-content: center; }
+.nav__menu-btn span { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .25s var(--ease-out); }
+.nav__menu-btn span + span { margin-top: 5px; }
+.nav__menu-btn[aria-expanded="true"] span:first-child { transform: translateY(3.5px) rotate(45deg); }
+.nav__menu-btn[aria-expanded="true"] span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+@media (width <= 1020px) {
+  .nav__inner { gap: 12px; min-height: 64px; }
+  .nav__cta { margin-left: auto; }
+  .nav__menu-btn { display: grid; order: 3; margin: 0 -10px 0 -4px; }
+  .nav__panel {
+    position: absolute; top: 100%; left: 0; right: 0;
+    padding: 8px max(var(--gutter), env(safe-area-inset-right, 0px)) 20px max(var(--gutter), env(safe-area-inset-left, 0px));
+    background: var(--bolt-black); box-shadow: 0 24px 40px -24px rgba(0, 0, 0, .6);
+  }
+  .nav[data-tone="day"] .nav__panel { background: var(--brand-white); }
+  .nav__panel[hidden] { display: none; }
+  .nav__links { flex-direction: column; margin: 0; }
+  .nav__links a { padding: 14px 4px; font-size: 1.125rem; opacity: 1; border-radius: 0; }
+  .nav__links li + li a { box-shadow: inset 0 1px 0 rgba(182, 187, 207, .18); }
+}
+@media (width > 1020px) { .nav__panel { display: contents; } .nav__panel[hidden] { display: contents; } .nav__panel > nav { margin-left: auto; } }
+@media (width <= 1020px) { html:not(.js) .nav__menu-btn, html:not(.js) .nav__panel { display: none; } }
+
+/* ---------- Oswald ----------
+   Body and face are separate layers: blinks and mood changes repaint only the small face SVG,
+   and the float is a transform on the wrapper (compositor only). */
+.oswald { position: relative; display: block; width: var(--os-w, 320px); aspect-ratio: 500 / 440; flex: none; }
+.oswald__float { position: absolute; inset: 0; }
+.oswald__float > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.oswald.is-live .oswald__float { animation: os-float 2.5s var(--ease-in-out) 2 alternate; }
+@keyframes os-float { from { transform: translateY(0); } to { transform: translateY(-3%); } }
+/* The face lives in a <use> clone, which page selectors cannot reach through; custom properties
+   inherit into it, so mood, gaze and blink are set on .oswald and read here. */
+.os-look { transform: translate(var(--lx, 0px), var(--ly, 0px)); transition: transform .6s var(--ease-out); }
+.os-blink { transform: scaleY(var(--blink, 1)); transform-box: view-box; transform-origin: 200px 218px; transition: transform var(--blink-t, .14s) var(--ease-out); }
+.oswald.is-blinking { --blink: .08; --blink-t: .07s; }
+.m { opacity: var(--on, 0); transform: scale(calc(.8 + .2 * var(--on, 0))); transform-box: fill-box; transform-origin: center; transition: opacity .16s ease, transform .32s var(--ease-out); }
+.m-open { --on: var(--m-open, 0); }
+.m-happy { --on: var(--m-happy, 0); }
+.m-excited { --on: var(--m-excited, 0); }
+.m-curious { --on: var(--m-curious, 0); }
+.m-thinking { --on: var(--m-thinking, 0); }
+.m-tired { --on: var(--m-tired, 0); }
+.m-wink { --on: var(--m-wink, 0); }
+.oswald[data-mood="open"] { --m-open: 1; }
+.oswald[data-mood="happy"] { --m-happy: 1; }
+.oswald[data-mood="excited"] { --m-excited: 1; }
+.oswald[data-mood="curious"] { --m-curious: 1; }
+.oswald[data-mood="thinking"] { --m-thinking: 1; }
+.oswald[data-mood="tired"] { --m-tired: 1; }
+.oswald[data-mood="wink"] { --m-wink: 1; }
+
+/* Echo: Oswald's own outline, sent outwards when he "speaks" (ozvěna = echo). */
+.echo { position: absolute; inset: 0; pointer-events: none; }
+.echo svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; }
+.echo use { fill: none; stroke: var(--echo, var(--cyan)); stroke-width: 5; }
+.is-pinging .echo svg { animation: echo 1.9s var(--ease-out) both; }
+.is-pinging .echo svg:nth-child(2) { animation-delay: .22s; }
+.is-pinging .echo svg:nth-child(3) { animation-delay: .44s; }
+@keyframes echo {
+  0% { opacity: 0; transform: scale(.96); }
+  12% { opacity: .9; }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+
+/* ---------- Hero ---------- */
+.hero { position: relative; background: var(--brand-white); padding-block: clamp(28px, 5vw, 64px) clamp(72px, 9vw, 128px); overflow: clip; margin-top: -72px; padding-top: calc(72px + clamp(28px, 5vw, 64px)); }
+.hero::before {
+  content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: min(64%, 1000px); pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 520'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23C3ABFB' stop-opacity='.75'/%3E%3Cstop offset='.75' stop-color='%23E6DDFD' stop-opacity='.25'/%3E%3Cstop offset='1' stop-color='%23F8F6FE' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='1' y1='0' x2='.2' y2='1'%3E%3Cstop offset='0' stop-color='%23D2C2FC' stop-opacity='.85'/%3E%3Cstop offset='.6' stop-color='%23EAE3FE' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%23F8F6FE' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23B9D0FB' stop-opacity='.2'/%3E%3Cstop offset='.5' stop-color='%23A8C5FA' stop-opacity='.75'/%3E%3Cstop offset='1' stop-color='%2398BCF8' stop-opacity='.85'/%3E%3C/linearGradient%3E%3Cfilter id='s' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='2'/%3E%3C/filter%3E%3Cfilter id='m' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='8'/%3E%3C/filter%3E%3Cfilter id='l' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeGaussianBlur stdDeviation='16'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M70 470 300 160v310z' fill='url(%23a)' filter='url(%23s)'/%3E%3Cpath d='M190 520 720 20v500z' fill='url(%23b)' filter='url(%23m)'/%3E%3Cpath d='M520 330 700 300v190H520z' fill='url(%23c)' filter='url(%23l)'/%3E%3C/svg%3E") right bottom / 100% auto no-repeat;
+}
+.hero__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.hero__copy { display: grid; gap: 28px; padding-block: clamp(24px, 6vw, 72px); }
+.hero__copy .lead { max-width: 33rem; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+
+.stage { position: relative; display: grid; grid-template-areas: "note" "os" "time"; justify-items: end; container-type: inline-size; }
+.stage__note { grid-area: note; justify-self: start; position: relative; z-index: 3; width: min(100%, 23.5rem); margin-bottom: -7cqi; }
+.stage__os { grid-area: os; position: relative; z-index: 1; margin-right: -2cqi; }
+.stage__os .oswald { --os-w: min(80cqi, 500px); }
+.stage__glow { position: absolute; inset: 18% -10% -6% 4%; background: radial-gradient(50% 50% at 50% 55%, rgba(182, 136, 255, .28), transparent 70%); pointer-events: none; }
+.hero .oswald { --echo: var(--mid-blue); --os-halo: .3; --os-floor: .45; }
+.oswald-btn { position: relative; display: block; border-radius: 40%; }
+.oswald-btn:focus-visible { outline-offset: -12%; }
+
+/* An incoming SMS, styled like a phone notification. */
+.note {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center;
+  padding: 16px 18px 18px; border-radius: var(--r-bubble);
+  background: rgba(248, 246, 254, .96); color: var(--bolt-black);
+  box-shadow: 0 30px 60px -28px rgba(16, 16, 60, .35), 0 0 0 1px rgba(16, 16, 60, .06);
+}
+.note__icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--bolt-blue); color: var(--brand-white); grid-row: span 2; align-self: start; }
+.note__from { font-weight: 600; font-size: var(--text-small); line-height: 1.3; }
+.note__time { font-size: var(--text-micro); color: var(--gray-300); }
+.note__text { grid-column: 2 / -1; font-size: var(--text-small); line-height: 1.45; color: var(--gray-200); }
+
+/* Time strip: from the last visit to today. */
+.time { grid-area: time; justify-self: stretch; position: relative; margin-top: 6px; padding-top: 18px; }
+.time__track { position: relative; height: 2px; border-radius: 2px; background: rgba(16, 16, 60, .1); margin-inline: calc(100% / 14); }
+.time__fill { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--purple), var(--cyan)); transform-origin: left; }
+.time__months { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 14px; list-style: none; text-align: center; font-size: var(--text-micro); font-weight: 600; color: var(--gray-300); font-variant-numeric: tabular-nums; }
+.time__months li { position: relative; }
+.time__months li::before { content: ""; position: absolute; left: 50%; top: -21px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--gray-700); transition: background-color .3s ease; }
+.time__months .is-visit::before, .time__months .is-today::before { width: 12px; height: 12px; margin-left: -6px; top: -24px; }
+.time__months .is-visit::before { background: var(--purple); }
+.time__months .is-today::before { background: var(--cyan); box-shadow: 0 0 0 6px rgba(104, 216, 252, .18); }
+.time__months small { display: block; margin-top: 2px; font-size: .75rem; font-weight: 500; color: var(--gray-300); }
+.time__months .is-visit, .time__months .is-today { color: var(--bolt-black); }
+.time__caption { margin-top: 22px; font-size: var(--text-micro); color: var(--gray-300); text-align: center; }
+
+/* The orchestrated moment: months pass, Oswald sends, the SMS lands. Only with JS and motion. */
+.js .hero:not(.is-ready) .stage__note { opacity: 0; }
+.js .hero:not(.is-ready) .time__fill { transform: scaleX(0); }
+.js .hero.is-ready .time__fill { animation: time-fill 1.5s var(--ease-in-out) .25s both; }
+.js .hero.is-ready .time__months li:not(.is-visit) { animation: month-on .4s ease both; animation-delay: calc(.35s + var(--i) * .2s); }
+.js .hero.is-ready .stage__note { animation: note-in .7s var(--ease-spring) 1.95s both; }
+@keyframes time-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes month-on { from { color: var(--gray-700); } }
+@keyframes note-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* ---------- How it works: the app, then three steps ---------- */
+.app {
+  margin-top: clamp(40px, 5vw, 64px); border-radius: var(--r-card); background: #fff; overflow: hidden;
+  box-shadow: 0 50px 90px -50px rgba(0, 0, 0, .9);
+  font-size: .875rem; color: var(--bolt-black);
+}
+.app__bar { display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 18px; border-bottom: 1px solid var(--gray-800); }
+.app__dots { display: flex; gap: 6px; }
+.app__dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--gray-700); }
+.app__brand { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; font-size: 1.2rem; letter-spacing: -.03em; color: var(--bolt-blue); }
+.app__org { margin-left: auto; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.app__org i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--light-purple); color: var(--medium-black); font-style: normal; font-size: .75rem; }
+.app__body { display: grid; grid-template-columns: 200px minmax(0, 1fr); }
+.app__side { padding: 18px 12px; background: var(--gray-950); border-right: 1px solid var(--gray-800); display: grid; gap: 2px; align-content: start; list-style: none; }
+.app__side li { padding: 9px 12px; border-radius: 10px; color: var(--gray-300); font-weight: 600; }
+.app__side .is-on { background: rgba(19, 62, 227, .09); color: var(--bolt-blue); }
+.app__main { padding: clamp(18px, 2.4vw, 28px); display: grid; gap: 20px; min-width: 0; }
+.app__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.app__title { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; font-size: 1.45rem; letter-spacing: -.015em; }
+.app__filter { padding: 7px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--gray-700); font-weight: 600; color: var(--gray-300); white-space: nowrap; }
+.app__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stat { padding: 14px 16px; border-radius: 14px; background: var(--gray-950); }
+.stat b { display: block; font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: 1.7rem; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--gray-300); font-size: .8125rem; font-weight: 600; }
+.rows { display: grid; }
+.row { display: grid; grid-template-columns: 1.3fr 1.1fr .9fr .9fr 7.5rem; gap: 12px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--gray-900); font-variant-numeric: tabular-nums; }
+.row--head { padding-top: 0; color: var(--gray-300); font-size: .75rem; font-weight: 600; border-bottom-color: var(--gray-800); }
+.row b { font-weight: 600; }
+.row small { display: none; color: var(--gray-300); font-size: .75rem; }
+.row > span:not(:first-child) { color: var(--gray-200); }
+.state { justify-self: start; padding: 4px 10px; border-radius: 999px; font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.state--plan { background: var(--gray-900); color: var(--gray-200); }
+.state--sent { background: rgba(19, 62, 227, .1); color: var(--bolt-blue); }
+.state--out { box-shadow: inset 0 0 0 1px var(--gray-700); color: var(--gray-300); }
+.app-caption { margin-top: 14px; }
+
+.steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 44px); margin-top: clamp(48px, 6vw, 72px); }
+.step { display: grid; gap: 12px; align-content: start; }
+.step__n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--bolt-blue); color: var(--brand-white); font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; font-size: 1.05rem; line-height: 1; }
+.step p { color: var(--gray-600); max-width: 30rem; }
+
+/* ---------- Night band: rhythm by trade ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(36px, 4vw, 52px); }
+.tab {
+  padding: 11px 20px; border-radius: 999px; font-size: .9375rem; font-weight: 600; color: var(--gray-600);
+  box-shadow: inset 0 0 0 1.5px rgba(182, 187, 207, .22);
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease, transform .16s var(--ease-out);
+}
+.tab:active { transform: scale(.97); }
+.tab[aria-selected="true"] { background: var(--brand-white); color: var(--bolt-black); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .tab[aria-selected="false"]:hover { color: var(--brand-white); box-shadow: inset 0 0 0 1.5px rgba(182, 187, 207, .5); } }
+.panel { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: stretch; }
+.panel__year { border-radius: var(--r-tile); padding: clamp(22px, 3vw, 36px); background: rgba(16, 16, 60, .72); box-shadow: inset 0 0 0 1px rgba(182, 187, 207, .1); display: grid; gap: 28px; align-content: space-between; min-width: 0; }
+.panel__rule { font-size: var(--text-h3); line-height: 1.15; color: var(--brand-white); }
+.year { container-type: inline-size; position: relative; padding-top: 40px; }
+.year__line { height: 2px; border-radius: 2px; background: rgba(182, 187, 207, .2); }
+.year__months { display: grid; grid-template-columns: repeat(12, 1fr); list-style: none; margin-top: 12px; text-align: center; font-size: .75rem; font-weight: 600; color: var(--gray-500); }
+.year__dots { position: absolute; left: 0; right: 0; top: 40px; height: 2px; }
+.dot {
+  position: absolute; left: 0; top: 1px; width: 0; height: 0;
+  transform: translateX(calc(var(--x, 0) * 100cqi)); opacity: 0;
+  transition: transform .55s var(--ease-in-out), opacity .2s ease;
+}
+.dot.is-on { opacity: 1; }
+.dot::before { content: ""; position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 0 5px rgba(104, 216, 252, .16), 0 0 18px rgba(104, 216, 252, .7); }
+.dot span { position: absolute; bottom: 14px; left: 0; transform: translateX(-50%); font-size: .75rem; font-weight: 600; color: var(--cyan); white-space: nowrap; }
+.panel__sms { position: relative; border-radius: var(--r-tile); padding: clamp(22px, 3vw, 32px); background: var(--grad-dark-2); display: grid; align-content: space-between; gap: 20px; overflow: hidden; min-width: 0; }
+.panel__label { font-size: var(--text-micro); font-weight: 600; color: rgba(248, 246, 254, .78); }
+.bubble { position: relative; max-width: 22rem; padding: 14px 16px; border-radius: 20px 20px 20px 6px; background: var(--brand-white); color: var(--bolt-black); font-size: var(--text-small); line-height: 1.45; box-shadow: 0 20px 40px -24px rgba(2, 10, 24, .8); }
+.bubble__from { display: block; margin-bottom: 4px; font-size: var(--text-micro); font-weight: 600; color: var(--bolt-blue); }
+.panel__others { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 500; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.8rem); line-height: 1.15; color: var(--brand-white); }
+.is-swapping { animation: swap-in .32s var(--ease-out) both; }
+@keyframes swap-in { from { opacity: 0; transform: translateY(8px); filter: blur(2px); } }
+
+/* ---------- Day band: the SMS, annotated ---------- */
+.anatomy { overflow: clip; }
+.anatomy__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; margin-top: clamp(40px, 5vw, 64px); }
+/* A two-message conversation in the style of iMessage: the reminder, then the customer's reply.
+   Tails are inline SVG, so they work over any background; the shadow is a drop-shadow on the
+   whole bubble, tail included. */
+.anatomy__chat { order: 2; display: grid; justify-items: center; }
+.chat { width: min(100%, 28rem); display: grid; }
+.chat__meta { font-size: var(--text-micro); font-weight: 600; color: var(--gray-600); font-variant-numeric: tabular-nums; }
+.chat__meta--time { margin: 0 0 8px 18px; }
+.chat__meta--read { justify-self: end; margin: 6px 6px 0 0; }
+.msg { position: relative; padding: 13px 18px 14px; border-radius: 22px; font-size: 1.0625rem; line-height: 1.42; overflow-wrap: break-word; }
+.msg__tail { position: absolute; bottom: -2px; width: 24px; height: 28px; fill: currentColor; }
+.msg__text { text-wrap: pretty; }
+.msg--in { justify-self: start; max-width: 90%; background: #262A3A; color: var(--brand-white); border-bottom-left-radius: 8px; }
+.msg--in .msg__tail { left: -10px; color: #262A3A; }
+.msg--out { justify-self: end; max-width: 74%; margin-top: 18px; background: var(--mid-blue); color: #fff; border-bottom-right-radius: 8px; }
+.msg--out .msg__tail { right: -10px; color: var(--mid-blue); transform: scaleX(-1); }
+.msg mark { background: transparent; color: inherit; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-color .2s ease, box-shadow .2s ease; }
+.msg__text[data-active="1"] mark[data-n="1"], .msg__text[data-active="2"] mark[data-n="2"], .msg__text[data-active="3"] mark[data-n="3"], .msg__text[data-active="4"] mark[data-n="4"] { background: var(--light-cyan); box-shadow: 0 0 0 3px var(--light-cyan); color: var(--bolt-black); }
+.notes .n {
+  display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin-right: .3em; border-radius: 50%;
+  background: var(--bolt-blue); color: var(--brand-white); font-size: .68em; font-weight: 600; vertical-align: .18em; line-height: 1;
+}
+.notes { list-style: none; display: grid; gap: 6px; }
+.note-item { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 14px 16px; border-radius: 18px; transition: background-color .2s ease; cursor: default; }
+.note-item .n { grid-row: span 2; margin-top: .25em; font-size: .8125rem; width: 1.75rem; height: 1.75rem; vertical-align: 0; }
+.note-item b { font-size: 1.0625rem; line-height: 1.35; }
+.note-item p { color: var(--gray-600); font-size: var(--text-small); line-height: 1.5; }
+.note-item.is-active { background: rgba(248, 246, 254, .07); }
+.anatomy__fine { margin-top: 30px; font-size: var(--text-micro); color: var(--gray-600); text-align: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Day band: benefits ---------- */
+.benefits__grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(32px, 6vw, 96px); align-items: center; margin-top: clamp(40px, 5vw, 64px); }
+.todo { border-radius: var(--r-tile); background: #fff; color: var(--bolt-black); padding: clamp(22px, 3vw, 32px); box-shadow: 0 40px 70px -46px rgba(0, 0, 0, .9); }
+.todo__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--gray-800); }
+.todo__title { font-size: 1.35rem; }
+.todo__count { font-size: var(--text-micro); font-weight: 600; color: var(--gray-300); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.todo ul { list-style: none; }
+.task { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--gray-900); }
+.task__box { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--gray-700); display: grid; place-items: center; color: #fff; transition: background-color .25s ease, box-shadow .25s ease; }
+.task__box path { stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .3s var(--ease-out) .1s; }
+.task__what { min-width: 0; line-height: 1.3; }
+.task__what b { display: block; font-size: 1rem; transition: color .25s ease; }
+.task__what span { font-size: .875rem; color: var(--gray-300); }
+.task__tag { font-size: .75rem; font-weight: 600; color: var(--bolt-blue); padding: 5px 10px; border-radius: 999px; background: rgba(19, 62, 227, .08); opacity: 0; transform: translateX(-6px); transition: opacity .25s ease, transform .3s var(--ease-out); white-space: nowrap; }
+.task.is-done .task__box { background: var(--bolt-blue); box-shadow: none; }
+.task.is-done .task__box path { stroke-dashoffset: 0; }
+.task.is-done .task__what b { color: var(--gray-300); text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--gray-500); }
+.task.is-done .task__tag { opacity: 1; transform: none; }
+.todo__foot { display: flex; align-items: center; gap: 10px; padding-top: 16px; font-size: var(--text-small); color: var(--gray-300); }
+.todo__foot svg { flex: none; color: var(--gray-500); transition: color .25s ease; }
+.todo.is-finished .todo__foot svg { color: var(--bolt-blue); }
+.gains { list-style: none; display: grid; gap: clamp(28px, 3.4vw, 40px); }
+.gain { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: start; }
+.gain svg { grid-row: span 2; margin-top: 4px; color: var(--cyan); }
+.gain p { color: var(--gray-600); max-width: 32rem; }
+
+/* ---------- Night band: return on investment ---------- */
+/* The edges copy Bolt's: a rising line with a lightning notch at the middle, top and bottom. */
+.roi {
+  background: var(--raised);
+  padding-block: calc(var(--band-y) + 4vw) calc(var(--band-y) + 3.6vw);
+  clip-path: polygon(0 5.17vw, 50.3% 1.38vw, 49.3% 4vw, 100% 0, 100% calc(100% - 4.83vw), 50.3% calc(100% - 3.59vw), 49.3% calc(100% - 1.03vw), 0 100%);
+}
+.roi__grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.calc { border-radius: var(--r-tile); padding: clamp(22px, 3vw, 36px); background: rgba(2, 10, 24, .55); box-shadow: inset 0 0 0 1px rgba(182, 187, 207, .14); display: grid; gap: 26px; }
+.field { display: grid; gap: 10px; }
+.field__top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.field label { font-weight: 600; color: var(--brand-white); }
+.field output { font-weight: 600; color: var(--cyan); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.range { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; border-radius: 999px; }
+.range::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--cyan) var(--p, 50%), rgba(182, 187, 207, .22) var(--p, 50%)); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--brand-white); box-shadow: 0 0 0 5px rgba(104, 216, 252, .3); }
+.range::-moz-range-track { height: 6px; border-radius: 6px; background: rgba(182, 187, 207, .22); }
+.range::-moz-range-progress { height: 6px; border-radius: 6px; background: var(--cyan); }
+.range::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--brand-white); box-shadow: 0 0 0 5px rgba(104, 216, 252, .3); }
+.calc__result { padding-top: 22px; border-top: 1px solid rgba(182, 187, 207, .16); display: grid; gap: 6px; }
+.calc__result span { font-size: var(--text-small); color: var(--gray-600); }
+.calc__sum { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; font-size: clamp(2.4rem, 1.8rem + 2.4vw, 3.6rem); line-height: 1; letter-spacing: -.02em; color: var(--cyan); font-variant-numeric: tabular-nums; }
+
+/* ---------- Day band: pilot ---------- */
+.pilot__steps { --pgap: clamp(20px, 2.6vw, 36px); list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--pgap); margin-top: clamp(40px, 5vw, 64px); }
+.pilot__step:not(:last-child)::after { content: ""; position: absolute; left: 46px; right: calc(-1 * var(--pgap) + 12px); top: 17px; height: 2px; border-radius: 2px; background: rgba(182, 187, 207, .22); }
+.pilot__step { position: relative; display: grid; gap: 12px; align-content: start; }
+.pilot__step p { color: var(--gray-600); }
+.pilot__foot { margin-top: clamp(36px, 4vw, 52px); display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding: 22px 26px; border-radius: var(--r-card); background: rgba(16, 16, 60, .6); box-shadow: inset 0 0 0 1px rgba(182, 187, 207, .1); }
+.pilot__foot p { color: var(--gray-600); flex: 1 1 18rem; }
+
+/* ---------- Night band: security and data ---------- */
+.rules { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: clamp(40px, 5vw, 56px); }
+.rule { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 6px 18px; padding: clamp(20px, 2.6vw, 28px); border-radius: var(--r-card); background: rgba(16, 16, 60, .6); box-shadow: inset 0 0 0 1px rgba(182, 187, 207, .1); }
+.rule__icon { grid-row: span 2; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(104, 216, 252, .1); color: var(--cyan); }
+.rule p { color: var(--gray-600); }
+
+/* ---------- Day band: FAQ ---------- */
+.faq__grid { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+.faq__head { position: sticky; top: 104px; display: grid; gap: 18px; }
+.qa { border-bottom: 1px solid rgba(182, 187, 207, .16); }
+.qa:first-child { border-top: 1px solid rgba(182, 187, 207, .16); }
+.qa summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; cursor: pointer; list-style: none; font-weight: 600; font-size: 1.0625rem; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary i { flex: none; position: relative; width: 28px; height: 28px; border-radius: 50%; background: rgba(248, 246, 254, .06); box-shadow: inset 0 0 0 1px rgba(182, 187, 207, .16); }
+.qa summary i::before, .qa summary i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; border-radius: 2px; background: var(--cyan); transition: transform .25s var(--ease-out); }
+.qa summary i::after { transform: rotate(90deg); }
+.qa[open] summary i::after { transform: rotate(0deg); }
+.qa p { padding: 0 48px 22px 0; color: var(--gray-600); max-width: 40rem; }
+@media (hover: hover) and (pointer: fine) { .qa summary:hover { color: var(--cyan); } }
+
+/* ---------- Night band: contact ---------- */
+.contact { overflow: clip; }
+.contact::before {
+  content: ""; position: absolute; left: -3vw; top: 0; width: min(31vw, 460px); aspect-ratio: 900 / 660; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 660'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='.7' y2='1'%3E%3Cstop offset='0' stop-color='%237453F2' stop-opacity='.9'/%3E%3Cstop offset='.55' stop-color='%233534B8' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%231F6BFF' stop-opacity='.85'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='.6' y2='1'%3E%3Cstop offset='0' stop-color='%238C6BFF'/%3E%3Cstop offset='.6' stop-color='%234A3AC8' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23233A9E' stop-opacity='0'/%3E%3C/linearGradient%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%231E7BFF' stop-opacity='.95'/%3E%3Cstop offset='1' stop-color='%231E7BFF' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cfilter id='m' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='14'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M0 90 490 420v170L0 560z' fill='url(%23a)' filter='url(%23m)'/%3E%3Cellipse cx='110' cy='500' rx='120' ry='90' fill='url(%23g)'/%3E%3Cpath d='M405 270 640 510 405 470z' fill='url(%23b)'/%3E%3C/svg%3E") left top / contain no-repeat; opacity: .9;
+}
+.contact__grid { position: relative; }
+.contact__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.contact__text { display: grid; gap: 24px; justify-items: start; }
+.contact .oswald { --os-w: clamp(140px, 15vw, 190px); margin-bottom: -4px; }
+.card {
+  border-radius: var(--r-tile); padding: clamp(22px, 3vw, 34px); background: rgba(248, 246, 254, .97); color: var(--bolt-black);
+  box-shadow: 0 40px 80px -40px rgba(2, 10, 24, .9); display: grid; gap: 22px;
+}
+.card__label { font-size: var(--text-micro); font-weight: 600; color: var(--gray-300); }
+.person { display: flex; align-items: center; gap: 14px; }
+.person__av { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--light-purple); color: var(--medium-black); font-weight: 600; flex: none; }
+.person b { display: block; font-size: 1.125rem; line-height: 1.3; }
+.person span { color: var(--gray-300); font-size: var(--text-small); }
+.lines { display: grid; border-top: 1px solid var(--gray-800); }
+.line { display: grid; grid-template-columns: 5.5rem 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--gray-800); }
+.line dt { color: var(--gray-300); font-size: var(--text-small); }
+.line dd { font-weight: 600; user-select: all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.copy { padding: 6px 12px; border-radius: 999px; font-size: .8125rem; font-weight: 600; color: var(--bolt-blue); background: rgba(19, 62, 227, .08); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .copy:hover { background: rgba(19, 62, 227, .14); } }
+.card__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.card__legal { font-size: var(--text-micro); color: var(--gray-300); }
+.card__actions .btn--ghost { color: var(--bolt-black); box-shadow: inset 0 0 0 1.5px var(--gray-700); }
+@media (hover: hover) and (pointer: fine) { .card__actions .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px var(--gray-500); } }
+
+/* ---------- Footer ----------
+   A 1:1 copy of the Bolt footer, adapted to Ozvy. Measured from a screenshot of boltapp.com
+   (a 2532px-wide window, scaled to 2000px), its pasted markup, and text rendered in Inter and
+   matched to the screenshot's glyph widths. Horizontal positions follow the viewport width as on
+   Bolt (4.25 % side padding, columns at 0 / 34.7 / 68.6 % of the content); type and vertical
+   spacing are fixed pixel values. Motion follows the markup: an arrow slides in before a
+   hovered link, and a shine loops across the badge. Bolt's stylesheet wasn't available, so
+   durations and easing match the rest of this page. */
+.foot { --fpad: max(16px, 4.25vw); --fill: #252A41; --foot-ink: #D3D7ED; --foot-grey: #8E92AF; background: var(--bolt-black); color: var(--foot-grey); border-top: 1px solid #161C2C; font-size: 1rem; }
+.foot a { color: inherit; text-decoration: none; }
+.foot__in { padding-left: max(var(--fpad), env(safe-area-inset-left, 0px)); padding-right: max(var(--fpad), env(safe-area-inset-right, 0px)); }
+.foot__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px 40px; padding-top: 75px; }
+.foot__social { display: flex; gap: 22px; list-style: none; }
+.foot__social a { display: grid; place-items: center; width: 49px; height: 49px; border-radius: 8px; background: var(--fill); color: var(--foot-ink); transition: background-color .2s ease; }
+.foot__updates { position: relative; display: flex; align-items: center; gap: 10px 50px; margin-right: 1.48vw; }
+.foot__updates-label { position: relative; top: 2px; display: inline-flex; align-items: center; gap: 26px; font-size: .875rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; color: var(--brand-white); white-space: nowrap; }
+.foot__updates-label svg { flex: none; color: var(--mid-blue); }
+.foot__field { position: relative; width: 316px; }
+.foot__field input { display: block; width: 100%; height: 36px; padding: 0 44px 0 13px; border: 0; border-radius: 3px; background: var(--fill); color: var(--brand-white); font: 400 .875rem/1 var(--font-body); letter-spacing: -.02em; }
+.foot__field input::placeholder { color: var(--foot-ink); opacity: 1; }
+.foot__field input:focus-visible { outline-offset: 2px; border-radius: 3px; }
+.foot__field button { position: absolute; top: 0; right: 0; width: 43px; height: 36px; display: grid; place-items: center; color: var(--brand-white); border-radius: 3px; }
+.foot__status { position: absolute; top: calc(100% + 8px); right: 0; width: 330px; font-size: .8125rem; line-height: 1.4; color: var(--foot-ink); text-align: right; }
+.foot__status:empty { display: none; }
+.foot__nav { display: grid; grid-template-columns: 34.7% 33.9% minmax(0, 1fr); gap: 32px 0; padding-top: 108px; }
+.foot__h { font-size: 1.25rem; font-weight: 500; line-height: 28px; letter-spacing: -.01em; color: var(--brand-white); margin-bottom: 17px; }
+.foot__nav ul { list-style: none; }
+.foot__nav a {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 8' fill='none' stroke='%23000' stroke-width='1.33'%3E%3Cpath d='M0 4h9.6M6.3.5 9.8 4 6.3 7.5'/%3E%3C/svg%3E");
+  position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 14px; line-height: 30px; transition: color .2s ease;
+}
+.foot__nav a::before {
+  content: ""; position: absolute; left: 0; top: 11px; width: 11px; height: 8px; background: var(--mid-blue);
+  -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat;
+  opacity: 0; transform: translateX(-8px); transition: opacity .2s ease, transform .3s var(--ease-out);
+}
+.foot__nav a > span { transition: transform .3s var(--ease-out); }
+.foot__badge {
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; height: 19.5px; padding: 0 6px; white-space: nowrap;
+  border-radius: 999px; background: var(--mid-blue); color: #fff; text-transform: uppercase;
+  font-size: .65625rem; font-weight: 800; line-height: 1; letter-spacing: -.04em;
+}
+.foot__swipes { position: absolute; inset: 0; transform: translateX(calc(-100% - 4px)); pointer-events: none; }
+.foot__swipes span { position: absolute; top: -3px; bottom: -3px; background: rgba(255, 255, 255, .5); transform: skewX(-20deg); }
+.foot__swipes span:first-child { right: 7px; width: 9px; }
+.foot__swipes span:last-child { right: 0; width: 3px; }
+.foot__badge.is-shining .foot__swipes { animation: foot-swipe 3s cubic-bezier(.45, .05, .55, .95) infinite; }
+@keyframes foot-swipe { 25%, 100% { transform: translateX(22px); } }
+.foot__social--below { display: none; }
+.foot__mark {
+  margin-top: 16px; text-align: center; color: var(--brand-white); user-select: none;
+  font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700;
+  font-size: max(6.5rem, 11.47vw); line-height: .7; letter-spacing: -.03em; padding-bottom: .2em;
+}
+.foot__base { margin-top: 36px; border-top: 1px solid #1D212F; }
+.foot__base .foot__in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 28px; padding-top: 32px; padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); font-size: .875rem; font-weight: 500; line-height: 20px; letter-spacing: -.01em; }
+.foot__copy { display: inline-flex; align-items: center; gap: 11px; }
+.foot__sign { flex: none; color: var(--mid-blue); }
+.foot__legal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 15px; margin-right: 8.1vw; list-style: none; }
+.foot__legal a, .foot__legal button { display: inline-flex; align-items: center; gap: 6px; padding-block: 2px; transition: color .2s ease; }
+html:not(.js) .foot__legal li:has(> [data-consent-open]) { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .foot__social a[href]:hover { background: #343A57; }
+  .foot__nav a:hover, .foot__legal a[href]:hover, .foot__legal button:hover { color: var(--brand-white); }
+  .foot__nav a:hover::before { opacity: 1; transform: none; }
+  .foot__nav a:hover > span { transform: translateX(16.5px); }
+}
+
+/* ---------- Cookie settings ----------
+   Bolt's cookie preferences dialog, measured 1:1 from its screenshot, in a native <dialog>: focus
+   stays inside and Esc closes it. Non-essential categories start switched off, because a
+   pre-ticked box isn't valid consent under GDPR. */
+.consent {
+  --c-ink: #2C2F31; --c-row: #F0F4F7; --c-off: #D3D7ED;
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 8' fill='none' stroke='%23006CFF' stroke-width='1.6'%3E%3Cpath d='M1 4.2 4 7 10 1'/%3E%3C/svg%3E");
+  --check-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 8' fill='none' stroke='%23C9CEDC' stroke-width='1.6'%3E%3Cpath d='M1 4.2 4 7 10 1'/%3E%3C/svg%3E");
+  width: min(688px, 100vw - 32px); height: min(600px, 100dvh - 32px); max-width: none; max-height: none;
+  margin: auto; border: 0; border-radius: 8px; overflow: hidden; background: #fff; color: var(--c-ink);
+  font-family: var(--font-body); font-size: 1rem; line-height: 1.25; color-scheme: light;
+}
+.consent[open] { display: flex; flex-direction: column; }
+.consent::backdrop { background: rgba(0, 0, 0, .68); }
+.consent :focus-visible { outline-color: var(--mid-blue); }
+html:has(.consent[open]) { overflow: hidden; }
+.consent__head { flex: none; display: flex; align-items: center; justify-content: space-between; height: 73px; padding: 0 20px 0 22px; border-bottom: 1px solid var(--c-row); }
+.consent__title { font-size: 1rem; font-weight: 600; }
+.consent__close { display: grid; place-items: center; width: 44px; height: 44px; color: var(--mid-blue); border-radius: 50%; }
+.consent__body { flex: 1; overflow: auto; display: grid; align-content: start; gap: 6px; padding: 16px 22px; }
+.consent__row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 0 17px 0 20px;
+  border-radius: 24px; background: var(--c-row); font-weight: 600; letter-spacing: -.02em; cursor: pointer;
+}
+.switch { flex: none; position: relative; width: 52px; height: 26px; margin: 0; appearance: none; border-radius: 999px; background: var(--c-off); cursor: pointer; transition: background-color .2s ease; }
+.switch::before {
+  content: ""; position: absolute; top: 1px; left: 1px; width: 24px; height: 24px; border-radius: 50%;
+  background: #fff center / 11px 8px no-repeat; box-shadow: inset 0 0 0 1px var(--c-off); transition: transform .25s var(--ease-out);
+}
+.switch:checked { background: var(--mid-blue); }
+.switch:checked::before { transform: translateX(26px); background-image: var(--check); box-shadow: inset 0 0 0 1px var(--mid-blue); }
+.switch:disabled { background: var(--c-off); cursor: default; }
+.switch:disabled::before { background-image: var(--check-off); box-shadow: inset 0 0 0 1px var(--c-off); }
+.consent__row:has(.switch:disabled) { cursor: default; }
+.consent__foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 6px; padding: 16px 22px 15px; border-top: 1px solid var(--c-row); }
+.consent__save, .consent__btn { font-size: .84375rem; font-weight: 600; letter-spacing: -.02em; }
+.consent__save { padding: 12px 20px; color: var(--mid-blue); border-radius: 999px; }
+.consent__btns { display: flex; gap: 6px; }
+.consent__btn { min-width: 110px; height: 42px; padding: 0 22px; border-radius: 999px; transition: background-color .2s ease; }
+.consent__btn--line { box-shadow: inset 0 0 0 1px var(--mid-blue); color: #04091A; }
+.consent__btn--fill { background: var(--mid-blue); color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .consent__close:hover, .consent__btn--line:hover { background: rgba(0, 108, 255, .07); }
+  .consent__btn--fill:hover { background: #0060E6; }
+  .consent__save:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .consent[open] { animation: consent-in .22s var(--ease-out); }
+  .consent[open]::backdrop { animation: consent-fade .22s ease; }
+}
+@keyframes consent-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes consent-fade { from { opacity: 0; } }
+@media (width <= 520px) {
+  .consent__btns { flex: 1 1 100%; }
+  .consent__btn { flex: 1; min-width: 0; padding: 0 12px; }
+  .consent__save { order: 1; margin: 0 auto; }
+}
+
+/* ---------- Narrow screens ---------- */
+@media (width <= 980px) {
+  .hero__grid { grid-template-columns: minmax(0, 1fr); }
+  .hero__copy { padding-block: 24px 0; }
+  .stage { max-width: 560px; width: 100%; justify-self: center; }
+  .panel, .benefits__grid, .roi__grid, .faq__grid, .contact__grid { grid-template-columns: minmax(0, 1fr); }
+  .app__body { grid-template-columns: minmax(0, 1fr); }
+  .app__side { display: none; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .pilot__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
+  .pilot__step::after { display: none; }
+  .faq__head { position: static; }
+}
+@media (width <= 860px) {
+  .anatomy__grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .anatomy { --g3-y: 82%; }
+  .chat { width: min(100%, 30rem); }
+}
+@media (width <= 680px) {
+  .row { grid-template-columns: minmax(0, 1fr) auto 6.8rem; }
+  .row > :nth-child(2), .row > :nth-child(3) { display: none; }
+  .row small { display: block; }
+  .app__stats { gap: 8px; }
+  .stat { padding: 12px; }
+  .stat b { font-size: 1.35rem; }
+  .app__filter { display: none; }
+}
+@media (width <= 620px) {
+  .msg { font-size: 1rem; padding: 12px 16px 13px; }
+  .msg--in { max-width: 94%; }
+  .msg--out { max-width: 84%; }
+  .task { grid-template-columns: auto 1fr; }
+  .task__tag { display: none; }
+  .hero__actions .btn { flex: 1 1 auto; }
+  .year__months li:nth-child(even) { visibility: hidden; }
+  .pilot__steps, .rules { grid-template-columns: minmax(0, 1fr); }
+  .foot__top { flex-direction: column; align-items: stretch; padding-top: 44px; }
+  .foot__updates { flex-direction: column; align-items: stretch; margin-right: 0; }
+  .foot__updates-label { top: 0; }
+  .foot__field { width: 100%; }
+  .foot__field input, .foot__field button { height: 44px; }
+  .foot__field input { font-size: 1rem; }
+  .foot__status { position: static; width: auto; text-align: left; }
+  .foot__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 52px; }
+  .foot__nav > :nth-child(2) { grid-row: span 2; }
+  .foot__mark { font-size: 32vw; }
+  .foot__top > .foot__social { display: none; }
+  .foot__social--below { display: flex; justify-content: center; padding-top: 32px; }
+  .foot__base .foot__in { flex-direction: column; align-items: flex-start; }
+  .foot__legal { margin-right: 0; }
+  .line { grid-template-columns: 4.5rem 1fr; }
+  .line .copy { grid-column: 2; justify-self: start; }
+  .app__org span { display: none; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .oswald.is-live .oswald__float { animation: none; }
+  .is-pinging .echo svg { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Oswald, recreated as vector from the official mascot sheet (shape, rim light, eyes and the
+     expression set). Replace #os-shape and the face groups when final artwork exists. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="os-shape" d="M200 0 C210.3 0 221.2 1 231 3 C240.8 5 250.7 7.8 259 12 C267.3 16.2 274.7 21.8 281 28 C287.3 34.2 292.3 41.8 297 49 C301.7 56.2 304.8 64.8 309 71 C313.2 77.2 316.2 82.5 322 86 C327.8 89.5 336.7 89.2 344 92 C351.3 94.8 359.3 98.2 366 103 C372.7 107.8 379 113.7 384 121 C389 128.3 393.2 137.5 396 147 C398.8 156.5 400.5 167.2 401 178 C401.5 188.8 400.7 200.8 399 212 C397.3 223.2 394.8 234.3 391 245 C387.2 255.7 382.2 266.3 376 276 C369.8 285.7 362.5 295.2 354 303 C345.5 310.8 335.8 317.7 325 323 C314.2 328.3 302.2 332.2 289 335 C275.8 337.8 268.5 339.2 246 340 C223.5 340.8 176.5 340.8 154 340 C131.5 339.2 124.2 337.8 111 335 C97.8 332.2 85.8 328.3 75 323 C64.2 317.7 54.5 310.8 46 303 C37.5 295.2 30.2 285.7 24 276 C17.8 266.3 12.8 255.7 9 245 C5.2 234.3 2.7 223.2 1 212 C-0.7 200.8 -1.5 188.8 -1 178 C-0.5 167.2 1.2 156.5 4 147 C6.8 137.5 11 128.3 16 121 C21 113.7 27.3 107.8 34 103 C40.7 98.2 48.7 94.8 56 92 C63.3 89.2 72.2 89.5 78 86 C83.8 82.5 86.8 77.2 91 71 C95.2 64.8 98.3 56.2 103 49 C107.7 41.8 112.7 34.2 119 28 C125.3 21.8 132.7 16.2 141 12 C149.3 7.8 159.2 5 169 3 C178.8 1 189.7 0 200 0Z"/>
+    <clipPath id="os-clip"><use href="#os-shape"/></clipPath>
+    <linearGradient id="os-rim" x1="0" y1=".2" x2="1" y2=".55">
+      <stop offset="0" stop-color="#68D8FC"/>
+      <stop offset=".16" stop-color="#2F6BFF"/>
+      <stop offset=".38" stop-color="#133EE3"/>
+      <stop offset=".6" stop-color="#5B3BE6"/>
+      <stop offset=".78" stop-color="#9A5CFF"/>
+      <stop offset="1" stop-color="#B688FF"/>
+    </linearGradient>
+    <linearGradient id="os-halo" x1="0" y1="0" x2="1" y2=".3">
+      <stop offset="0" stop-color="#2F6BFF"/>
+      <stop offset=".5" stop-color="#4322AA"/>
+      <stop offset="1" stop-color="#B688FF"/>
+    </linearGradient>
+    <radialGradient id="os-core" cx=".47" cy=".56" r=".6">
+      <stop offset="0" stop-color="#03061D"/>
+      <stop offset=".6" stop-color="#060A2C"/>
+      <stop offset=".86" stop-color="#11145A"/>
+      <stop offset="1" stop-color="#22209A"/>
+    </radialGradient>
+    <radialGradient id="os-sheen" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#4F5BFF" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#4F5BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="os-under" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#B688FF" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#B688FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="os-eye" cx=".42" cy=".4" r=".65">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".65" stop-color="#F8F6FE"/>
+      <stop offset="1" stop-color="#DCCBFF"/>
+    </radialGradient>
+    <filter id="os-blur-l" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="os-blur-m" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="11"/></filter>
+    <filter id="os-blur-s" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <filter id="os-eye-glow" x="-60%" y="-80%" width="220%" height="260%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="b"/>
+      <feFlood flood-color="#C6A2FF"/>
+      <feComposite in2="b" operator="in" result="g"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="b2"/>
+      <feFlood flood-color="#8F5BFF" flood-opacity=".7"/>
+      <feComposite in2="b2" operator="in" result="g2"/>
+      <feMerge><feMergeNode in="g2"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <mask id="os-bite" maskUnits="userSpaceOnUse" x="-120" y="-80" width="240" height="160">
+      <rect x="-120" y="-80" width="240" height="160" fill="#fff"/>
+      <circle cx="-14" cy="-6" r="17" fill="#000"/>
+      <circle cx="58" cy="-6" r="17" fill="#000"/>
+    </mask>
+
+    <g id="os-body">
+      <ellipse cx="200" cy="346" rx="175" ry="22" fill="url(#os-under)" style="opacity: var(--os-floor, 1)"/>
+      <use href="#os-shape" fill="url(#os-halo)" filter="url(#os-blur-l)" style="opacity: var(--os-halo, .55)"/>
+      <use href="#os-shape" fill="url(#os-core)"/>
+      <g clip-path="url(#os-clip)">
+        <use href="#os-shape" fill="none" stroke="url(#os-rim)" stroke-width="56" filter="url(#os-blur-m)"/>
+        <ellipse cx="185" cy="52" rx="120" ry="62" fill="url(#os-sheen)"/>
+        <ellipse cx="330" cy="290" rx="120" ry="80" fill="url(#os-under)" opacity=".55"/>
+        <use href="#os-shape" fill="none" stroke="url(#os-rim)" stroke-width="7" filter="url(#os-blur-s)"/>
+      </g>
+    </g>
+
+    <!-- Expressions, from the "Výrazy" row of the mascot sheet. Eye centres sit at x ±36 around (200, 218).
+         The page uses open, excited and happy; the rest are kept for future use. -->
+    <g id="eyes-open" fill="url(#os-eye)"><ellipse cx="-36" rx="22" ry="40"/><ellipse cx="36" rx="22" ry="40"/></g>
+    <g id="eyes-happy" fill="none" stroke="#F8F6FE" stroke-width="13" stroke-linecap="round"><path d="M-64 12 Q-36 -34 -8 12"/><path d="M8 12 Q36 -34 64 12"/></g>
+    <g id="eyes-excited" fill="url(#os-eye)"><path d="M-36 -40 C-32 -12 -24 -4 4 0 C-24 4 -32 12 -36 40 C-40 12 -48 4 -76 0 C-48 -4 -40 -12 -36 -40Z"/><path d="M36 -40 C40 -12 48 -4 76 0 C48 4 40 12 36 40 C32 12 24 4 -4 0 C24 -4 32 -12 36 -40Z"/></g>
+    <g id="eyes-curious" fill="url(#os-eye)" mask="url(#os-bite)"><ellipse cx="-36" rx="23" ry="40"/><ellipse cx="36" rx="23" ry="40"/></g>
+    <g id="eyes-thinking" fill="url(#os-eye)"><path d="M-62 -6 A26 30 0 0 0 -10 -6 Z"/><path d="M10 -6 A26 30 0 0 0 62 -6 Z"/></g>
+    <g id="eyes-tired" fill="url(#os-eye)"><path d="M-62 4 A26 20 0 0 0 -10 4 Z"/><path d="M10 4 A26 20 0 0 0 62 4 Z"/></g>
+    <g id="eyes-wink"><path d="M-62 -2 Q-36 26 -10 -2" fill="none" stroke="#F8F6FE" stroke-width="12" stroke-linecap="round"/><ellipse cx="36" rx="22" ry="40" fill="url(#os-eye)"/></g>
+
+    <g id="os-face">
+      <g class="os-look"><g class="os-blink">
+        <g transform="translate(200 218)" filter="url(#os-eye-glow)">
+          <use class="m m-open" href="#eyes-open"/>
+          <use class="m m-happy" href="#eyes-happy"/>
+          <use class="m m-excited" href="#eyes-excited"/>
+          <use class="m m-curious" href="#eyes-curious"/>
+          <use class="m m-thinking" href="#eyes-thinking"/>
+          <use class="m m-tired" href="#eyes-tired"/>
+          <use class="m m-wink" href="#eyes-wink"/>
+        </g>
+      </g></g>
+    </g>
+    <g id="cloud-icon"><use href="#os-shape" fill="none" stroke="currentColor" stroke-width="30"/></g>
+  </defs>
+</svg>
+
+<a class="skip" href="#obsah">Přeskočit na obsah</a>
+
+<header class="nav" data-tone="night">
+  <div class="wrap nav__inner">
+    <a class="wordmark" href="#top" aria-label="Ozvy, zpět nahoru" translate="no">ozvy</a>
+    <button class="nav__menu-btn" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Menu"><span></span><span></span></button>
+    <div class="nav__panel" id="nav-panel">
+      <nav aria-label="Hlavní">
+        <ul class="nav__links">
+          <li><a href="#jak">Jak to funguje</a></li>
+          <li><a href="#pro-koho">Pro koho</a></li>
+          <li><a href="#navratnost">Návratnost</a></li>
+          <li><a href="#pilot">Pilot</a></li>
+          <li><a href="#faq">Otázky</a></li>
+        </ul>
+      </nav>
+    </div>
+    <a class="btn btn--cyan btn--sm nav__cta" href="#kontakt">Domluvit pilot</a>
+  </div>
+</header>
+
+<main id="obsah">
+
+  <!-- Hero: one customer's half year, in one moment -->
+  <section class="hero day" id="top" data-tone="day">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <h1 class="display h-hero">Zákazníci zapomínají. <span class="hl-day"><span translate="no">Ozvy</span>&nbsp;ne.</span></h1>
+        <p class="lead">Ozvy připomenou vašim zákazníkům, že je čas vrátit se na servis, kontrolu nebo další návštěvu. Automaticky a&nbsp;vaším jménem.</p>
+        <div class="hero__actions">
+          <a class="btn btn--blue" href="#kontakt">Domluvit pilot</a>
+          <a class="btn btn--ghost btn--ghost-day" href="#jak">Jak to funguje</a>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="stage__note">
+          <div class="note" role="group" aria-label="Ukázka SMS, kterou dostane zákazník">
+            <span class="note__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>
+            </span>
+            <span class="note__from">Autoservis Novák</span>
+            <span class="note__time">teď</span>
+            <p class="note__text">Dobrý den, pane Dvořáku, od servisu vaší Octavie uběhlo půl roku. Nechcete se před zimou stavit na kontrolu? Ozvěte se nám.</p>
+          </div>
+        </div>
+
+        <div class="stage__os">
+          <div class="stage__glow" aria-hidden="true"></div>
+          <button class="oswald-btn" type="button" aria-label="Oswald, maskot Ozvy. Klikněte a ozve se.">
+            <span class="oswald" data-mood="open" style="--lx: -10px">
+              <span class="echo" aria-hidden="true">
+                <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+                <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+                <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+              </span>
+              <span class="oswald__float">
+                <svg viewBox="-50 -50 500 440" aria-hidden="true" focusable="false"><use href="#os-body"/></svg>
+                <svg viewBox="-50 -50 500 440" aria-hidden="true" focusable="false"><use href="#os-face"/></svg>
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div class="time">
+          <div class="time__track" aria-hidden="true"><div class="time__fill"></div></div>
+          <ol class="time__months" aria-label="Od servisu v březnu do září">
+            <li class="is-visit">bře<small>servis</small></li>
+            <li style="--i: 0">dub</li>
+            <li style="--i: 1">kvě</li>
+            <li style="--i: 2">čvn</li>
+            <li style="--i: 3">čvc</li>
+            <li style="--i: 4">srp</li>
+            <li class="is-today" style="--i: 5">zář<small>SMS</small></li>
+          </ol>
+          <p class="time__caption">Ukázka: v&nbsp;březnu servis, v&nbsp;září připomínka.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works: the app, then three steps -->
+  <section class="band night how" id="jak" data-tone="night" aria-labelledby="jak-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="display h2" id="jak-title">Tři kroky k&nbsp;návratu zákazníků.</h2>
+        <p class="lead">Udržet přehled o&nbsp;každém zákazníkovi je při běžném provozu prakticky nemožné. Ozvy hlídají správný okamžik a&nbsp;připomenou se za vás.</p>
+      </div>
+
+      <!-- Product UI mock-up with invented data. Replace with real screenshots when the app exists. -->
+      <div class="app" role="img" aria-label="Ukázka rozhraní Ozvy: přehled naplánovaných a odeslaných připomínek autoservisu">
+        <div class="app__bar" aria-hidden="true">
+          <span class="app__dots"><i></i><i></i><i></i></span>
+          <span class="app__brand" translate="no">ozvy</span>
+          <span class="app__org"><span>Autoservis Novák</span><i>AN</i></span>
+        </div>
+        <div class="app__body" aria-hidden="true">
+          <ul class="app__side">
+            <li>Přehled</li>
+            <li>Zákazníci</li>
+            <li class="is-on">Připomínky</li>
+            <li>Texty zpráv</li>
+            <li>Nastavení</li>
+          </ul>
+          <div class="app__main">
+            <div class="app__head">
+              <span class="app__title">Připomínky</span>
+              <span class="app__filter">Září 2026</span>
+            </div>
+            <div class="app__stats">
+              <div class="stat"><b>12</b><span>naplánováno na tento týden</span></div>
+              <div class="stat"><b>46</b><span>odesláno v&nbsp;září</span></div>
+              <div class="stat"><b>1</b><span>odhlášení</span></div>
+            </div>
+            <div class="rows">
+              <div class="row row--head"><span>Zákazník</span><span>Služba</span><span>Poslední návštěva</span><span>Odeslání</span><span>Stav</span></div>
+              <div class="row"><span><b>Petr Dvořák</b><small>Servis vozidla</small></span><span>Servis vozidla</span><span>14. 3. 2026</span><span>15. 9., 9:00</span><span class="state state--plan">Naplánováno</span></div>
+              <div class="row"><span><b>Eva Horáková</b><small>STK</small></span><span>STK</span><span>2. 11. 2024</span><span>15. 9., 9:00</span><span class="state state--plan">Naplánováno</span></div>
+              <div class="row"><span><b>Martin Svoboda</b><small>Přezutí</small></span><span>Přezutí</span><span>4. 4. 2026</span><span>11. 9., 9:00</span><span class="state state--sent">Odesláno</span></div>
+              <div class="row"><span><b>Lucie Marková</b><small>Výměna oleje</small></span><span>Výměna oleje</span><span>9. 3. 2026</span><span>9. 9., 9:00</span><span class="state state--sent">Odesláno</span></div>
+              <div class="row"><span><b>Karel Novotný</b><small>Geometrie</small></span><span>Geometrie</span><span>21. 2. 2026</span><span>8. 9., 9:00</span><span class="state state--out">Odhlášeno</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="caption app-caption">Ukázka rozhraní. Firma, zákazníci i&nbsp;čísla jsou vymyšlené.</p>
+
+      <ol class="steps">
+        <li class="step">
+          <span class="step__n" aria-hidden="true">1</span>
+          <h3 class="display h3">Začněte se zákazníky, které už znáte.</h3>
+          <p>Stačí kontakt, datum poslední návštěvy a&nbsp;typ služby. Údaje převezmeme z&nbsp;evidence, kterou už vedete.</p>
+        </li>
+        <li class="step">
+          <span class="step__n" aria-hidden="true">2</span>
+          <h3 class="display h3"><span translate="no">Ozvy</span> se ozvou ve správný čas.</h3>
+          <p>Pro každou službu nastavíte, po jaké době se má zákazníkovi připomenout. Zpráva odejde automaticky a&nbsp;vaším jménem.</p>
+        </li>
+        <li class="step">
+          <span class="step__n" aria-hidden="true">3</span>
+          <h3 class="display h3">Zákazník má důvod se vrátit.</h3>
+          <p>Připomínka přijde ve chvíli, kdy dává smysl. Zákazníkovi pak stačí zavolat a&nbsp;objednat se.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Each trade has its own rhythm -->
+  <section class="band night rhythm" id="pro-koho" data-tone="night" aria-labelledby="pro-koho-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="display h2" id="pro-koho-title">Pro podniky, kam se zákazníci pravidelně vracejí.</h2>
+        <p class="lead">Každý obor má jiný rytmus návštěv. Připomínka přichází ve chvíli, která odpovídá vaší službě.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Obory">
+        <button class="tab" role="tab" id="tab-auto" aria-selected="true" aria-controls="trade-panel" data-trade="auto">Autoservis</button>
+        <button class="tab" role="tab" id="tab-barber" aria-selected="false" aria-controls="trade-panel" data-trade="barber" tabindex="-1">Barbershop</button>
+        <button class="tab" role="tab" id="tab-salon" aria-selected="false" aria-controls="trade-panel" data-trade="salon" tabindex="-1">Kadeřnictví</button>
+        <button class="tab" role="tab" id="tab-beauty" aria-selected="false" aria-controls="trade-panel" data-trade="beauty" tabindex="-1">Kosmetika</button>
+        <button class="tab" role="tab" id="tab-more" aria-selected="false" aria-controls="trade-panel" data-trade="more" tabindex="-1">A&nbsp;další</button>
+      </div>
+
+      <div class="panel" id="trade-panel" role="tabpanel" aria-labelledby="tab-auto" tabindex="0">
+        <div class="panel__year">
+          <p class="subline panel__rule" data-slot="rule">Přezutí na jaře a&nbsp;na podzim, servis jednou do roka. A&nbsp;připomínka STK dřív, než propadne.</p>
+          <div class="year" data-slot="year" aria-hidden="true">
+            <div class="year__line"></div>
+            <div class="year__dots" data-slot="dots">
+              <span class="dot is-on" style="--x: .2500"><span>přezutí</span></span>
+              <span class="dot is-on" style="--x: .4583"><span>servis</span></span>
+              <span class="dot is-on" style="--x: .6417"><span>STK</span></span>
+              <span class="dot is-on" style="--x: .8333"><span>přezutí</span></span>
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+            <ol class="year__months"><li>led</li><li>úno</li><li>bře</li><li>dub</li><li>kvě</li><li>čvn</li><li>čvc</li><li>srp</li><li>zář</li><li>říj</li><li>lis</li><li>pro</li></ol>
+          </div>
+        </div>
+        <div class="panel__sms">
+          <p class="panel__label" data-slot="label">Ukázka zprávy</p>
+          <p class="bubble" data-slot="sms"><span class="bubble__from">Autoservis Novák</span>Dobrý den, blíží se zima a&nbsp;s&nbsp;ní přezouvání. Volné termíny máme i&nbsp;tento týden. Ozvěte se nám.</p>
+          <p class="panel__others" data-slot="others" hidden>Pneuservis, myčka, čistírna, servis kol, optika, tetovací studio nebo psí salon. Všude, kde se služba po čase opakuje.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The message itself -->
+  <section class="band night anatomy" id="ukazka" data-tone="night" aria-labelledby="ukazka-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="display h2" id="ukazka-title">Tak může vypadat zpráva od <span translate="no">Ozvy</span>.</h2>
+        <p class="lead">Krátká a&nbsp;srozumitelná připomínka od firmy, kterou zákazník zná. Každá část zprávy má svůj účel.</p>
+      </div>
+      <div class="anatomy__grid">
+        <div class="anatomy__chat">
+          <div class="chat" role="group" aria-label="Ilustrační ukázka konverzace">
+            <p class="chat__meta chat__meta--time">Dnes 9:00</p>
+            <div class="msg msg--in">
+              <p class="msg__text" id="sms"><span class="sr-only">Autoservis Novák píše: </span><mark data-n="1">Dobrý den, pane Dvořáku,</mark><br><mark data-n="2">od vaší poslední servisní prohlídky uplynulo 6&nbsp;měsíců.</mark> <mark data-n="3">Nechcete se objednat na další&nbsp;kontrolu?</mark><br><mark data-n="4">Rádi vám nabídneme termín, který vám bude&nbsp;vyhovovat.<br>Autoservis Novák</mark></p>
+              <svg class="msg__tail" viewBox="0 0 24 28" aria-hidden="true" focusable="false"><path d="M10 0V13C10 20.5 6.2 25.4 0 28C6.6 28.5 12.2 26.6 15.6 23.4C17.6 25.2 20.6 26 24 26V0Z"/></svg>
+            </div>
+            <div class="msg msg--out">
+              <p class="msg__text"><span class="sr-only">Zákazník odpovídá: </span>Dobrý den,<br>ano, rád bych se objednal. Jaké máte volné&nbsp;termíny?</p>
+              <svg class="msg__tail" viewBox="0 0 24 28" aria-hidden="true" focusable="false"><path d="M10 0V13C10 20.5 6.2 25.4 0 28C6.6 28.5 12.2 26.6 15.6 23.4C17.6 25.2 20.6 26 24 26V0Z"/></svg>
+            </div>
+            <p class="chat__meta chat__meta--read">Přečteno 9:02</p>
+          </div>
+          <p class="anatomy__fine">Ilustrační ukázka. Firma i&nbsp;zákazník jsou vymyšlení.</p>
+        </div>
+        <ol class="notes" aria-label="Z čeho se zpráva skládá">
+          <li class="note-item" data-n="1"><span class="n" aria-hidden="true">1</span><b>Oslovení jménem</b><p>Zpráva patří konkrétnímu člověku, ne „vážené klientele“.</p></li>
+          <li class="note-item" data-n="2"><span class="n" aria-hidden="true">2</span><b>Proč píšete právě teď</b><p>Zákazník hned ví, o&nbsp;co jde, a&nbsp;nemusí nic dohledávat.</p></li>
+          <li class="note-item" data-n="3"><span class="n" aria-hidden="true">3</span><b>Nabídka bez nátlaku</b><p>Otázka, na kterou se snadno odpovídá. Žádné „poslední šance“.</p></li>
+          <li class="note-item" data-n="4"><span class="n" aria-hidden="true">4</span><b>Jasný další krok a&nbsp;váš podpis</b><p>Zpráva jde vaším jménem. Zákazník ví, komu zavolat.</p></li>
+          <li class="note-item" data-n="5"><span class="n" aria-hidden="true">5</span><b>Možnost odhlásit se</b><p>Kdo připomínky nechce, jednoduše je zruší. Patří to ke slušnosti i&nbsp;k&nbsp;zákonu.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- What the owner saves -->
+  <section class="band night benefits" id="vyhody" data-tone="night" aria-labelledby="vyhody-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="display h2" id="vyhody-title">Méně obvolávání. Víc šancí, že se vrátí.</h2>
+        <p class="lead">Připomínky přestanou být úkolem navíc. Odcházejí automaticky a&nbsp;vy máte přehled.</p>
+      </div>
+      <div class="benefits__grid">
+        <div class="todo" aria-label="Ukázka: seznam zákazníků, kterým je potřeba se ozvat">
+          <div class="todo__head">
+            <p class="display todo__title">Komu se tento týden ozvat</p>
+            <p class="todo__count" data-todo-count>4 čekají</p>
+          </div>
+          <ul>
+            <li class="task"><span class="task__box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="task__what"><b>Petr Dvořák</b><span>kontrola před zimou</span></span><span class="task__tag">SMS odeslána</span></li>
+            <li class="task"><span class="task__box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="task__what"><b>Eva Horáková</b><span>STK končí v&nbsp;listopadu</span></span><span class="task__tag">SMS odeslána</span></li>
+            <li class="task"><span class="task__box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="task__what"><b>Martin Svoboda</b><span>přezutí na zimu</span></span><span class="task__tag">SMS odeslána</span></li>
+            <li class="task"><span class="task__box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="task__what"><b>Lucie Marková</b><span>výměna oleje po půl roce</span></span><span class="task__tag">SMS odeslána</span></li>
+          </ul>
+          <p class="todo__foot">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg>
+            <span data-todo-foot>Ručně to jsou čtyři telefonáty navíc.</span>
+          </p>
+        </div>
+
+        <ul class="gains">
+          <li class="gain">
+            <svg width="34" height="30" viewBox="-20 -20 440 380" aria-hidden="true"><use href="#cloud-icon"/></svg>
+            <h3 class="display h3">Méně času stráveného obvoláváním.</h3>
+            <p>Připomínky odcházejí automaticky. Telefon zvednete, až když se zákazník ozve sám.</p>
+          </li>
+          <li class="gain">
+            <svg width="34" height="30" viewBox="-20 -20 440 380" aria-hidden="true"><use href="#cloud-icon"/></svg>
+            <h3 class="display h3">Na žádného zákazníka se nezapomene.</h3>
+            <p>Připomínku dostane každý, na koho přijde řada, i&nbsp;v&nbsp;sezóně, kdy nestíháte.</p>
+          </li>
+          <li class="gain">
+            <svg width="34" height="30" viewBox="-20 -20 440 380" aria-hidden="true"><use href="#cloud-icon"/></svg>
+            <h3 class="display h3">Máte přehled.</h3>
+            <p>Vidíte, komu a&nbsp;kdy připomínka odešla a&nbsp;co je naplánované dál.</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Return on investment, from the visitor's own numbers -->
+  <section class="band night roi" id="navratnost" data-tone="night" aria-labelledby="navratnost-title">
+    <div class="wrap roi__grid">
+      <div class="head">
+        <h2 class="display h2" id="navratnost-title">Spočítejte si přínos na vlastních číslech.</h2>
+        <p class="lead">Zadejte, kolik zákazníků se k&nbsp;vám delší dobu nevrátilo a&nbsp;kolik u&nbsp;vás průměrně utratí. Výpočet je orientační, skutečný podíl návratů ověříme v&nbsp;pilotu.</p>
+      </div>
+      <form class="calc" id="calc" aria-label="Kalkulačka vrácených tržeb">
+        <div class="field">
+          <div class="field__top"><label for="calc-customers">Zákazníci, kteří se delší dobu nevrátili</label><output for="calc-customers" id="out-customers">300</output></div>
+          <input class="range" type="range" id="calc-customers" name="customers" min="50" max="2000" step="10" value="300" style="--p: 12.82%">
+        </div>
+        <div class="field">
+          <div class="field__top"><label for="calc-spend">Průměrná útrata za návštěvu</label><output for="calc-spend" id="out-spend">2&nbsp;500&nbsp;Kč</output></div>
+          <input class="range" type="range" id="calc-spend" name="spend" min="300" max="10000" step="100" value="2500" style="--p: 22.68%">
+        </div>
+        <div class="field">
+          <div class="field__top"><label for="calc-rate">Kolik z&nbsp;nich se po připomínce vrátí</label><output for="calc-rate" id="out-rate">10&nbsp;%</output></div>
+          <input class="range" type="range" id="calc-rate" name="rate" min="1" max="30" step="1" value="10" style="--p: 31.03%">
+        </div>
+        <div class="calc__result" aria-live="polite">
+          <span>Odhad vrácených tržeb</span>
+          <output class="calc__sum" id="out-sum" for="calc-customers calc-spend calc-rate">75&nbsp;000&nbsp;Kč</output>
+          <span id="out-detail">30 návratů × 2&nbsp;500&nbsp;Kč. Počítáme jednu návštěvu na zákazníka.</span>
+        </div>
+        <p class="caption">Výchozí čísla jsou jen příklad. Nejde o&nbsp;slib výsledku.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- How a pilot runs -->
+  <section class="band night" id="pilot" data-tone="night" aria-labelledby="pilot-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="display h2" id="pilot-title">Jak probíhá pilot.</h2>
+        <p class="lead">Ozvy si nejdřív vyzkoušíte na vlastních zákaznících. Na konci uvidíte, jak připomínky fungují právě u&nbsp;vás.</p>
+      </div>
+      <ol class="pilot__steps">
+        <li class="pilot__step">
+          <span class="step__n" aria-hidden="true">1</span>
+          <h3 class="display h3">Úvodní hovor</h3>
+          <p>Projdeme, jak u&nbsp;vás funguje objednávání a&nbsp;po jaké době se zákazníci obvykle vracejí.</p>
+        </li>
+        <li class="pilot__step">
+          <span class="step__n" aria-hidden="true">2</span>
+          <h3 class="display h3">Nastavení</h3>
+          <p>Převezmeme seznam zákazníků, připravíme s&nbsp;vámi texty zpráv a&nbsp;určíme, kdy se mají posílat.</p>
+        </li>
+        <li class="pilot__step">
+          <span class="step__n" aria-hidden="true">3</span>
+          <h3 class="display h3">Provoz</h3>
+          <p>Připomínky odcházejí automaticky. V&nbsp;přehledu vidíte, komu a&nbsp;kdy zpráva odešla.</p>
+        </li>
+        <li class="pilot__step">
+          <span class="step__n" aria-hidden="true">4</span>
+          <h3 class="display h3">Vyhodnocení</h3>
+          <p>Společně porovnáme, kolik zákazníků se po připomínce vrátilo, a&nbsp;rozhodnete se, jestli pokračovat.</p>
+        </li>
+      </ol>
+      <div class="pilot__foot">
+        <p>Délku pilotu a&nbsp;cenu domluvíme podle velikosti vašeho podniku.</p>
+        <a class="btn btn--blue" href="#kontakt">Domluvit pilot</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security and data: principles only -->
+  <section class="band night data" id="data" data-tone="night" aria-labelledby="data-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="display h2" id="data-title">Bezpečnost a&nbsp;data.</h2>
+        <p class="lead">Údaje o&nbsp;zákaznících jsou vaše. Používáme je jen k&nbsp;tomu, abychom za vás odeslali připomínky.</p>
+      </div>
+      <ul class="rules">
+        <li class="rule">
+          <span class="rule__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg></span>
+          <h3 class="display h3">Data patří vám</h3>
+          <p>Údaje o&nbsp;zákaznících používáme jen k&nbsp;odesílání vašich připomínek. Na konci spolupráce je smažeme, nebo vám je předáme.</p>
+        </li>
+        <li class="rule">
+          <span class="rule__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span>
+          <h3 class="display h3">Smlouva o&nbsp;zpracování</h3>
+          <p>Spolupráci upravuje smlouva o&nbsp;zpracování osobních údajů podle GDPR. Vy jste správce, Ozvy zpracovatel.</p>
+        </li>
+        <li class="rule">
+          <span class="rule__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg></span>
+          <h3 class="display h3">Jen vaši zákazníci</h3>
+          <p>Píšeme jen lidem, kteří u&nbsp;vás už byli. Žádné nakoupené databáze ani nabídky třetích stran.</p>
+        </li>
+        <li class="rule">
+          <span class="rule__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5l4 4M14 8.5l-4 4"/></svg></span>
+          <h3 class="display h3">Odhlášení v&nbsp;každé zprávě</h3>
+          <p>Kdo připomínky nechce, jednoduše je zruší. Další zprávy už mu nepřijdou.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="band night" id="faq" data-tone="night" aria-labelledby="faq-title">
+    <div class="wrap faq__grid">
+      <div class="faq__head">
+        <h2 class="display h2" id="faq-title">Časté otázky.</h2>
+        <p class="lead">Nenašli jste odpověď? <a href="#kontakt">Napište nám</a>.</p>
+      </div>
+      <div class="faq__list">
+        <details class="qa">
+          <summary><span>Pro jaké podniky se <span translate="no">Ozvy</span> hodí?</span><i aria-hidden="true"></i></summary>
+          <p>Pro služby, ke kterým se zákazníci po čase vracejí: autoservisy a&nbsp;pneuservisy, kadeřnictví a&nbsp;barbershopy, kosmetiku, čistírny a&nbsp;podobně. Důležité je, že víte, kdy u&nbsp;vás zákazník naposledy byl.</p>
+        </details>
+        <details class="qa">
+          <summary><span>Jaké údaje o&nbsp;zákaznících potřebujete?</span><i aria-hidden="true"></i></summary>
+          <p>Kontakt, datum poslední návštěvy a&nbsp;o&nbsp;jakou službu šlo. Během pilotu je převezmeme z&nbsp;evidence, kterou už vedete.</p>
+        </details>
+        <details class="qa">
+          <summary><span>Nebudou zákazníci zprávy brát jako spam?</span><i aria-hidden="true"></i></summary>
+          <p>Zprávy chodí jen lidem, kteří u&nbsp;vás už byli, ve chvíli, kdy je na řadě další návštěva, a&nbsp;vždy pod jménem vaší firmy. Každá obsahuje možnost odhlášení.</p>
+        </details>
+        <details class="qa">
+          <summary><span>Můžu texty zpráv upravit?</span><i aria-hidden="true"></i></summary>
+          <p>Ano. Texty připravujeme společně s&nbsp;vámi, aby odpovídaly tomu, jak se svými zákazníky mluvíte.</p>
+        </details>
+        <details class="qa">
+          <summary><span>Jak je to s&nbsp;GDPR?</span><i aria-hidden="true"></i></summary>
+          <p>Údaje vašich zákazníků zpracováváme jako zpracovatel na základě smlouvy o&nbsp;zpracování osobních údajů. Píšeme jen vašim stávajícím zákazníkům a&nbsp;v&nbsp;každé zprávě je odhlášení. Konkrétní nastavení s&nbsp;vámi projdeme před spuštěním.</p>
+        </details>
+        <details class="qa">
+          <summary><span>Kolik to stojí?</span><i aria-hidden="true"></i></summary>
+          <p>Cenu domluvíme podle počtu zákazníků a&nbsp;rozsahu pilotu. Napište nám a&nbsp;připravíme nabídku.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact. PLACEHOLDER DETAILS: name, role, e-mail and phone below (and in the footer) are
+       stand-ins; replace them with the real contact before launch. -->
+  <section class="band night contact" id="kontakt" data-tone="night" aria-labelledby="kontakt-title">
+    <div class="wrap contact__grid">
+      <div class="contact__text">
+        <span class="oswald" data-mood="happy" aria-hidden="true">
+          <span class="echo">
+            <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+            <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+            <svg viewBox="-50 -50 500 440"><use href="#os-shape"/></svg>
+          </span>
+          <span class="oswald__float">
+            <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-body"/></svg>
+            <svg viewBox="-50 -50 500 440" focusable="false"><use href="#os-face"/></svg>
+          </span>
+        </span>
+        <h2 class="display h2" id="kontakt-title">Vy se věnujete práci. <span translate="no">Ozvy</span> hlídají návraty zákazníků.</h2>
+        <p class="lead">Domluvme si krátký hovor. Ukážeme vám, jak by připomínky fungovaly u&nbsp;vás, a&nbsp;navrhneme pilot.</p>
+      </div>
+      <div class="card">
+        <p class="card__label">Kontakt pro piloty</p>
+        <div class="person">
+          <span class="person__av" aria-hidden="true">JP</span>
+          <div><b>Jméno Příjmení</b><span>Obchod a&nbsp;piloty</span></div>
+        </div>
+        <dl class="lines">
+          <div class="line"><dt>E-mail</dt><dd id="contact-email">ahoj@ozvy.example</dd><button class="copy" type="button" data-copy="contact-email">Kopírovat</button></div>
+          <div class="line"><dt>Telefon</dt><dd id="contact-phone">+420&nbsp;000&nbsp;000&nbsp;000</dd><button class="copy" type="button" data-copy="contact-phone">Kopírovat</button></div>
+        </dl>
+        <div class="card__actions">
+          <a class="btn btn--blue" href="mailto:ahoj@ozvy.example?subject=Pilot%20Ozvy">Napsat e-mail</a>
+          <a class="btn btn--ghost" href="tel:+420000000000">Zavolat</a>
+        </div>
+        <p class="card__legal">Provozovatel: Název společnosti s.r.o., IČO 000&nbsp;00&nbsp;000, Ulice 1, 000&nbsp;00 Město</p>
+        <p class="caption" role="status" aria-live="polite" data-copy-status></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Footer: the Bolt footer, adapted to Ozvy. Placeholders: the social profile URLs, the updates
+     endpoint, the e-mail, the phone, the company name and the legal pages (see ozvy/README.md). -->
+<footer class="foot" data-tone="night">
+  <div class="foot__in">
+    <div class="foot__top">
+      <!-- Social profiles: add each profile's URL as href. Without one the square stays inert. -->
+      <ul class="foot__social" aria-label="Ozvy na sociálních sítích">
+        <li><a aria-label="Ozvy na LinkedInu"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-.95 1.83-1.95 3.77-1.95C21 9.4 21.5 11.9 21.5 15.1V21h-4v-5.2c0-1.25-.02-2.85-1.75-2.85-1.75 0-2.02 1.36-2.02 2.76V21h-4z"/></svg></a></li>
+        <li><a aria-label="Ozvy na Facebooku"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3.1h-3V8.4c0-.9.25-1.5 1.5-1.5h1.6V4.1c-.28-.04-1.23-.12-2.34-.12-2.32 0-3.9 1.41-3.9 4V10.3H7.75v3.1h2.6V21z"/></svg></a></li>
+      </ul>
+      <!-- Updates: set data-endpoint to the mailing list's sign-up URL. Until then the form opens a pre-filled e-mail. -->
+      <form class="foot__updates" id="updates" data-endpoint="" data-mailto="ahoj@ozvy.example" novalidate>
+        <label class="foot__updates-label" for="updates-email"><svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor" aria-hidden="true"><path d="M0 0h16v1L8 6 0 1z"/><path d="M0 3.4l8 5 8-5V12H0z"/></svg><span>Novinky o&nbsp;<span translate="no">Ozvy</span>:</span></label>
+        <div class="foot__field">
+          <input id="updates-email" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="Váš e-mail" maxlength="254" aria-describedby="updates-status" required>
+          <button type="submit" aria-label="Přihlásit se k novinkám"><svg width="23" height="10" viewBox="0 0 23 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 5h22M17.5.7 22 5l-4.5 4.3"/></svg></button>
+        </div>
+        <p class="foot__status" id="updates-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <nav class="foot__nav" aria-label="Patička">
+      <div>
+        <h2 class="foot__h">Ozvy</h2>
+        <ul>
+          <li><a href="#jak"><span>Jak to funguje</span></a></li>
+          <li><a href="#pro-koho"><span>Pro koho je Ozvy</span></a></li>
+          <li><a href="#ukazka"><span>Ukázka zprávy</span></a></li>
+          <li><a href="#vyhody"><span>Výhody</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="foot__h">Spolupráce</h2>
+        <ul>
+          <li><a href="#navratnost"><span>Návratnost</span></a></li>
+          <li><a href="#pilot"><span>Jak probíhá pilot</span> <span class="foot__badge">Volná místa<span class="foot__swipes" aria-hidden="true"><span></span><span></span></span></span></a></li>
+          <li><a href="#data"><span>Bezpečnost a&nbsp;data</span></a></li>
+          <li><a href="#faq"><span>Časté otázky</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="foot__h">Podpora</h2>
+        <ul>
+          <li><a href="#kontakt"><span>Kontakt</span></a></li>
+          <li><a href="mailto:ahoj@ozvy.example"><span>ahoj@ozvy.example</span></a></li>
+          <li><a href="tel:+420000000000"><span>+420&nbsp;000&nbsp;000&nbsp;000</span></a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Temporary wordmark; swap for the final logo when it exists. -->
+    <div class="foot__mark" aria-hidden="true" translate="no">ozvy</div>
+    <!-- Phones show the social squares here, under the wordmark, as Bolt does. -->
+    <ul class="foot__social foot__social--below" aria-label="Ozvy na sociálních sítích">
+      <li><a aria-label="Ozvy na LinkedInu"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-.95 1.83-1.95 3.77-1.95C21 9.4 21.5 11.9 21.5 15.1V21h-4v-5.2c0-1.25-.02-2.85-1.75-2.85-1.75 0-2.02 1.36-2.02 2.76V21h-4z"/></svg></a></li>
+      <li><a aria-label="Ozvy na Facebooku"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3.1h-3V8.4c0-.9.25-1.5 1.5-1.5h1.6V4.1c-.28-.04-1.23-.12-2.34-.12-2.32 0-3.9 1.41-3.9 4V10.3H7.75v3.1h2.6V21z"/></svg></a></li>
+    </ul>
+  </div>
+
+  <div class="foot__base">
+    <div class="foot__in">
+      <!-- The small Oswald stands in for a brand symbol until the final logo exists. -->
+      <p class="foot__copy"><svg class="foot__sign" width="19" height="16" viewBox="0 0 401 341" aria-hidden="true"><use href="#os-shape" fill="currentColor"/><ellipse cx="166" cy="200" rx="26" ry="46" fill="#fff"/><ellipse cx="236" cy="200" rx="26" ry="46" fill="#fff"/></svg>© 2026 Název společnosti s.r.o.</p>
+      <!-- Legal pages: add each page's URL as href once it exists. Without one the item stays inert. -->
+      <ul class="foot__legal" aria-label="Právní informace">
+        <li><a>Obchodní podmínky</a></li>
+        <li><a>Ochrana osobních údajů</a></li>
+        <li><a>Zpracovatelská smlouva</a></li>
+        <li><a>Zásady cookies</a></li>
+        <li><button type="button" aria-haspopup="dialog" data-consent-open><svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><rect width="22" height="10" rx="5" fill="#006CFF"/><path d="M5 1.2h7.6L9.8 8.8H5a3.8 3.8 0 0 1 0-7.6z" fill="#fff"/><path d="M3.7 5.1 5.2 6.5 7.9 3.6" fill="none" stroke="#006CFF" stroke-width="1.2"/><path d="M14.4 3.3l3.4 3.4m0-3.4-3.4 3.4" fill="none" stroke="#fff" stroke-width="1.2"/></svg>Nastavení cookies</button></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<!-- Cookie settings. Scripts that need consent go into the page as
+     <script type="text/plain" data-consent="analytics"> (or "marketing", "personalisation"); the
+     script below runs them only once the visitor allows that category. See ozvy/README.md. -->
+<dialog class="consent" id="consent" aria-labelledby="consent-title">
+  <div class="consent__head">
+    <h2 class="consent__title" id="consent-title">Nastavení cookies</h2>
+    <button class="consent__close" type="button" aria-label="Zavřít" data-consent-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l10 10M11 1 1 11"/></svg></button>
+  </div>
+  <div class="consent__body">
+    <label class="consent__row">Nezbytné<input class="switch" type="checkbox" role="switch" checked disabled></label>
+    <label class="consent__row">Analytické<input class="switch" type="checkbox" role="switch" name="analytics"></label>
+    <label class="consent__row">Marketingové<input class="switch" type="checkbox" role="switch" name="marketing"></label>
+    <label class="consent__row">Personalizace<input class="switch" type="checkbox" role="switch" name="personalisation"></label>
+  </div>
+  <div class="consent__foot">
+    <button class="consent__save" type="button" data-consent-action="save">Uložit nastavení</button>
+    <div class="consent__btns">
+      <button class="consent__btn consent__btn--line" type="button" data-consent-action="reject">Odmítnout vše</button>
+      <button class="consent__btn consent__btn--fill" type="button" data-consent-action="accept">Přijmout vše</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  // ---------- Navigation: tone follows the band under it; compact menu on narrow screens
+  const nav = $('.nav');
+  const bands = $$('main > [data-tone], footer[data-tone]');
+  let toneIO;
+  const watchTone = () => {
+    toneIO?.disconnect();
+    const mid = Math.round(nav.offsetHeight / 2);
+    toneIO = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) nav.dataset.tone = e.target.dataset.tone;
+    }, { rootMargin: `-${mid}px 0px -${Math.max(0, innerHeight - mid - 1)}px 0px` });
+    bands.forEach(el => toneIO.observe(el));
+  };
+  watchTone();
+  let resizeT; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(watchTone, 200); });
+  const stuck = () => nav.classList.toggle('is-stuck', scrollY > 8);
+  addEventListener('scroll', stuck, { passive: true }); stuck();
+
+  const menuBtn = $('.nav__menu-btn'), panel = $('#nav-panel');
+  const narrow = matchMedia('(width <= 1020px)');
+  const setMenu = open => { menuBtn.setAttribute('aria-expanded', open); panel.hidden = !open; };
+  const syncMenu = () => { if (narrow.matches) setMenu(false); else { panel.hidden = false; menuBtn.setAttribute('aria-expanded', 'false'); } };
+  narrow.addEventListener('change', syncMenu); syncMenu();
+  menuBtn.addEventListener('click', () => setMenu(panel.hidden));
+  panel.addEventListener('click', e => { if (e.target.closest('a') && narrow.matches) setMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && narrow.matches && !panel.hidden) { setMenu(false); menuBtn.focus(); } });
+
+  // ---------- Oswald: blinks and floats only while on screen and the tab is visible
+  const live = new Set();
+  const timers = new Map();
+  const blinks = new Map();
+  const blink = os => {
+    os.classList.add('is-blinking');
+    setTimeout(() => os.classList.remove('is-blinking'), 120);
+  };
+  // Up to three blinks each time Oswald comes into view, then he rests (WCAG 2.2.2).
+  const schedule = os => {
+    clearTimeout(timers.get(os));
+    if ((blinks.get(os) || 0) >= 3) return;
+    timers.set(os, setTimeout(() => {
+      if (!live.has(os) || document.hidden) return;
+      if (['open', 'excited'].includes(os.dataset.mood)) { blink(os); blinks.set(os, (blinks.get(os) || 0) + 1); }
+      schedule(os);
+    }, 1400 + Math.random() * 2200));
+  };
+  const osIO = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      const os = e.target;
+      if (e.isIntersecting) { live.add(os); if (!REDUCED) { blinks.set(os, 0); os.classList.add('is-live'); schedule(os); } }
+      else { live.delete(os); os.classList.remove('is-live'); clearTimeout(timers.get(os)); }
+    }
+  });
+  $$('.oswald').forEach(os => osIO.observe(os));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) live.forEach(schedule); });
+
+  const ping = os => {
+    if (REDUCED) return;
+    os.classList.remove('is-pinging'); void os.offsetWidth; os.classList.add('is-pinging');
+    setTimeout(() => os.classList.remove('is-pinging'), 2500);
+  };
+
+  // ---------- Hero: months pass, Oswald sends, the SMS lands
+  const hero = $('.hero'), heroOs = $('.hero .oswald');
+  const start = () => {
+    hero.classList.add('is-ready');
+    if (REDUCED) return;
+    setTimeout(() => { blink(heroOs); heroOs.style.setProperty('--lx', '-18px'); heroOs.style.setProperty('--ly', '-10px'); ping(heroOs); }, 1750);
+    setTimeout(() => { heroOs.style.setProperty('--lx', '-10px'); heroOs.style.setProperty('--ly', '0px'); }, 3600);
+  };
+  start();
+
+  $('.oswald-btn').addEventListener('click', () => {
+    heroOs.dataset.mood = 'excited'; ping(heroOs);
+    clearTimeout(heroOs._mood);
+    heroOs._mood = setTimeout(() => { heroOs.dataset.mood = 'open'; }, 1400);
+  });
+
+  // ---------- The contact Oswald pings once when the section comes into view
+  const once = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) { ping(e.target); once.unobserve(e.target); }
+  }, { threshold: .6 });
+  $$('.contact .oswald').forEach(os => once.observe(os));
+
+  // ---------- Trades: rhythm across a year and a sample SMS
+  const W = (w) => w / 52;                // week of the year → position on the strip
+  const M = (m) => (m - .5) / 12;          // month (1–12) → centre of its column
+  const TRADES = {
+    auto: {
+      rule: 'Přezutí na jaře a na podzim, servis jednou do roka. A připomínka STK dřív, než propadne.',
+      dots: [[M(3.5), 'přezutí'], [M(6), 'servis'], [M(8.2), 'STK'], [M(10.5), 'přezutí']],
+      from: 'Autoservis Novák',
+      sms: 'Dobrý den, blíží se zima a s ní přezouvání. Volné termíny máme i tento týden. Ozvěte se nám.',
+    },
+    barber: {
+      rule: 'Střih zhruba každých pět týdnů. Kdo se dlouho neukáže, tomu Ozvy připomenou, že už je čas.',
+      dots: Array.from({ length: 10 }, (_, i) => [W(2 + i * 5)]),
+      from: 'Barber Pepa',
+      sms: 'Ahoj Tome, od posledního střihu je to pět týdnů. Kdy se stavíš? Volno mám ve čtvrtek odpoledne.',
+    },
+    salon: {
+      rule: 'Barva a střih zhruba po dvou měsících, než odrostou kořínky.',
+      dots: Array.from({ length: 6 }, (_, i) => [W(4 + i * 8.6)]),
+      from: 'Salon Iveta',
+      sms: 'Dobrý den, paní Králová, od posledního barvení uběhly dva měsíce. Chcete si domluvit termín?',
+    },
+    beauty: {
+      rule: 'Ošetření pleti nebo řas po několika týdnech, aby výsledek vydržel.',
+      dots: Array.from({ length: 8 }, (_, i) => [W(3 + i * 6.3)]),
+      from: 'Studio Lotos',
+      sms: 'Dobrý den, je to šest týdnů od vašeho ošetření pleti. Pokud chcete navázat, ozvěte se nám.',
+    },
+    more: {
+      rule: 'Stačí, aby se k vám lidé po čase vraceli. Ozvy jim připomenou, že je zase čas.',
+      dots: [],
+    },
+  };
+  const tabs = $$('.tab'), tradePanel = $('#trade-panel');
+  const slot = name => $(`[data-slot="${name}"]`, tradePanel);
+  const dots = $$('.dot', slot('dots'));
+  const showTrade = (key, focus) => {
+    const t = TRADES[key];
+    tabs.forEach(tab => {
+      const on = tab.dataset.trade === key;
+      tab.setAttribute('aria-selected', on); tab.tabIndex = on ? 0 : -1;
+      if (on) { tradePanel.setAttribute('aria-labelledby', tab.id); if (focus) tab.focus(); }
+    });
+    slot('rule').textContent = t.rule;
+    slot('year').hidden = !t.dots.length;
+    slot('label').textContent = t.sms ? 'Ukázka zprávy' : 'Například';
+    dots.forEach((dot, i) => {
+      const d = t.dots[i];
+      dot.classList.toggle('is-on', !!d);
+      if (d) dot.style.setProperty('--x', d[0].toFixed(4));
+      dot.innerHTML = d && d[1] ? `<span>${d[1]}</span>` : '';
+    });
+    const sms = slot('sms'), others = slot('others');
+    sms.hidden = !t.sms; others.hidden = !!t.sms;
+    if (t.sms) sms.innerHTML = `<span class="bubble__from">${t.from}</span>${t.sms}`;
+    const shown = t.sms ? sms : others;
+    if (!REDUCED) { shown.classList.remove('is-swapping'); void shown.offsetWidth; shown.classList.add('is-swapping'); }
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => showTrade(tab.dataset.trade));
+    tab.addEventListener('keydown', e => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (step) { e.preventDefault(); showTrade(tabs[(i + step + tabs.length) % tabs.length].dataset.trade, true); }
+      if (e.key === 'Home') { e.preventDefault(); showTrade(tabs[0].dataset.trade, true); }
+      if (e.key === 'End') { e.preventDefault(); showTrade(tabs[tabs.length - 1].dataset.trade, true); }
+    });
+  });
+
+  // ---------- Annotated SMS: hovering a note highlights its part of the message
+  const sms = $('#sms');
+  $$('.note-item').forEach(item => {
+    const on = () => { sms.dataset.active = item.dataset.n; $$('.note-item').forEach(n => n.classList.toggle('is-active', n === item)); };
+    const off = () => { delete sms.dataset.active; item.classList.remove('is-active'); };
+    item.addEventListener('pointerenter', on);
+    item.addEventListener('pointerleave', off);
+    item.addEventListener('click', on);
+  });
+
+  // ---------- To-do list that checks itself off
+  const todo = $('.todo'), tasks = $$('.task', todo);
+  const count = $('[data-todo-count]'), foot = $('[data-todo-foot]');
+  const finish = () => { count.textContent = 'hotovo'; foot.textContent = 'Připomínky odešly automaticky.'; todo.classList.add('is-finished'); };
+  const todoIO = new IntersectionObserver(entries => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    todoIO.disconnect();
+    if (REDUCED) { tasks.forEach(t => t.classList.add('is-done')); finish(); return; }
+    tasks.forEach((t, i) => setTimeout(() => {
+      t.classList.add('is-done');
+      const left = tasks.length - i - 1;
+      count.textContent = left === 0 ? 'hotovo' : left === 1 ? '1 čeká' : `${left} čekají`;
+      if (i === tasks.length - 1) setTimeout(finish, 350);
+    }, 500 + i * 520));
+  }, { threshold: .55 });
+  todoIO.observe(todo);
+
+  // ---------- Return calculator: the visitor's own numbers, nothing promised
+  const calc = $('#calc');
+  const num = new Intl.NumberFormat('cs-CZ');
+  const kc = n => `${num.format(n)} Kč`;
+  const returnsWord = n => n === 1 ? 'návrat' : n >= 2 && n <= 4 ? 'návraty' : 'návratů';
+  const update = () => {
+    const customers = +calc.customers.value, spend = +calc.spend.value, rate = +calc.rate.value;
+    for (const input of [calc.customers, calc.spend, calc.rate]) {
+      input.style.setProperty('--p', `${((input.value - input.min) / (input.max - input.min)) * 100}%`);
+    }
+    const back = Math.round(customers * rate / 100);
+    $('#out-customers').textContent = num.format(customers);
+    $('#out-spend').textContent = kc(spend);
+    $('#out-rate').textContent = `${rate} %`;
+    $('#out-sum').textContent = kc(back * spend);
+    $('#out-detail').textContent = `${num.format(back)} ${returnsWord(back)} × ${kc(spend)}. Počítáme jednu návštěvu na zákazníka.`;
+  };
+  calc.addEventListener('input', update);
+  calc.addEventListener('submit', e => e.preventDefault());
+  update();
+
+  // ---------- Updates form: posts to data-endpoint once one is set; until then it opens an e-mail.
+  // It never reports a sign-up it can't confirm.
+  const updates = $('#updates'), updatesStatus = $('.foot__status', updates);
+  updates.email.addEventListener('input', () => updates.email.removeAttribute('aria-invalid'));
+  updates.addEventListener('submit', async e => {
+    e.preventDefault();
+    const input = updates.email;
+    if (!input.value.trim() || !input.checkValidity()) { updatesStatus.textContent = 'Zadejte prosím platný e-mail.'; input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
+    input.removeAttribute('aria-invalid');
+    const endpoint = updates.dataset.endpoint;
+    if (endpoint) {
+      updatesStatus.textContent = 'Odesíláme…';
+      updates.setAttribute('aria-busy', 'true');
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: new FormData(updates) });
+        updatesStatus.textContent = res.ok ? 'Hotovo. Novinky vám budeme posílat na tento e-mail.' : 'Přihlášení se nepovedlo. Zkuste to prosím znovu.';
+        if (res.ok) updates.reset();
+      } catch { updatesStatus.textContent = 'Přihlášení se nepovedlo. Zkontrolujte připojení a zkuste to znovu.'; }
+      updates.setAttribute('aria-busy', 'false');
+      return;
+    }
+    const body = `Dobrý den,\nrád/a bych dostával/a novinky o Ozvy na e-mail ${input.value.trim()}.`;
+    location.href = `mailto:${updates.dataset.mailto}?subject=${encodeURIComponent('Novinky o Ozvy')}&body=${encodeURIComponent(body)}`;
+    updatesStatus.textContent = 'Připravili jsme vám e-mail. Přihlášení dokončíte jeho odesláním.';
+  });
+
+  // ---------- Footer badge: a shine sweeps across it every 3 s, as on Bolt, while it is on screen
+  const badge = $('.foot__badge');
+  if (!REDUCED) new IntersectionObserver(entries => {
+    for (const e of entries) badge.classList.toggle('is-shining', e.isIntersecting);
+  }).observe(badge);
+
+  // ---------- Cookie settings: the choice is stored for six months, and scripts marked with
+  // data-consent run only for allowed categories. Withdrawing consent reloads the page, because a
+  // script that has already run can't be unloaded.
+  const consent = $('#consent');
+  const CATS = ['analytics', 'marketing', 'personalisation'];
+  const KEY = 'ozvy_consent', MAX_AGE = 60 * 60 * 24 * 182;
+  const switches = CATS.map(name => $(`[name="${name}"]`, consent));
+  const readConsent = () => {
+    let raw = null;
+    try { raw = decodeURIComponent((document.cookie.match(/(?:^|; )ozvy_consent=([^;]*)/) || [])[1] || ''); } catch {}
+    try { raw ||= localStorage.getItem(KEY); } catch {}
+    try { const c = JSON.parse(raw); if (c?.v === 1 && Date.now() - c.at < MAX_AGE * 1000) return c; } catch {}
+    return null;
+  };
+  const writeConsent = c => {
+    const value = JSON.stringify(c);
+    try { document.cookie = `${KEY}=${encodeURIComponent(value)}; Max-Age=${MAX_AGE}; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; } catch {}
+    try { localStorage.setItem(KEY, value); } catch {}   // file:// and some previews have no cookies
+  };
+  const ran = new Set();
+  const applyConsent = c => {
+    for (const held of $$('script[type="text/plain"][data-consent]')) {
+      if (!c?.[held.dataset.consent] || 'ran' in held.dataset) continue;
+      const run = document.createElement('script');
+      for (const { name, value } of held.attributes) if (name !== 'type' && name !== 'data-consent') run.setAttribute(name, value);
+      run.text = held.text;
+      held.dataset.ran = '';
+      ran.add(held.dataset.consent);
+      held.after(run);
+    }
+    document.dispatchEvent(new CustomEvent('ozvy:consent', { detail: c }));
+  };
+  let given = readConsent();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => applyConsent(given));
+  else applyConsent(given);
+  const openConsent = () => {
+    switches.forEach((s, i) => { s.checked = !!given?.[CATS[i]]; });
+    consent.showModal();
+  };
+  const saveConsent = allowed => {
+    const next = { v: 1, at: Date.now() };
+    CATS.forEach((name, i) => { next[name] = allowed[i]; });
+    const withdrawn = CATS.some(name => ran.has(name) && !next[name]);
+    given = next;
+    writeConsent(next);
+    consent.close();
+    if (withdrawn) location.reload();
+    else applyConsent(next);
+  };
+  window.ozvyConsent = { get: () => given, open: openConsent };
+  $$('[data-consent-open]').forEach(btn => btn.addEventListener('click', openConsent));
+  consent.addEventListener('click', e => {
+    const action = e.target.closest('[data-consent-action]')?.dataset.consentAction;
+    if (action === 'save') saveConsent(switches.map(s => s.checked));
+    else if (action === 'reject') saveConsent(CATS.map(() => false));
+    else if (action === 'accept') saveConsent(CATS.map(() => true));
+    else if (e.target === consent || e.target.closest('[data-consent-close]')) consent.close();
+  });
+
+  // ---------- Copy contact details (falls back to selecting the text)
+  const copyStatus = $('[data-copy-status]');
+  $$('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
+    const el = document.getElementById(btn.dataset.copy);
+    const text = el.textContent.replace(/ /g, ' ');
+    try { await navigator.clipboard.writeText(text); copyStatus.textContent = `Zkopírováno: ${text}`; }
+    catch { getSelection().selectAllChildren(el); copyStatus.textContent = 'Text je označený, zkopírujte ho zkratkou Ctrl+C nebo ⌘C.'; }
+  }));
+})();
+</script>
+</body>
+</html>
