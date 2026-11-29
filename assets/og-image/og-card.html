@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<title>Chill Design — link preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Inter:opsz,wght@14..32,400;14..32,500&family=Manufacturing+Consent&display=block">
+<style>
+/* The link-preview card shown when chilldesign.net is shared (X, Discord, iMessage, Facebook …).
+   1200 × 630. tools/build-og-image.mjs renders it to site/og-image.png. The name stays clear of the
+   bottom-left corner, where X lays its title label over the picture. */
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; }
+body { --bg: #f3f3f3; --ink: #000; --muted: #6c6a6a; background: var(--bg); color: var(--ink); font-family: "Inter", sans-serif; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; position: relative; }
+.top { position: absolute; left: 72px; right: 72px; top: 64px; display: flex; justify-content: space-between; align-items: flex-start; }
+.brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 500; letter-spacing: -.02em; line-height: 1; }
+.brand svg { width: 36px; height: 36px; fill: var(--ink); }
+.meta { text-align: right; display: flex; flex-direction: column; gap: 6px; }
+.url { font-family: "IBM Plex Sans", sans-serif; font-size: 20px; color: var(--muted); line-height: 1.2; }
+.role { font-size: 22px; font-weight: 400; line-height: 1.25; letter-spacing: -.005em; }
+.name { position: absolute; left: 66px; bottom: 140px; color: var(--ink); white-space: nowrap; font-family: "Manufacturing Consent", serif; font-weight: 400; font-size: 196px; line-height: .8; letter-spacing: -3px; }
+</style>
+<body>
+<div class="top">
+  <div class="brand"><svg viewBox="0 0 68.03 68.02" aria-hidden="true"><path d="M32.73,68.02c-.38-4.26-1.5-8.37-3.33-12.23-1.78-3.75-4.17-7.14-7.11-10.09-5.98-5.99-13.9-9.71-22.3-10.48v-2.41c8.43-.73,16.39-4.44,22.4-10.44,6.01-6,9.73-13.94,10.48-22.37h2.41c.38,4.26,1.5,8.38,3.33,12.23,1.78,3.75,4.17,7.14,7.11,10.09,5.98,5.99,13.9,9.71,22.3,10.48v2.41c-8.43.73-16.39,4.44-22.4,10.44-6.01,6-9.73,13.94-10.49,22.37h-2.41Z"/></svg>Chill Design</div>
+  <div class="meta"><div class="url">chilldesign.net</div><div class="role">Graphic Design · Sports · Esports</div></div>
+</div>
+<div class="name">Vítězslav<br>Richtr</div>
+</body>
+</html>

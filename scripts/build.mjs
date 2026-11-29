@@ -21,6 +21,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { normalize, derivedId, parseImageRef, parseFileRef, videoDisplaySize } from '../shared/content.mjs';
@@ -137,29 +138,74 @@ async function processMedia(pending) {
 // ---- page
 // The browser tab title (and og:title); the icon is site/favicon.svg.
 const TITLE = 'Chill Design';
+const DESCRIPTION = 'Vítězslav Richtr — Czech graphic designer for sports, esports, digital media and YouTube thumbnails.';
+
+// ---- link previews (X, Discord, iMessage, Facebook, LinkedIn, Slack, WhatsApp …)
+// The picture shown when chilldesign.net is shared: site/og-image.png, 1200 × 630 px, rendered by
+// tools/build-og-image.mjs from assets/og-image/og-card.html. It is published as
+// /social/og-image.<hash>.png: a changed picture gets a new address, so every platform fetches it
+// afresh instead of showing its cached old copy.
+// Without the file the site still publishes, with text-only previews.
+const OG_IMAGE = { src: path.join(ROOT, 'site/og-image.png'), dir: 'social', alt: 'Vítězslav Richtr in blackletter, with the Chill Design star. Graphic Design · Sports · Esports. chilldesign.net' };
+const X_ACCOUNT = '@chillldesign';
+
+async function socialImage() {
+  let buf;
+  try { buf = await fs.readFile(OG_IMAGE.src); } catch (e) { log('note: site/og-image.png is missing: shared links show no preview image'); return null; }
+  const png = buf.length > 24 && buf.toString('latin1', 1, 4) === 'PNG';
+  const w = png ? buf.readUInt32BE(16) : 0, h = png ? buf.readUInt32BE(20) : 0;
+  if (!png) { log('note: site/og-image.png is not a PNG: shared links show no preview image'); return null; }
+  if (w !== 1200 || h !== 630) log(`note: site/og-image.png is ${w} × ${h}; link previews expect 1200 × 630`);
+  const hash = createHash('sha256').update(buf).digest('hex').slice(0, 10);
+  const file = `${OG_IMAGE.dir}/og-image.${hash}.png`;
+  return { buf, file, url: `${SITE_URL}/${file}`, w, h, alt: OG_IMAGE.alt };
+}
+
+const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+// Everything a link preview reads, written into the page itself (crawlers don't run JavaScript).
+function socialTags({ notFound, og }) {
+  const t = attr(TITLE), d = attr(DESCRIPTION);
+  return [
+    `<meta property="og:site_name" content="${t}">`,
+    `<meta property="og:title" content="${t}">`,
+    `<meta property="og:description" content="${d}">`,
+    `<meta property="og:type" content="website">`,
+    ...(notFound ? [] : [`<meta property="og:url" content="${SITE_URL}/">`]),
+    ...(og ? [
+      `<meta property="og:image" content="${og.url}">`,
+      `<meta property="og:image:type" content="image/png">`,
+      `<meta property="og:image:width" content="${og.w}">`,
+      `<meta property="og:image:height" content="${og.h}">`,
+      `<meta property="og:image:alt" content="${attr(og.alt)}">`,
+    ] : []),
+    `<meta name="twitter:card" content="${og ? 'summary_large_image' : 'summary'}">`,
+    `<meta name="twitter:site" content="${X_ACCOUNT}">`,
+    `<meta name="twitter:title" content="${t}">`,
+    `<meta name="twitter:description" content="${d}">`,
+    ...(og ? [`<meta name="twitter:image" content="${og.url}">`, `<meta name="twitter:image:alt" content="${attr(og.alt)}">`] : []),
+  ].join('\n');
+}
 
 // notFound: the same page served for unknown paths (dist/404.html). It opens on its Not found
 // view; <base href="/"> keeps its images and links working at any depth (/a/b/c), and its nav
 // links lead back to the real pages (/#design …).
-async function page(content, { notFound = false } = {}) {
+async function page(content, { notFound = false, og = null } = {}) {
   const src = await fs.readFile(path.join(ROOT, 'site/index.html'), 'utf8');
   // site/index.html is written as an artifact body: <title>, font links and <style>, then the
   // markup. Split it into a real <head> and <body>.
   const cut = src.indexOf('</style>') + '</style>'.length;
   const head = src.slice(0, cut).replace(/<title>[^<]*<\/title>/, `<title>${TITLE}</title>`), body = src.slice(cut);
   const data = content ? `\n<script type="application/json" id="site-content">${JSON.stringify(content).replace(/</g, '\\u003c')}</script>` : '';
-  const desc = 'Vítězslav Richtr — Czech graphic designer for sports, esports, digital media and YouTube thumbnails.';
   return `<!doctype html>
 <html lang="en"${notFound ? ' data-not-found' : ''}>
 <head>
 <meta charset="utf-8">
 ${notFound ? '<base href="/">\n<meta name="robots" content="noindex">\n' : ''}<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="description" content="${desc}">
-<meta property="og:title" content="${TITLE}">
-<meta property="og:description" content="${desc}">
-<meta property="og:type" content="website">
-${notFound ? '' : `<meta property="og:url" content="${SITE_URL}/">\n<link rel="canonical" href="${SITE_URL}/">\n`}${content ? `<link rel="preconnect" href="${MEDIA_HOST}" crossorigin>\n` : ''}${notFound ? head.replace(/<title>[^<]*<\/title>/, `<title>Page not found — ${TITLE}</title>`) : head}
+<meta name="description" content="${attr(DESCRIPTION)}">
+${socialTags({ notFound, og })}
+${notFound ? '' : `<link rel="canonical" href="${SITE_URL}/">\n`}${content ? `<link rel="preconnect" href="${MEDIA_HOST}" crossorigin>\n` : ''}${notFound ? head.replace(/<title>[^<]*<\/title>/, `<title>Page not found — ${TITLE}</title>`) : head}
 </head>
 <body>${data}${body}
 </body>
@@ -185,6 +231,9 @@ const HEADERS = `/*
   Cache-Control: public, max-age=0, must-revalidate
 /img/*
   Cache-Control: public, max-age=86400
+/social/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
 `;
 
 async function main() {
@@ -213,8 +262,10 @@ async function main() {
 
   await fs.rm(OUT, { recursive: true, force: true });
   await fs.mkdir(OUT, { recursive: true });
-  await fs.writeFile(path.join(OUT, 'index.html'), await page(content));
-  await fs.writeFile(path.join(OUT, '404.html'), await page(content, { notFound: true }));
+  const og = await socialImage();
+  if (og) { await fs.mkdir(path.join(OUT, OG_IMAGE.dir), { recursive: true }); await fs.writeFile(path.join(OUT, og.file), og.buf); }
+  await fs.writeFile(path.join(OUT, 'index.html'), await page(content, { og }));
+  await fs.writeFile(path.join(OUT, '404.html'), await page(content, { notFound: true, og }));
   await copyDir(path.join(ROOT, 'site/img'), path.join(OUT, 'img'));
   await fs.copyFile(path.join(ROOT, 'site/favicon.svg'), path.join(OUT, 'favicon.svg'));
   await fs.writeFile(path.join(OUT, '_headers'), HEADERS);

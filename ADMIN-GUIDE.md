@@ -121,5 +121,12 @@ Tags are only for you: organising and finding work in the admin.
 - **Videos**: MP4 (H.264) exported from Premiere or After Effects works best. Clips straight
   from a phone are fine too: a portrait video (e.g. an Instagram Story) shows as portrait,
   never cropped to landscape. Nothing to set.
+- **Sharing chilldesign.net** (X, Discord, iMessage, Facebook, LinkedIn…) shows a large
+  preview picture, `site/og-image.png`. The apps keep their own copy of a preview for days.
+  After the picture changes: Facebook/Instagram/WhatsApp → Meta's Sharing Debugger
+  (developers.facebook.com/tools/debug), **Scrape Again**; LinkedIn → Post Inspector
+  (linkedin.com/post-inspector); X and Discord have no refresh button and update within about
+  a week. To see the new card at once, share `https://chilldesign.net/?v=2` (any new number).
+  iMessage bubbles already sent never change; new messages show the new picture.
 - **If a publish can't go live** (e.g. a project without images), the website stays as it
   was and Cloudflare emails you what to fix.
