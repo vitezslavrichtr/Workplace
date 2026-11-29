@@ -32,6 +32,7 @@ media.chilldesign.net (worker/)       images/videos: sized and converted by Sani
 | `fixtures/sample-content.json` | Sample content shaped like Sanity's output (every category, a case study with every block, GIF, video, Archive). |
 | `.github/workflows/content-backup.yml` | Nightly backup of all published content into `backup/content.json`. |
 | `assets/`, `tools/build-name-reel.py` | Name-reel photo originals and their web versions. |
+| `site/og-image.png` | The link-preview picture (1200 × 630 PNG) for X, Discord, iMessage, Facebook… The build publishes it as `/social/og-image.<hash>.png` and writes the Open Graph and Twitter Card tags into the page's `<head>`. |
 
 ## Local builds
 
