@@ -28,6 +28,8 @@ fs.writeFileSync(path.join(dir, 'fx-none.html'), built.replace(/(id="site-conten
 }));
 
 const STATEMENT = 'A Czech Republic-based designer with over 6 years of experience across sports, esports, digital media, and YouTube thumbnails. Currently available for new projects and collaborations.';
+// The About Tools, in order (AI Tools is no longer listed).
+const TOOLS = ['Photoshop', 'Illustrator', 'After Effects', 'Premiere Pro', 'Figma', 'Blender'];
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=Litom%C4%9B%C5%99ice%2C%20Czech%20Republic';
 
 let fails = 0;
@@ -81,7 +83,8 @@ try {
     check(d.exp.length === 5 && d.exp[0] === 'SINNERS Esports: Senior Graphic Designer' && d.exp[4] === 'Prague Lions: Sports Graphic Designer', `${w}px: experience as "Company: Role" lines`);
     check(d.expLines.every(n => n === 1) && d.expFits, `${w}px: each role on one line, inside its column`);
     check(JSON.stringify(d.dates) === JSON.stringify(['Apr. 2022 – present', 'Apr. 2024 – Jul. 2025', 'Feb. 2025', 'Apr. 2025 – Jun. 2025', 'Jul. 2025 – Aug. 2025']), `${w}px: dates in the tooltips read "Apr. 2022"`);
-    check(d.tags.length === 7 && d.tags.every(t => t.r === d.tags[0].r && t.r !== '0px') && Math.max(...d.tags.map(t => t.right)) === d.toolsRight, `${w}px: tools are the rounded tags, right-aligned in the last column`);
+    check(JSON.stringify(d.tags.map(t => t.t)) === JSON.stringify(TOOLS), `${w}px: tools are ${d.tags.map(t => t.t).join(', ')}`);
+    check(d.tags.every(t => t.r === d.tags[0].r && t.r !== '0px') && Math.max(...d.tags.map(t => t.right)) === d.toolsRight, `${w}px: tools are the rounded tags, right-aligned in the last column`);
     check(JSON.stringify(d.chips) === JSON.stringify(['Mail', 'LinkedIn', 'Behance', 'X']) && d.wordmark, `${w}px: social chips over the wordmark`);
     check(!d.phoneParts.length, `${w}px: no phone-layout sections ${d.phoneParts.join(', ')}`);
     const fs = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.ab-desk.about-description')).fontSize));
@@ -154,7 +157,7 @@ try {
     check(t.statement === STATEMENT, 'bio copy is exact');
     check(!t.openRole, 'no "Open a role to see its work" text');
     check(JSON.stringify(t.labels) === JSON.stringify(['Experience', 'Selected work', 'Tools', 'Education']), `sections in order (${t.labels.join(', ')})`);
-    check(t.tools.length === 7 && await page.locator('.ab-colophon h2, .ab-colophon h3').count() === 2, `tools are one ungrouped collection (${t.tools.join(', ')})`);
+    check(JSON.stringify(t.tools) === JSON.stringify(TOOLS) && await page.locator('.ab-colophon h2, .ab-colophon h3').count() === 2, `tools are one ungrouped collection (${t.tools.join(', ')})`);
     check(t.avail === 'rgba(18, 160, 18, 0.1)' && t.dot === 'rgb(18, 160, 18)', `availability keeps its green (${t.avail}, dot ${t.dot})`);
 
     // Experience: company, role and dates only.
