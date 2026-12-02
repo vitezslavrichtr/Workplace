@@ -32,6 +32,7 @@ media.chilldesign.net (worker/)       images/videos: sized and converted by Sani
 | `fixtures/sample-content.json` | Sample content shaped like Sanity's output (every category, a case study with every block, GIF, video, Archive). |
 | `.github/workflows/content-backup.yml` | Nightly backup of all published content into `backup/content.json`. |
 | `assets/`, `tools/build-name-reel.py` | Name-reel photo originals and their web versions. |
+| `site/favicon.svg`, `tools/build-favicons.mjs` | The site icon: the Chill Design star (`favicon.svg`, white in dark mode) and the versions made from it by `node tools/build-favicons.mjs`: `favicon.ico` (16/32/48), `favicon-16x16/32x32/48x48.png`, `apple-touch-icon.png` (180) and `icon-192/512.png` for the `site.webmanifest` the build writes. The page links them with `?v=<hash>`, so a changed icon is fetched afresh. |
 | `site/og-image.png`, `assets/og-image/og-card.html`, `tools/build-og-image.mjs` | The link-preview picture (1200 × 630 PNG) for X, Discord, iMessage, Facebook… and the card it is rendered from (`node tools/build-og-image.mjs` after editing the card). The build publishes it as `/social/og-image.<hash>.png` and writes the Open Graph and Twitter Card tags into the page's `<head>`. |
 
 ## Local builds

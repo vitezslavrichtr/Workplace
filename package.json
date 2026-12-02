@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node tests/invert-toggle.test.mjs && node tests/about.test.mjs && node tests/case-study.test.mjs && node tests/gallery.test.mjs && node tests/case-reveal.test.mjs && node tests/social-preview.test.mjs",
+    "test": "node tests/invert-toggle.test.mjs && node tests/about.test.mjs && node tests/case-study.test.mjs && node tests/gallery.test.mjs && node tests/case-reveal.test.mjs && node tests/social-preview.test.mjs && node tests/favicon.test.mjs",
     "extract": "node tools/extract-design.mjs"
   },
   "devDependencies": {
