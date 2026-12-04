@@ -136,7 +136,7 @@ async function processMedia(pending) {
 }
 
 // ---- page
-// The browser tab title (and og:title); the icon is site/favicon.svg.
+// The browser tab title (and og:title); the icons are below.
 const TITLE = 'Chill Design';
 const DESCRIPTION = 'Vítězslav Richtr — Czech graphic designer for sports, esports, digital media and YouTube thumbnails.';
 
@@ -160,6 +160,41 @@ async function socialImage() {
   const file = `${OG_IMAGE.dir}/og-image.${hash}.png`;
   return { buf, file, url: `${SITE_URL}/${file}`, w, h, alt: OG_IMAGE.alt };
 }
+
+// ---- favicons
+// The Chill Design star: site/favicon.svg (black, white in dark mode) and the PNG/ICO versions
+// tools/build-favicons.mjs makes from it. They keep their usual root addresses, because browsers
+// ask for /favicon.ico and /apple-touch-icon.png by name (Firefox uses /favicon.ico for the site in
+// its address-bar suggestions). The page links them with ?v=<content hash>: a changed icon gets a
+// new address, so browsers fetch it afresh instead of keeping a cached old one.
+// favicon-16x16/32x32/48x48.png are published for tools that ask for them but not linked: the same
+// sizes are inside favicon.ico, and an extra PNG link would win over the dark-mode-aware SVG.
+const FAVICONS = ['favicon.svg', 'favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'favicon-48x48.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
+const contentHash = buf => createHash('sha256').update(buf).digest('hex').slice(0, 10);
+
+async function favicons() {
+  const icons = {};
+  for (const f of FAVICONS) {
+    const buf = await fs.readFile(path.join(ROOT, 'site', f));
+    icons[f] = { buf, href: `/${f}?v=${contentHash(buf)}` };
+  }
+  // Android "Add to Home screen" and other app launchers. display: browser keeps today's behaviour
+  // (the site opens in the browser).
+  const manifest = Buffer.from(JSON.stringify({
+    name: TITLE, short_name: TITLE,
+    icons: [192, 512].map(s => ({ src: icons[`icon-${s}.png`].href, sizes: `${s}x${s}`, type: 'image/png' })),
+    background_color: '#ffffff', theme_color: '#ffffff', display: 'browser',
+  }, null, 2) + '\n');
+  icons['site.webmanifest'] = { buf: manifest, href: `/site.webmanifest?v=${contentHash(manifest)}` };
+  return icons;
+}
+
+const iconTags = icons => [
+  `<link rel="icon" href="${icons['favicon.ico'].href}" sizes="32x32">`,
+  `<link rel="icon" href="${icons['favicon.svg'].href}" type="image/svg+xml">`,
+  `<link rel="apple-touch-icon" href="${icons['apple-touch-icon.png'].href}">`,
+  `<link rel="manifest" href="${icons['site.webmanifest'].href}">`,
+].join('\n');
 
 const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -190,7 +225,7 @@ function socialTags({ notFound, og }) {
 // notFound: the same page served for unknown paths (dist/404.html). It opens on its Not found
 // view; <base href="/"> keeps its images and links working at any depth (/a/b/c), and its nav
 // links lead back to the real pages (/#design …).
-async function page(content, { notFound = false, og = null } = {}) {
+async function page(content, { notFound = false, og = null, icons } = {}) {
   const src = await fs.readFile(path.join(ROOT, 'site/index.html'), 'utf8');
   // site/index.html is written as an artifact body: <title>, font links and <style>, then the
   // markup. Split it into a real <head> and <body>.
@@ -202,7 +237,7 @@ async function page(content, { notFound = false, og = null } = {}) {
 <head>
 <meta charset="utf-8">
 ${notFound ? '<base href="/">\n<meta name="robots" content="noindex">\n' : ''}<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+${iconTags(icons)}
 <meta name="description" content="${attr(DESCRIPTION)}">
 ${socialTags({ notFound, og })}
 ${notFound ? '' : `<link rel="canonical" href="${SITE_URL}/">\n`}${content ? `<link rel="preconnect" href="${MEDIA_HOST}" crossorigin>\n` : ''}${notFound ? head.replace(/<title>[^<]*<\/title>/, `<title>Page not found — ${TITLE}</title>`) : head}
@@ -264,10 +299,11 @@ async function main() {
   await fs.mkdir(OUT, { recursive: true });
   const og = await socialImage();
   if (og) { await fs.mkdir(path.join(OUT, OG_IMAGE.dir), { recursive: true }); await fs.writeFile(path.join(OUT, og.file), og.buf); }
-  await fs.writeFile(path.join(OUT, 'index.html'), await page(content, { og }));
-  await fs.writeFile(path.join(OUT, '404.html'), await page(content, { notFound: true, og }));
+  const icons = await favicons();
+  for (const [f, { buf }] of Object.entries(icons)) await fs.writeFile(path.join(OUT, f), buf);
+  await fs.writeFile(path.join(OUT, 'index.html'), await page(content, { og, icons }));
+  await fs.writeFile(path.join(OUT, '404.html'), await page(content, { notFound: true, og, icons }));
   await copyDir(path.join(ROOT, 'site/img'), path.join(OUT, 'img'));
-  await fs.copyFile(path.join(ROOT, 'site/favicon.svg'), path.join(OUT, 'favicon.svg'));
   await fs.writeFile(path.join(OUT, '_headers'), HEADERS);
   await fs.writeFile(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n`);
   log('done →', path.relative(ROOT, OUT));

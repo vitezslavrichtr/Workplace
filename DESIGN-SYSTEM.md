@@ -161,6 +161,10 @@ Small stroked or filled 14–16px SVGs: chevron (14px, fill `#0E0F0C`),
 shuffle and clock icons for the menu (stroke `#6A6C6A`, 1.2–1.4px), close X
 (16px, `#767676`), arrows. No icon font.
 
+**Site icon (favicon):** the Chill Design star. `site/favicon.svg` is black, white in dark mode.
+The PNG/ICO versions can't switch colour, so they are the black star on white: a rounded white
+square at 16–48px, a full white square for the Apple touch and app icons.
+
 ## 11. Motion
 
 | Name | Value | Use |
