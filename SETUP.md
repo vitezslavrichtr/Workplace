@@ -78,6 +78,27 @@ repository. Don't use "Continue to Pages" (the legacy workflow).
      shouldn't rebuild the site).
 7. Cloudflare → **Notifications** → **Add** → the Workers Builds failure alert → your email. If a
    publish ever can't go live, you get an email saying what to fix.
+8. **One address: `https://chilldesign.net`.** The site answers on `www.chilldesign.net` and on
+   plain `http://` too (step 6); this rule sends all of those to the one canonical address, keeping
+   the rest of the link (`/page?x=1`). It's a Cloudflare setting, not part of the repository, so
+   it is set here once. Cloudflare → the **chilldesign.net** domain → **Rules** → **Overview** →
+   **Create rule** → **Redirect Rule**:
+   - Rule name: `One address: https://chilldesign.net`
+   - **If incoming requests match…** → **Custom filter expression** → **Edit expression**, paste:
+     ```
+     (http.host eq "www.chilldesign.net") or (http.host eq "chilldesign.net" and not ssl)
+     ```
+   - **Then…** → Type: **Dynamic** → Expression, paste:
+     ```
+     concat("https://chilldesign.net", http.request.uri.path)
+     ```
+     Status code: **301** → tick **Preserve query string** → **Deploy**.
+
+   It only matches those two hostnames, so `admin.` and `media.chilldesign.net` and email are
+   untouched, and it changes no DNS records (keep the `www` custom domain from step 6: the rule
+   answers before the Worker does). It can't loop: its target, `https://chilldesign.net`, doesn't
+   match it. To check it, run `npm run check:domains` (all four variants, paths, query strings,
+   one hop each, the link preview tags, and that admin and media aren't redirected).
 
 ## 4. The admin, 5 minutes
 
@@ -145,5 +166,7 @@ structure is saved to `backup/content.json` in the repository.
 - **Images don't load.** Check step 5 (the `media-proxy` Worker's custom domain).
 - **The admin says "CORS" or can't log in.** Check the CORS origin in step 1.
 - **The Preview tab is empty.** It needs chilldesign.net to be live (step 3.6).
+- **`www.` or `http://` doesn't go to https://chilldesign.net.** The Redirect Rule from step 3.8
+  is missing or edited; `npm run check:domains` shows which address does what.
 - **A token was exposed.** sanity.io/manage → **API** → **Tokens** → delete it, create a new one,
   and replace the value in Cloudflare (step 3.4, using **Edit** on the existing secret).
