@@ -2798,6 +2798,48 @@
   "title": "SINNERS at XSE Pro League 2026"
  },
  {
+  "_createdAt": "2026-12-16T20:07:34Z",
+  "_id": "6327eebe-f3af-41e1-b4ae-b401f75ca77e",
+  "_rev": "rp5SA8MLskqxyJzUKl74Mz",
+  "_type": "project",
+  "_updatedAt": "2026-12-16T20:09:19Z",
+  "alsoInArchive": false,
+  "categories": [
+   {
+    "_key": "069a6fcbb31f",
+    "_ref": "category-sports",
+    "_type": "reference"
+   }
+  ],
+  "cover": {
+   "_type": "image",
+   "crisp": false
+  },
+  "date": "2026-12-16",
+  "kind": "project",
+  "media": [
+   {
+    "_key": "fcaa9fa2ca23",
+    "_type": "mediaImage",
+    "asset": {
+     "_ref": "image-b4d5a62895a3746b12e5d9234c54e1cde1a843e3-2200x2700-png",
+     "_type": "reference"
+    },
+    "crisp": false,
+    "hideInGrid": false
+   }
+  ],
+  "orderRank": "0|000000:",
+  "subcategories": [
+   {
+    "_key": "7865654a42c1",
+    "_ref": "subcategory-sports-hockey",
+    "_type": "reference"
+   }
+  ],
+  "title": "Florida Panthers x GTA IV"
+ },
+ {
   "_createdAt": "2026-10-01T19:25:17Z",
   "_id": "67f7629e-5fa7-47fc-99f1-089d2e7565a9",
   "_rev": "Wl7NiE3BvJ3LPBZMFiGYHK",
@@ -3794,6 +3836,48 @@
   ],
   "orderRank": "0|000000:",
   "title": "Embrace the star shorts"
+ },
+ {
+  "_createdAt": "2026-12-16T20:11:01Z",
+  "_id": "9dccbd4c-e883-491c-9378-c0dac0fdc790",
+  "_rev": "oOymuMEEwYF8OrPUQOmBek",
+  "_type": "project",
+  "_updatedAt": "2026-12-16T20:11:49Z",
+  "alsoInArchive": false,
+  "categories": [
+   {
+    "_key": "36d77d4f2221",
+    "_ref": "category-social-media",
+    "_type": "reference"
+   }
+  ],
+  "cover": {
+   "_type": "image",
+   "crisp": false
+  },
+  "date": "2026-12-16",
+  "kind": "project",
+  "media": [
+   {
+    "_key": "746d9d6a0dfa",
+    "_type": "mediaImage",
+    "asset": {
+     "_ref": "image-1fd262d402243d5cc8d04361eed44bd0d646d742-1440x1800-png",
+     "_type": "reference"
+    },
+    "crisp": false,
+    "hideInGrid": false
+   }
+  ],
+  "orderRank": "0|000000:",
+  "subcategories": [
+   {
+    "_key": "af099d1e8f4c",
+    "_ref": "subcategory-social-media-gaming",
+    "_type": "reference"
+   }
+  ],
+  "title": "Noscope Christmas Giveaway"
  },
  {
   "_createdAt": "2026-10-06T13:30:53Z",
@@ -10260,6 +10344,88 @@
   "size": 4244202,
   "uploadId": "ee9a9b64d9448c4159cb97e1360eb1ebb324a59e",
   "url": "https://cdn.sanity.io/images/orlf0i45/production/1e38b126d5bd1aefe9e36b0e2102b8908eaab456-1080x1920.png"
+ },
+ {
+  "_createdAt": "2026-12-16T20:11:21Z",
+  "_id": "image-1fd262d402243d5cc8d04361eed44bd0d646d742-1440x1800-png",
+  "_rev": "rp5SA8MLskqxyJzUKl7au0",
+  "_type": "sanity.imageAsset",
+  "_updatedAt": "2026-12-16T20:11:21Z",
+  "assetId": "1fd262d402243d5cc8d04361eed44bd0d646d742",
+  "extension": "png",
+  "metadata": {
+   "_type": "sanity.imageMetadata",
+   "blurHash": "dGB:8xadV$oM~njvITofKCogIma{IFj=xcaz9GWBxtay",
+   "dimensions": {
+    "_type": "sanity.imageDimensions",
+    "aspectRatio": 0.8,
+    "height": 1800,
+    "width": 1440
+   },
+   "hasAlpha": true,
+   "isOpaque": true,
+   "lqip": "data:image/png;base64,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",
+   "palette": {
+    "_type": "sanity.imagePalette",
+    "darkMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#3e244e",
+     "foreground": "#fff",
+     "population": 1.17,
+     "title": "#fff"
+    },
+    "darkVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#500888",
+     "foreground": "#fff",
+     "population": 5.43,
+     "title": "#fff"
+    },
+    "dominant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#500888",
+     "foreground": "#fff",
+     "population": 5.43,
+     "title": "#fff"
+    },
+    "lightMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#bcabd5",
+     "foreground": "#000",
+     "population": 0.92,
+     "title": "#fff"
+    },
+    "lightVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#d5aff0",
+     "foreground": "#000",
+     "population": 0.76,
+     "title": "#fff"
+    },
+    "muted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#735e92",
+     "foreground": "#fff",
+     "population": 2.09,
+     "title": "#fff"
+    },
+    "vibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#7639bb",
+     "foreground": "#fff",
+     "population": 5.2,
+     "title": "#fff"
+    }
+   },
+   "thumbHash": "UzYGFgSHV9g4eAdYaHV6chg3KH+ffAg="
+  },
+  "mimeType": "image/png",
+  "originalFilename": "xfb_christmas_gw_noscope.png",
+  "path": "images/orlf0i45/production/1fd262d402243d5cc8d04361eed44bd0d646d742-1440x1800.png",
+  "sha1hash": "1fd262d402243d5cc8d04361eed44bd0d646d742",
+  "size": 3917435,
+  "uploadId": "e13644402f47270cfc9e024664520622efdea3e8",
+  "url": "https://cdn.sanity.io/images/orlf0i45/production/1fd262d402243d5cc8d04361eed44bd0d646d742-1440x1800.png"
  },
  {
   "_createdAt": "2026-11-03T22:11:52Z",
@@ -24446,6 +24612,88 @@
   "size": 4205962,
   "uploadId": "f72b8ea91496b67640b54553f4986ef81716db2a",
   "url": "https://cdn.sanity.io/images/orlf0i45/production/b4b896bf35cdc40ab01ee63402f79f663161b2f9-1080x1920.png"
+ },
+ {
+  "_createdAt": "2026-12-16T20:08:34Z",
+  "_id": "image-b4d5a62895a3746b12e5d9234c54e1cde1a843e3-2200x2700-png",
+  "_rev": "jLT5udW52vn6vBI8jdtGFh",
+  "_type": "sanity.imageAsset",
+  "_updatedAt": "2026-12-16T20:08:34Z",
+  "assetId": "b4d5a62895a3746b12e5d9234c54e1cde1a843e3",
+  "extension": "png",
+  "metadata": {
+   "_type": "sanity.imageMetadata",
+   "blurHash": "eEKlRv}U;:xdI85yRk=xJ6ND0GrsNKV?S*20xBAJV]jD1hR*Oqt8-B",
+   "dimensions": {
+    "_type": "sanity.imageDimensions",
+    "aspectRatio": 0.8148148148148148,
+    "height": 2700,
+    "width": 2200
+   },
+   "hasAlpha": true,
+   "isOpaque": true,
+   "lqip": "data:image/png;base64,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",
+   "palette": {
+    "_type": "sanity.imagePalette",
+    "darkMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#353666",
+     "foreground": "#fff",
+     "population": 2.07,
+     "title": "#fff"
+    },
+    "darkVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#1062ad",
+     "foreground": "#fff",
+     "population": 1.94,
+     "title": "#fff"
+    },
+    "dominant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#8e5597",
+     "foreground": "#fff",
+     "population": 5.34,
+     "title": "#fff"
+    },
+    "lightMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#ac6f95",
+     "foreground": "#fff",
+     "population": 3.18,
+     "title": "#fff"
+    },
+    "lightVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#f98191",
+     "foreground": "#000",
+     "population": 3.05,
+     "title": "#fff"
+    },
+    "muted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#8e5597",
+     "foreground": "#fff",
+     "population": 5.34,
+     "title": "#fff"
+    },
+    "vibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#e79b2e",
+     "foreground": "#000",
+     "population": 2.42,
+     "title": "#fff"
+    }
+   },
+   "thumbHash": "omcGPgbKKAm3Vhd4hoR2dJdHaXngCjo="
+  },
+  "mimeType": "image/png",
+  "originalFilename": "fla_crest.png",
+  "path": "images/orlf0i45/production/b4d5a62895a3746b12e5d9234c54e1cde1a843e3-2200x2700.png",
+  "sha1hash": "b4d5a62895a3746b12e5d9234c54e1cde1a843e3",
+  "size": 12232541,
+  "uploadId": "4c671f7c9b0fd9ce84e7de49165a63fdda658324",
+  "url": "https://cdn.sanity.io/images/orlf0i45/production/b4d5a62895a3746b12e5d9234c54e1cde1a843e3-2200x2700.png"
  },
  {
   "_createdAt": "2026-11-04T05:44:57Z",
