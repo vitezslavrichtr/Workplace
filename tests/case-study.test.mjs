@@ -187,11 +187,14 @@ try {
     check(s.viewer && !s.open, `a normal project ("${normal.title}") opens the viewer`);
     const vchips = await page.evaluate(() => ({ chips: document.querySelectorAll('#work-modal .wm-info-categories .wm-info-category').length, tags: document.querySelectorAll('#work-modal .ab-tag').length }));
     check(vchips.chips > 0 && !vchips.tags, `the viewer keeps its own chips (${vchips.chips})`);
+    // The grid's order is random: if the viewer opened on the last project, step backwards.
+    const back = await page.evaluate(() => document.getElementById('wm-next').disabled);
+    const [stepKey, endButton] = back ? ['ArrowLeft', 'wm-prev'] : ['ArrowRight', 'wm-next'];
     const seen = new Set();
     for (let i = 0; i < 30; i++) {
       seen.add(await page.evaluate(() => document.getElementById('wm-title').textContent));
-      if (await page.evaluate(() => document.getElementById('wm-next').disabled)) break;
-      await page.keyboard.press('ArrowRight');
+      if (await page.evaluate(id => document.getElementById(id).disabled, endButton)) break;
+      await page.keyboard.press(stepKey);
       await page.waitForTimeout(250);
     }
     const cases = new Set(['GMG Hockey — Season Identity', 'SINNERS — CS2 Major Campaign', 'Prague Lions — Club Rebrand']);
