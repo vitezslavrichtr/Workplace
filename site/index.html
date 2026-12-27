@@ -2013,8 +2013,12 @@ html.is-booting .work-grid-card--in, html.is-booting .cs-rv--in { animation-play
     return shuffled;
   }
   const colsFor = () => (innerWidth <= 800 ? 2 : 4);
-  // How many of the four desktop columns a case-study banner spans (phones: always the whole row).
-  const WIDE_DESKTOP = 1;
+  // How many columns a case-study banner (wider than 2:1) spans in a 4-column grid: the whole row
+  // in the Case studies filter, so the banners stack one under another; two of the four in All and
+  // every other filter, so they sit in the masonry with the other cards. Phones: always the whole row.
+  // The Case studies filter is named after the category the build puts first on every case study.
+  const CASE_FILTER = PROJECTS.find(p => p.kind === 'caseStudy')?.cats[0] || 'Case studies';
+  const wideColsFor = (g, cols) => (cols < 4 || (g === grid && state.filter === CASE_FILTER) ? cols : 2);
 
   function layoutGrid(g = grid) {
     if (!g.clientWidth) return;
@@ -2026,8 +2030,8 @@ html.is-booting .work-grid-card--in, html.is-booting .cs-rv--in { animation-play
     const shortest = h => { let c = 0; for (let k = 1; k < cols; k++) if (h[k] < h[c] - 1) c = k; return c; };
     const spanOf = shell => Math.round(colW / shell._media.aspect + gap);
     // A banner wider than 2:1 (a case-study cover) spans several columns, so it isn't shrunk to
-    // one: the whole row on phones, WIDE_DESKTOP of the four columns on wider screens.
-    const wideCols = cols < 4 ? cols : WIDE_DESKTOP;
+    // one (see wideColsFor).
+    const wideCols = wideColsFor(g, cols);
     const isWide = shell => wideCols > 1 && shell._media.aspect > 2;
     const placeNarrow = shell => {
       const c = shortest(heights), span = spanOf(shell);
@@ -2052,6 +2056,8 @@ html.is-booting .work-grid-card--in, html.is-booting .cs-rv--in { animation-play
       shell.style.gridColumn = `${s + 1} / span ${wideCols}`;
       shell.style.gridRow = `${top + 1} / span ${span}`;
       shell._col = s + (wideCols - 1) / 2; // enters straight up from where it sits
+      const img = shell.querySelector('img.media-file'), sizes = wideSizes(wideCols);
+      if (img && img.getAttribute('sizes') !== sizes) img.setAttribute('sizes', sizes); // the width it now shows at
       for (let k = s; k < s + wideCols; k++) heights[k] = top + span;
     };
     const shells = [...g.children], placed = new Set();
@@ -2122,7 +2128,9 @@ html.is-booting .work-grid-card--in, html.is-booting .cs-rv--in { animation-play
   const GRID_SIZES = '(max-width: 800px) 50vw, (max-width: 1504px) 25vw, 360px';
   // A wide banner card spans more than one column (see layoutGrid), so it asks for a larger image.
   const WIDE_W = [480, 640, 960, 1280, 1920, 2560];
-  const WIDE_SIZES = `(max-width: 800px) 100vw, (max-width: 1504px) ${25 * WIDE_DESKTOP}vw, ${360 * WIDE_DESKTOP}px`;
+  // layoutGrid sets it again for the columns the banner spans in the current filter.
+  const wideSizes = n => `(max-width: 800px) 100vw, (max-width: 1504px) ${25 * n}vw, ${360 * n}px`;
+  const WIDE_SIZES = wideSizes(2);
   const assetPath = (kind, name) => `${MEDIA_CFG.host}/${kind}/${MEDIA_CFG.projectId}/${MEDIA_CFG.dataset}/${name}`;
   function imgURL(f, w, q, lossless = false) {
     const url = assetPath('images', `${f.i}-${f.w}x${f.h}.${f.x}`);
