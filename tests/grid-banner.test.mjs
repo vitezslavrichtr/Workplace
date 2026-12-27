@@ -5,7 +5,9 @@
 //   one under the other; in All they sit between the two columns without overlapping any card,
 //   and the cards before them even out the columns so no big hole is left beside the banner.
 // - Tapping a banner still opens its case study.
-// - Desktop and tablet (4 columns) are unchanged: a banner stays in one column.
+// - Desktop and tablet (4 columns): in Case studies the banners take the whole width of the grid
+//   and stack; in All and every other filter they span two of the four columns, between the
+//   other cards without overlapping any, and each asks for an image sized for the width it shows at.
 //
 // The fixture's case study (plus two copies) gets a 1500 × 500 first image, like the live ones.
 // Run: npm test
@@ -91,14 +93,54 @@ try {
     await ctx.close();
   }
 
-  console.log('\ndesktop and tablet: unchanged');
-  for (const w of [1440, 1024]) {
-    const { ctx, page } = await open({ viewport: { width: w, height: 900 } });
-    const { grid, cards } = await boxes(page);
-    const wide = cards.filter(c => c.wide), colW = cards.find(c => !c.wide).w;
-    check(wide.length === 3 && wide.every(c => Math.abs(c.w - colW) < 1.5) && colW < grid / 3, `${w}px: banners stay in one of the four columns (${Math.round(colW)} px)`);
-    check(overlaps(cards) === 0, `${w}px: no card overlaps another`);
-    await ctx.close();
+  const pick = (page, f) => page.evaluate(f => [...document.querySelectorAll('#filter-nav a, #filter-nav button')].find(e => e.textContent.trim().endsWith(f))?.click(), f);
+  const sizesOf = page => page.evaluate(() => [...document.getElementById('work-grid').children].filter(s => s._media.aspect > 2).map(s => s.querySelector('img.media-file')?.getAttribute('sizes')));
+  for (const w of [1440, 1024, 820]) {
+    console.log(`\n${w}px: Case studies`);
+    {
+      const { ctx, page, errors } = await open({ viewport: { width: w, height: 900 } }, 'Case studies');
+      const { grid, cards } = await boxes(page);
+      const wide = cards.filter(c => c.wide);
+      check(wide.length === 3 && wide.every(c => Math.abs(c.w - grid) < 1.5 && Math.abs(c.x) < 1), `banners take the whole width (${wide.map(c => Math.round(c.w)).join(', ')} of ${Math.round(grid)} px)`);
+      check(wide.every(c => Math.abs(c.w / c.h - 3) < .05), 'each keeps its 3:1 shape');
+      const ys = wide.map(c => c.y).sort((a, b) => a - b);
+      check(ys.every((y, i) => !i || y >= ys[i - 1] + wide[0].h - 1), 'they stack one under the other');
+      check((await sizesOf(page)).every(x => /1504px\) 100vw, 1440px$/.test(x || '')), 'each asks for a full-width image');
+      await page.locator('#work-grid .work-grid-card').first().click();
+      await page.waitForTimeout(1200);
+      check(await page.evaluate(() => !document.getElementById('case-view').hidden && location.hash.startsWith('#case/')), 'clicking a banner opens its case study');
+      check(!errors.length, `no page errors ${errors.join(' | ')}`);
+      await ctx.close();
+    }
+    console.log(`${w}px: All and other filters`);
+    for (const run of [1, 2, 3]) {
+      const { ctx, page, errors } = await open({ viewport: { width: w, height: 900 } });
+      // Runs 2 and 3 come back from Case studies: the same cards go back to two columns.
+      if (run > 1) { await pick(page, 'Case studies'); await page.waitForTimeout(400); await page.evaluate(() => [...document.querySelectorAll('#filter-nav a, #filter-nav button')].find(e => e.textContent.trim() === 'All')?.click()); await page.waitForTimeout(800); }
+      const { grid, cards } = await boxes(page);
+      const wide = cards.filter(c => c.wide), narrow = cards.filter(c => !c.wide), colW = narrow[0].w;
+      const gap = (grid - colW * 4) / 3, two = colW * 2 + gap;
+      check(wide.length === 3 && wide.every(c => Math.abs(c.w - two) < 1.5), `run ${run}: banners span two of the four columns (${wide.map(c => Math.round(c.w)).join(', ')} px, a column is ${Math.round(colW)} px)`);
+      check(wide.every(c => Math.abs(c.w / c.h - 3) < .05) && narrow.every(c => Math.abs(c.w - colW) < 1.5), `run ${run}: banners keep 3:1, the other ${narrow.length} cards keep one column`);
+      check(overlaps(cards) === 0, `run ${run}: no card overlaps another`);
+      check((await sizesOf(page)).every(x => /1504px\) 50vw, 720px$/.test(x || '')), `run ${run}: each banner asks for an image two columns wide`);
+      check(!errors.length, `run ${run}: no page errors ${errors.join(' | ')}`);
+      await ctx.close();
+    }
+    {
+      // Every other filter that holds a banner shows it two columns wide too.
+      const { ctx, page } = await open({ viewport: { width: w, height: 900 } });
+      const labels = await page.evaluate(() => [...document.querySelectorAll('#filter-nav button[data-label]')].map(b => b.dataset.label).filter(l => l !== 'All' && l !== 'Case studies'));
+      const seen = [];
+      for (const l of labels) {
+        await pick(page, l); await page.waitForTimeout(700);
+        const { grid, cards } = await boxes(page);
+        const wide = cards.filter(c => c.wide), colW = cards.find(c => !c.wide)?.w;
+        if (wide.length && colW) seen.push([l, wide.every(c => Math.abs(c.w - (colW * 2 + (grid - colW * 4) / 3)) < 1.5) && overlaps(cards) === 0]);
+      }
+      check(seen.length > 0 && seen.every(([, ok]) => ok), `other filters with banners show them two columns wide (${seen.map(([l, ok]) => `${l}: ${ok ? 'ok' : 'wrong'}`).join(', ') || 'none found'})`);
+      await ctx.close();
+    }
   }
 } finally {
   await browser.close();

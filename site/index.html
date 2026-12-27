@@ -2013,6 +2013,12 @@ html.is-booting .work-grid-card--in, html.is-booting .cs-rv--in { animation-play
     return shuffled;
   }
   const colsFor = () => (innerWidth <= 800 ? 2 : 4);
+  // How many columns a case-study banner (wider than 2:1) spans in a 4-column grid: the whole row
+  // in the Case studies filter, so the banners stack one under another; two of the four in All and
+  // every other filter, so they sit in the masonry with the other cards. Phones: always the whole row.
+  // The Case studies filter is named after the category the build puts first on every case study.
+  const CASE_FILTER = PROJECTS.find(p => p.kind === 'caseStudy')?.cats[0] || 'Case studies';
+  const wideColsFor = (g, cols) => (cols < 4 || (g === grid && state.filter === CASE_FILTER) ? cols : 2);
 
   function layoutGrid(g = grid) {
     if (!g.clientWidth) return;
@@ -2022,11 +2028,11 @@ html.is-booting .work-grid-card--in, html.is-booting .cs-rv--in { animation-play
     const colW = (g.clientWidth - gap * (cols - 1)) / cols;
     const heights = new Array(cols).fill(0);
     const shortest = h => { let c = 0; for (let k = 1; k < cols; k++) if (h[k] < h[c] - 1) c = k; return c; };
-    const unevenBy = h => Math.max(...h) - Math.min(...h);
     const spanOf = shell => Math.round(colW / shell._media.aspect + gap);
-    // Phones: a banner wider than 2:1 (a case-study cover) gets the whole row, so it isn't
-    // shrunk to half the screen.
-    const isWide = shell => cols < 4 && shell._media.aspect > 2;
+    // A banner wider than 2:1 (a case-study cover) spans several columns, so it isn't shrunk to
+    // one (see wideColsFor).
+    const wideCols = wideColsFor(g, cols);
+    const isWide = shell => wideCols > 1 && shell._media.aspect > 2;
     const placeNarrow = shell => {
       const c = shortest(heights), span = spanOf(shell);
       shell.style.gridColumn = String(c + 1);
@@ -2034,25 +2040,38 @@ html.is-booting .work-grid-card--in, html.is-booting .cs-rv--in { animation-play
       shell._col = c;
       heights[c] += span;
     };
+    // Where a banner goes: the run of wideCols neighbouring columns whose tallest is lowest,
+    // and of those the most even (the least hole left under the banner).
+    const wideSlot = h => {
+      let best = null;
+      for (let s = 0; s + wideCols <= cols; s++) {
+        const win = h.slice(s, s + wideCols), top = Math.max(...win), hole = top * wideCols - win.reduce((a, b) => a + b, 0);
+        if (!best || top < best.top - 1 || (Math.abs(top - best.top) <= 1 && hole < best.hole)) best = { s, top, hole };
+      }
+      return best;
+    };
     const placeWide = shell => {
-      const top = Math.max(...heights), span = Math.round(g.clientWidth / shell._media.aspect + gap);
-      shell.style.gridColumn = '1 / -1';
+      const { s, top } = wideSlot(heights), w = colW * wideCols + gap * (wideCols - 1);
+      const span = Math.round(w / shell._media.aspect + gap);
+      shell.style.gridColumn = `${s + 1} / span ${wideCols}`;
       shell.style.gridRow = `${top + 1} / span ${span}`;
-      shell._col = (cols - 1) / 2; // enters straight up, from the middle
-      heights.fill(top + span);
+      shell._col = s + (wideCols - 1) / 2; // enters straight up from where it sits
+      const img = shell.querySelector('img.media-file'), sizes = wideSizes(wideCols);
+      if (img && img.getAttribute('sizes') !== sizes) img.setAttribute('sizes', sizes); // the width it now shows at
+      for (let k = s; k < s + wideCols; k++) heights[k] = top + span;
     };
     const shells = [...g.children], placed = new Set();
     shells.forEach((shell, i) => {
       if (placed.has(shell)) return;
       if (!isWide(shell)) { placeNarrow(shell); return; }
       // Before the banner, place as many of the next cards (up to 6, in their order) as leaves
-      // the columns most even, so the banner doesn't leave a hole beside the shorter column.
+      // the least hole under it, so it doesn't leave a gap beside a shorter column.
       const h = [...heights], run = [];
-      let best = 0, bestGap = unevenBy(h);
+      let best = 0, bestGap = wideSlot(h).hole;
       for (let j = i + 1; j < shells.length && run.length < 6 && !isWide(shells[j]); j++) {
         h[shortest(h)] += spanOf(shells[j]);
         run.push(shells[j]);
-        if (unevenBy(h) < bestGap - 1) { bestGap = unevenBy(h); best = run.length; }
+        if (wideSlot(h).hole < bestGap - 1) { bestGap = wideSlot(h).hole; best = run.length; }
       }
       run.slice(0, best).forEach(s => { placeNarrow(s); placed.add(s); });
       placeWide(shell);
@@ -2065,7 +2084,7 @@ html.is-booting .work-grid-card--in, html.is-booting .cs-rv--in { animation-play
   const cardHTML = (m, idPrefix) => `
       <div class="work-grid-card-shell">
         <div class="work-grid-card" role="button" tabindex="0" id="${idPrefix}-${m.project.id}-${m.index}" aria-label="${esc(m.project.name)}" style="--a:${m.aspect}">
-          <div class="grid-content">${mediaHTML(m)}
+          <div class="grid-content">${mediaHTML(m, m.aspect > 2 ? { wide: true } : {})}
             <div class="markers" aria-label="Categories">${shownCats(m.project.cats).map(c => `<div class="marker-item" title="${esc(c)}" aria-label="${esc(c)}">${MARK[c]}</div>`).join('')}</div>
           </div>
         </div>
@@ -2107,6 +2126,11 @@ html.is-booting .work-grid-card--in, html.is-booting .cs-rv--in { animation-play
   let MEDIA_CFG = CONTENT?.media || null;
   const GRID_W = [320, 480, 640, 960, 1280], VIEW_W = [960, 1280, 1920, 2560, 3200];
   const GRID_SIZES = '(max-width: 800px) 50vw, (max-width: 1504px) 25vw, 360px';
+  // A wide banner card spans more than one column (see layoutGrid), so it asks for a larger image.
+  const WIDE_W = [480, 640, 960, 1280, 1920, 2560];
+  // layoutGrid sets it again for the columns the banner spans in the current filter.
+  const wideSizes = n => `(max-width: 800px) 100vw, (max-width: 1504px) ${25 * n}vw, ${360 * n}px`;
+  const WIDE_SIZES = wideSizes(2);
   const assetPath = (kind, name) => `${MEDIA_CFG.host}/${kind}/${MEDIA_CFG.projectId}/${MEDIA_CFG.dataset}/${name}`;
   function imgURL(f, w, q, lossless = false) {
     const url = assetPath('images', `${f.i}-${f.w}x${f.h}.${f.x}`);
@@ -2119,7 +2143,7 @@ html.is-booting .work-grid-card--in, html.is-booting .cs-rv--in { animation-play
     return [...new Set(ws)].map(w => `${imgURL(f, w, q, lossless)} ${w}w`).join(', ');
   };
   const videoURL = f => assetPath('files', `${f.v}.${f.x}`);
-  function fileHTML(m, { thumb, viewer, sizes, low }) {
+  function fileHTML(m, { thumb, viewer, sizes, low, wide }) {
     const f = m.file, w = m.width, h = m.height, alt = esc(m.project.name);
     if (f.v && !thumb) {
       const poster = f.p ? ` poster="${imgURL(f.p, viewer ? 1920 : 960, 80)}"` : '';
@@ -2134,7 +2158,7 @@ html.is-booting .work-grid-card--in, html.is-booting .cs-rv--in { animation-play
       const under = low ? `<img class="media-file" src="${esc(low)}" alt="" aria-hidden="true" width="${w}" height="${h}" draggable="false">` : '';
       return `${under}<img class="media-file" srcset="${srcsetFor(img, VIEW_W, 90, !!img.c)}" sizes="${sizes || '100vw'}" src="${imgURL(img, 1280, 90)}" alt="${alt}" width="${w}" height="${h}" decoding="async" fetchpriority="high" draggable="false">`;
     }
-    return `<img class="media-file" srcset="${srcsetFor(img, GRID_W, 80)}" sizes="${sizes || GRID_SIZES}" src="${imgURL(img, 640, 80)}" alt="${alt}" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false">`;
+    return `<img class="media-file" srcset="${srcsetFor(img, wide ? WIDE_W : GRID_W, 80)}" sizes="${sizes || (wide ? WIDE_SIZES : GRID_SIZES)}" src="${imgURL(img, 640, 80)}" alt="${alt}" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false">`;
   }
   // Media on a card or in the viewer: a CMS file, or the placeholder art (demo). Either way the
   // shape is reserved up front, images load lazily and decode off the main thread, and videos
