@@ -69,9 +69,12 @@ fall on a 4px rhythm: **4, 6, 8, 10, 16, 20, 24, 32, 40, 48, 88**.
 - `body` is a flex column; `main.works-page` holds the sticky filter bar and the grid.
 - **Work grid:** `repeat(4, minmax(0,1fr))` above 800px, 2 columns at ≤800px,
   `max-width: 1440px`, centered, no inner padding (the section's 32px gutter frames it).
-- **Masonry:** `grid-auto-rows: 1px; row-gap: 0`. Each card spans
-  `round(cardHeight + gap)` rows and goes into the shortest column. Card height
-  comes from the media's own aspect ratio (square until the media reports its size).
+- **Masonry:** one grid row (`grid-template-rows: auto; row-gap: 0`). Each card goes into the
+  shortest column, in that single row, pushed down to its exact top by `margin-top`; the row
+  grows to the tallest column. The next card in that column starts `cardHeight + gap` lower.
+  Card height comes from the media's own aspect ratio (square until the media reports its size).
+  Not one grid line per pixel: a tall page would pass the number of grid lines a browser allows
+  (Firefox: 10,000), and every card below that would pile up on the last lines.
 - **Measured columns:** 1920 → 4×342 (gap 24) · 1440 → 4×327.8 (21.6) ·
   1280 → 4×289.6 (19.2) · 1024 → 4×228.5 (15.36) · 768 → 2×346.2 (11.52) · 375 → 2×167.5 (8).
 
