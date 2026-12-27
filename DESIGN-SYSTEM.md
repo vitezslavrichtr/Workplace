@@ -187,6 +187,9 @@ square at 16–48px, a full white square for the Apple touch and app icons.
 ## 12. Responsive behavior
 
 - 4 columns → 2 columns at ≤800px; the gap scales with viewport width (1.5vw, clamped 8–24px).
+- At 2 columns, a card wider than 2:1 (a case-study cover, 1500 × 500) spans both columns at its
+  own shape. Before it, the next few cards (up to 6, in order) fill the shorter column as far as
+  that evens the columns out, so it leaves no big hole beside it. At 4 columns it stays in one.
 - The primary dial stays 720px wide and clips at the viewport edges on phones; the filter dial spans the full width.
 - The filter bar stays sticky with a white ground at every width.
 - The viewer switches from side-by-side to a stacked sheet at ≤800px. There the image fits the

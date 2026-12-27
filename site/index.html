@@ -2021,15 +2021,41 @@ html.is-booting .work-grid-card--in, html.is-booting .cs-rv--in { animation-play
     const gap = parseFloat(getComputedStyle(g).columnGap) || 0;
     const colW = (g.clientWidth - gap * (cols - 1)) / cols;
     const heights = new Array(cols).fill(0);
-    [...g.children].forEach(shell => {
-      const m = shell._media;
-      let c = 0;
-      for (let k = 1; k < cols; k++) if (heights[k] < heights[c] - 1) c = k;
-      const span = Math.round(colW / m.aspect + gap);
+    const shortest = h => { let c = 0; for (let k = 1; k < cols; k++) if (h[k] < h[c] - 1) c = k; return c; };
+    const unevenBy = h => Math.max(...h) - Math.min(...h);
+    const spanOf = shell => Math.round(colW / shell._media.aspect + gap);
+    // Phones: a banner wider than 2:1 (a case-study cover) gets the whole row, so it isn't
+    // shrunk to half the screen.
+    const isWide = shell => cols < 4 && shell._media.aspect > 2;
+    const placeNarrow = shell => {
+      const c = shortest(heights), span = spanOf(shell);
       shell.style.gridColumn = String(c + 1);
       shell.style.gridRow = `${heights[c] + 1} / span ${span}`;
       shell._col = c;
       heights[c] += span;
+    };
+    const placeWide = shell => {
+      const top = Math.max(...heights), span = Math.round(g.clientWidth / shell._media.aspect + gap);
+      shell.style.gridColumn = '1 / -1';
+      shell.style.gridRow = `${top + 1} / span ${span}`;
+      shell._col = (cols - 1) / 2; // enters straight up, from the middle
+      heights.fill(top + span);
+    };
+    const shells = [...g.children], placed = new Set();
+    shells.forEach((shell, i) => {
+      if (placed.has(shell)) return;
+      if (!isWide(shell)) { placeNarrow(shell); return; }
+      // Before the banner, place as many of the next cards (up to 6, in their order) as leaves
+      // the columns most even, so the banner doesn't leave a hole beside the shorter column.
+      const h = [...heights], run = [];
+      let best = 0, bestGap = unevenBy(h);
+      for (let j = i + 1; j < shells.length && run.length < 6 && !isWide(shells[j]); j++) {
+        h[shortest(h)] += spanOf(shells[j]);
+        run.push(shells[j]);
+        if (unevenBy(h) < bestGap - 1) { bestGap = unevenBy(h); best = run.length; }
+      }
+      run.slice(0, best).forEach(s => { placeNarrow(s); placed.add(s); });
+      placeWide(shell);
     });
   }
 
