@@ -497,6 +497,54 @@
   "title": "SINNERS thumbnail"
  },
  {
+  "_createdAt": "2026-12-30T01:06:34Z",
+  "_id": "2698e0c1-7952-44c6-aa1f-547c174ceb08",
+  "_rev": "wZ9ZHvPnxQV22unindcebF",
+  "_system": {
+   "base": {
+    "id": "2698e0c1-7952-44c6-aa1f-547c174ceb08",
+    "rev": "X8T56jeI0oM9K0h1UaaXka"
+   }
+  },
+  "_type": "project",
+  "_updatedAt": "2026-12-30T01:07:39Z",
+  "alsoInArchive": false,
+  "categories": [
+   {
+    "_key": "bd34ec37134a",
+    "_ref": "category-thumbnails",
+    "_type": "reference"
+   }
+  ],
+  "cover": {
+   "_type": "image",
+   "crisp": false
+  },
+  "date": "2026-12-30",
+  "kind": "project",
+  "media": [
+   {
+    "_key": "d8ee4eeb910d",
+    "_type": "mediaImage",
+    "asset": {
+     "_ref": "image-279b9b56d0e193c412b48b3d7f2aeaee66cbdd86-1989x1119-png",
+     "_type": "reference"
+    },
+    "crisp": false,
+    "hideInGrid": false
+   }
+  ],
+  "orderRank": "0|000000:",
+  "subcategories": [
+   {
+    "_key": "6ff642ba8d4d",
+    "_ref": "subcategory-thumbnails-gaming",
+    "_type": "reference"
+   }
+  ],
+  "title": "Jynxzi Live thumbnail"
+ },
+ {
   "_createdAt": "2026-10-01T20:00:11Z",
   "_id": "2aca933e-ab57-40d5-a469-551361b0806f",
   "_rev": "A9n0LDXdBs2vlYx6JuNx7F",
@@ -11974,6 +12022,88 @@
   "size": 4187771,
   "uploadId": "80a15e1da589f5a7fe39095de2be36a4c37a1bd2",
   "url": "https://cdn.sanity.io/images/orlf0i45/production/278cc3ac13eed619aa4b42898fec4a43b860dd14-1920x1080.png"
+ },
+ {
+  "_createdAt": "2026-12-30T01:06:55Z",
+  "_id": "image-279b9b56d0e193c412b48b3d7f2aeaee66cbdd86-1989x1119-png",
+  "_rev": "XGQFCzUu4o1TwbXcvylamc",
+  "_type": "sanity.imageAsset",
+  "_updatedAt": "2026-12-30T01:06:55Z",
+  "assetId": "279b9b56d0e193c412b48b3d7f2aeaee66cbdd86",
+  "extension": "png",
+  "metadata": {
+   "_type": "sanity.imageMetadata",
+   "blurHash": "MUHB$2H;VXJ:OtkZtRacaebJ2gRNo@xvV]",
+   "dimensions": {
+    "_type": "sanity.imageDimensions",
+    "aspectRatio": 1.7774798927613942,
+    "height": 1119,
+    "width": 1989
+   },
+   "hasAlpha": true,
+   "isOpaque": true,
+   "lqip": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAALCAYAAAB/Ca1DAAAACXBIWXMAAAPoAAAD6AG1e1JrAAADLElEQVQokQXBbVCTBQDA8ed73YXn9aHj+GAceKkoCrgYF5CArEsE9qKmwFogsMXxso1tCDxuNzYajG00BhMQbjABYZowEAWvUjTtzqijLq/UDx6XhplXeVzn8u7f7yekeS9zqDeCSm9Frf6EyuoadB1daAavkuV6iLTzBcXBVyiH/6M4GKPwTIzsoZdIhjeRnP0L6cgz0kd+4+2hX4nrW0VIrnFTUGVAfUzByZJ8KoryqDwup8FymoquGygGnlM98TfG8xvoxzfQhv5EM/4C3blNTo/+Qc/gOq7QE3Thp+SFniAk5R9HLstDVGRiV2VhUeZh0yjwWOpp7QrTPLKKb+orQlMRJuZuELryEN+FDTwjD/A5ZwmZx1hwLDPT9zPdw08RdkvzqCvOIVInY65JzmRzJbOuNmY8DhxOD05vP+PuesKtpUz3WliMXiESuY/bHaWu6iPsynwidZ8yL44Ssd9DeFcqRa/I51prGddttcxbjaz0dTPf58Vls+MUDQRNRdiO7MKsysBvaiDsjWITe6hS7qHzg7e4XCvlS1FkyfEjwv6MDDSybBYsH/ODr51bbjt3/W6uD/bjtVoRLU0Me80E7DpaqksRNTX0GAfRNtQjlyVhPLiNGaOMO8Fevh17hJC4I5XC/XsJ65T85G3llqONxVPNRDudfNYiYmoxEbno4/Y3Ya4tTzI7MU+gM4JcfYIsSQKKA0lYxRNEz82weuF3hK27csnYsxfX0QMsGMqY0KrpV6sJNJppaw9gdvUSntGzsmLi+7Uwa9+tMXbmKsVHNORmZqAqzaGytRx/11luDvyCsOWdHFJ3pmCQpeE/lov36CF85RV0aA2cNHxOtW2Ejr4OAmN6xi56mFu8zeT4XcRTQ7Q19uDuDuIM9DLsmOJr/z2EuDcTSIyPR5WeTOP7u2kqyMQkP4ymREl2gYr3Dmsp0Xopd0apCdyhJfwI7+wzBr5YZ/TSOtPLj5lavM/U5AMmzj9HeP21OLa+sYWUhHgKdyZSlLqdDyX7kKSmkZicwrbt+0jKVrOjdo50x2MOBv+hbHqT2rl/aVyK0b7yio6bMdqXXqK7FON/5AYmCkwr7YYAAAAASUVORK5CYII=",
+   "palette": {
+    "_type": "sanity.imagePalette",
+    "darkMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#6a4534",
+     "foreground": "#fff",
+     "population": 6.34,
+     "title": "#fff"
+    },
+    "darkVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#9a4d0c",
+     "foreground": "#fff",
+     "population": 1.19,
+     "title": "#fff"
+    },
+    "dominant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#6a4534",
+     "foreground": "#fff",
+     "population": 6.34,
+     "title": "#fff"
+    },
+    "lightMuted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#9cbc9e",
+     "foreground": "#000",
+     "population": 0.29,
+     "title": "#fff"
+    },
+    "lightVibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#8ec9f2",
+     "foreground": "#000",
+     "population": 5.44,
+     "title": "#fff"
+    },
+    "muted": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#9c6b59",
+     "foreground": "#fff",
+     "population": 5.91,
+     "title": "#fff"
+    },
+    "vibrant": {
+     "_type": "sanity.imagePaletteSwatch",
+     "background": "#0d84d3",
+     "foreground": "#fff",
+     "population": 4.25,
+     "title": "#fff"
+    }
+   },
+   "thumbHash": "YPcJPIxAhpOqd5hHqJmMdaBpBw=="
+  },
+  "mimeType": "image/png",
+  "originalFilename": "jynxzi thumbnail.png",
+  "path": "images/orlf0i45/production/279b9b56d0e193c412b48b3d7f2aeaee66cbdd86-1989x1119.png",
+  "sha1hash": "279b9b56d0e193c412b48b3d7f2aeaee66cbdd86",
+  "size": 4634019,
+  "uploadId": "c508eded27792c5ea379f8272b9202e8db49b390",
+  "url": "https://cdn.sanity.io/images/orlf0i45/production/279b9b56d0e193c412b48b3d7f2aeaee66cbdd86-1989x1119.png"
  },
  {
   "_createdAt": "2026-10-02T00:07:27Z",
